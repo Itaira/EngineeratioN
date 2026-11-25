@@ -4,7 +4,7 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 
 ## Current state
 
-**Scaffold built (2026-11-26).** The Next.js 16 app skeleton exists with Tailwind, ESLint and Vitest (jsdom, `@/` alias, jest-dom). The only test is a smoke test that a later task removes. No product features yet; the implementation plan's tasks 2 to 18 follow.
+**Scaffold built (2026-11-26).** The Next.js 16 app skeleton exists with Tailwind, ESLint and Vitest (jsdom, `@/` alias, jest-dom). Task 2 added the time helpers and the key-value store (smoke test removed). No product features yet; tasks 3 to 18 follow.
 
 ## Running it
 
@@ -18,6 +18,7 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 - [Design](superpowers/specs/2026-11-26-engineeration-design.md): what the app is, why, and the decisions made so far.
 - [Implementation plan](superpowers/plans/2026-11-26-engineeration.md): 18 tasks, each with its tests and the interfaces it shares with the others.
 - [Curriculum sources](curriculum-sources.md): Itai's current courses with their topics in teaching order, and where the rest of the degree's course list comes from.
+- [Storage and time](storage.md): the `Store` interface, key layout, where local data lives, date helpers.
 
 ## Key decisions
 
@@ -28,6 +29,6 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 
 ## Architecture
 
-Not built yet. See section 7 of the design and the "Architecture" line at the top of the plan.
+Built so far: `src/lib/time.ts` (Asia/Jerusalem date strings) and `src/lib/store/` (`Store` interface, `FileStore` in `.data/`, `MemoryStore`, `getStore()`); see [storage](storage.md). The rest is not built yet. See section 7 of the design and the "Architecture" line at the top of the plan.
 
 Planned shape: a scheduled job builds one drop per day (code picks the topic, free feeds supply news, the model writes structured cards, a second call fact-checks) and saves it to a key-value store. Pages read the store. Every model call goes through one module that records cost and enforces the $15 monthly ceiling.

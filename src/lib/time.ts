@@ -1,0 +1,48 @@
+const TZ = "Asia/Jerusalem";
+const DAY_MS = 86_400_000;
+
+const formatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TZ,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Today's date as YYYY-MM-DD in Asia/Jerusalem. */
+export function israelDate(now: Date = new Date()): string {
+  return formatter.format(now);
+}
+
+function toUtcMs(date: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+function fromUtcMs(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+export function addDays(date: string, n: number): string {
+  return fromUtcMs(toUtcMs(date) + n * DAY_MS);
+}
+
+/** Whole days from a to b (b - a). */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((toUtcMs(b) - toUtcMs(a)) / DAY_MS);
+}
+
+/** The Sunday on or before the date. */
+export function weekStart(date: string): string {
+  return addDays(date, -new Date(toUtcMs(date)).getUTCDay());
+}
+
+export function monthKey(date: string): string {
+  return date.slice(0, 7);
+}
+
+/** Days remaining in the date's month, not counting the date itself. */
+export function daysLeftInMonth(date: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return lastDay - d;
+}

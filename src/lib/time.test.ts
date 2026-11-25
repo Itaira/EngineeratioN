@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { addDays, daysBetween, daysLeftInMonth, israelDate, monthKey, weekStart } from "./time";
+
+describe("time helpers", () => {
+  it("israelDate uses Asia/Jerusalem", () => {
+    expect(israelDate(new Date("2026-11-26T22:30:00Z"))).toBe("2026-11-27");
+    expect(israelDate(new Date("2026-07-01T20:59:00Z"))).toBe("2026-07-01");
+    expect(israelDate(new Date("2026-07-01T21:00:00Z"))).toBe("2026-07-02");
+  });
+  it("israelDate defaults to now", () => {
+    expect(israelDate()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+  it("addDays crosses year and month boundaries, both directions", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+    expect(addDays("2026-11-26", 0)).toBe("2026-11-26");
+  });
+  it("daysBetween is b - a", () => {
+    expect(daysBetween("2026-11-26", "2026-12-01")).toBe(5);
+    expect(daysBetween("2026-12-01", "2026-11-26")).toBe(-5);
+    expect(daysBetween("2026-03-20", "2026-03-30")).toBe(10);
+  });
+  it("weekStart is the Sunday on or before", () => {
+    expect(weekStart("2026-11-26")).toBe("2026-11-22");
+    expect(weekStart("2026-11-22")).toBe("2026-11-22");
+    expect(weekStart("2026-11-28")).toBe("2026-11-22");
+    expect(weekStart("2027-01-01")).toBe("2026-12-27");
+  });
+  it("monthKey and daysLeftInMonth", () => {
+    expect(monthKey("2026-11-26")).toBe("2026-11");
+    expect(daysLeftInMonth("2026-11-26")).toBe(4);
+    expect(daysLeftInMonth("2026-11-30")).toBe(0);
+    expect(daysLeftInMonth("2028-02-01")).toBe(28);
+  });
+});
