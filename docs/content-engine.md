@@ -118,7 +118,8 @@ Geektime (`/feed/`) and CTech/Calcalist (`/ctechnews/rss`) returned 404, so they
 - All sources run in parallel (`Promise.allSettled`), each with an 8-second `AbortSignal.timeout`. A timeout, network error, non-OK status or parse error skips only that source.
 - Dropped: items with a missing or unparseable date, a missing title, or a link that is not `http:`/`https:`. A date in the future (clock skew) counts as `now`.
 - Time window: items from the last 24 hours; if fewer than 15 remain, the last 72 hours.
-- Newest first, duplicate URLs collapse (the newest copy wins), at most 12 per source and 60 overall. Ids are `n1`, `n2`, ... assigned after that, so they always follow the final order.
+- Duplicate URLs collapse (the newest copy wins) and each source keeps its newest 12. The "fewer than 15" check counts items after the window and dedup, before any cap.
+- The overall cap of 60 is filled round-robin: each source's newest remaining item in turn, until 60 are taken or all sources are empty, so every source with items is represented before any source gives a second one. The kept items are then sorted newest first and numbered `n1`, `n2`, ..., so ids follow the final order.
 - `summary` has HTML tags removed and entities decoded, then is cut to 300 characters. arXiv text before `Abstract:` is dropped.
 
 `buildDigest(ai, items)` rules:

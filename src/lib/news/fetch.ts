@@ -95,23 +95,37 @@ export async function readSource(source: Source, fetchImpl: typeof fetch, now: D
   return source.kind === "hn" ? readHn(source, text, now) : readRss(source, text, now);
 }
 
-function select(all: RawItem[], now: Date, hours: number): RawItem[] {
+function select(all: RawItem[], now: Date, hours: number): { windowed: number; items: RawItem[] } {
   const cutoff = now.getTime() - hours * HOUR;
   const recent = all
     .filter((i) => Date.parse(i.publishedAt) >= cutoff)
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   const seen = new Set<string>();
-  const perSource = new Map<string, number>();
-  const out: RawItem[] = [];
+  const queues = new Map<string, RawItem[]>();
+  let windowed = 0;
   for (const item of recent) {
     if (seen.has(item.url)) continue;
     seen.add(item.url);
-    const n = perSource.get(item.source) ?? 0;
-    if (n >= PER_SOURCE_CAP) continue;
-    perSource.set(item.source, n + 1);
-    out.push(item);
+    windowed++;
+    const q = queues.get(item.source) ?? [];
+    if (q.length < PER_SOURCE_CAP) q.push(item);
+    queues.set(item.source, q);
   }
-  return out.slice(0, TOTAL_CAP);
+  // Round-robin: each source's newest remaining item in turn, so every source is represented first.
+  const order = SOURCES.map((s) => queues.get(s.name) ?? []).filter((q) => q.length > 0);
+  const out: RawItem[] = [];
+  for (let round = 0; out.length < TOTAL_CAP; round++) {
+    let took = false;
+    for (const q of order) {
+      if (round < q.length && out.length < TOTAL_CAP) {
+        out.push(q[round]);
+        took = true;
+      }
+    }
+    if (!took) break;
+  }
+  out.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  return { windowed, items: out };
 }
 
 /** Fetches every source in parallel; a failing source is skipped. Newest first, ids n1, n2, ... */
@@ -119,6 +133,6 @@ export async function fetchFeedItems(now: Date, fetchImpl: typeof fetch = fetch)
   const settled = await Promise.allSettled(SOURCES.map((s) => readSource(s, fetchImpl, now)));
   const all = settled.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
   let chosen = select(all, now, 24);
-  if (chosen.length < MIN_RECENT) chosen = select(all, now, 72);
-  return chosen.map((item, i) => ({ id: `n${i + 1}`, ...item }));
+  if (chosen.windowed < MIN_RECENT) chosen = select(all, now, 72);
+  return chosen.items.map((item, i) => ({ id: `n${i + 1}`, ...item }));
 }

@@ -92,6 +92,28 @@ describe("fetchFeedItems", () => {
     for (const n of names) expect(items.filter((i) => i.source === n).length).toBeLessThanOrEqual(12);
   });
 
+  it("balances the overall cap round-robin across sources", async () => {
+    const many = (prefix: string, n: number) =>
+      rss(
+        Array.from({ length: n }, (_, k) =>
+          item(`${prefix}${k}`, `https://${prefix}.example/${k}`, new Date(NOW.getTime() - k * 60_000).toUTCString(), "s"),
+        ).join(""),
+      );
+    const small = ["Ars Technica", "Quanta Magazine", "MIT Technology Review", "IEEE Spectrum"];
+    const map: Record<string, string> = { [src("arXiv cs.AI").url]: many("big", 40) };
+    small.forEach((n, i) => (map[src(n).url] = many(`sm${i}`, 3)));
+    const items = await fetchFeedItems(NOW, makeFetch(map));
+    expect(items).toHaveLength(24);
+    expect(items.filter((i) => i.source === "arXiv cs.AI")).toHaveLength(12);
+    for (const n of small) expect(items.filter((i) => i.source === n)).toHaveLength(3);
+
+    const eight = ["Ars Technica", "Quanta Magazine", "MIT Technology Review", "IEEE Spectrum", "arXiv cs.AI", "arXiv cs.AR", "arXiv eess.SP", "arXiv eess.SY"];
+    const map8 = Object.fromEntries(eight.map((n, i) => [src(n).url, many(`e${i}`, 12)]));
+    const items8 = await fetchFeedItems(NOW, makeFetch(map8));
+    expect(items8).toHaveLength(60);
+    for (const n of eight) expect(items8.filter((i) => i.source === n).length).toBeGreaterThanOrEqual(7);
+  });
+
   it("sends a generic User-Agent and a timeout signal", async () => {
     const seen: { init?: RequestInit }[] = [];
     await fetchFeedItems(NOW, makeFetch(serve, seen));

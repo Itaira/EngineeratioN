@@ -16,4 +16,6 @@ for (const s of SOURCES) {
   }
 }
 const merged = await fetchFeedItems(now);
+console.log("\nKept after window, dedup and round-robin cap:");
+for (const s of SOURCES) console.log(`  ${s.name.padEnd(24)} ${merged.filter((i) => i.source === s.name).length}`);
 console.log(`\n${live}/${SOURCES.length} sources returned items; fetchFeedItems keeps ${merged.length} after window, dedup and caps.`);
