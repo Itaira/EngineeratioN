@@ -46,3 +46,15 @@ export function daysLeftInMonth(date: string): number {
   const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
   return lastDay - d;
 }
+
+const shortDayFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
+
+/** A date for display, e.g. "Thu 26 Nov". The string is already an Israel date, so it is read as UTC. */
+export function shortDay(date: string): string {
+  return shortDayFormat.format(toUtcMs(date)).replace(",", "");
+}

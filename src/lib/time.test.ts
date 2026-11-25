@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, daysLeftInMonth, israelDate, monthKey, weekStart } from "./time";
+import { addDays, daysBetween, daysLeftInMonth, israelDate, monthKey, shortDay, weekStart } from "./time";
 
 describe("time helpers", () => {
   it("israelDate uses Asia/Jerusalem", () => {
@@ -31,5 +31,9 @@ describe("time helpers", () => {
     expect(daysLeftInMonth("2026-11-26")).toBe(4);
     expect(daysLeftInMonth("2026-11-30")).toBe(0);
     expect(daysLeftInMonth("2028-02-01")).toBe(28);
+  });
+  it("shortDay reads a date as weekday, day and month", () => {
+    expect(shortDay("2026-11-26")).toBe("Thu 26 Nov");
+    expect(shortDay("2027-01-03")).toBe("Sun 3 Jan");
   });
 });

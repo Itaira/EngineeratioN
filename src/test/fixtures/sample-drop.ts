@@ -12,7 +12,7 @@ const squarePoints: [number, number][] = Array.from({ length: 60 }, (_, i) => {
 
 const spark: Lesson = {
   section: "spark",
-  label: "Spark",
+  label: "Harmonic Analysis",
   topicId: "signals-fourier-series",
   corrections: 0,
   title: "Every wave is a stack of sines",
@@ -90,7 +90,7 @@ const spark: Lesson = {
 
 const wider: Lesson = {
   section: "wider",
-  label: "Wider World",
+  label: "History",
   topicId: null,
   corrections: 0,
   title: "The air that feeds half of us",

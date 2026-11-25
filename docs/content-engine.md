@@ -81,7 +81,7 @@ The topics a lesson can be about live in `src/data/curriculum/`, typed by `src/l
 - `getProgress(store)` returns a complete default object when nothing is stored (the five current course ids, empty `completed`, `topics` and `markers`) and fills missing fields of older stored data. Every write goes through `store.update`, so concurrent calls never lose a write.
 - `completeLesson` records `${date}:${section}` in `completed` once. A repeat changes nothing, and the streak advances only on a new completion. Completing `spark` marks `done` on the topic whose `dropDate` equals the lesson's date.
 - `markTopicServed`, `requestTopic` (throws for an unknown topic id) and `updateSettings` (ignores unknown course ids, clamps markers to `1..maxUnit`).
-- Streak rule (`nextStreak`): same day, no change; yesterday, +1; two days ago, +1 and the week's freeze is spent (`freezeWeek` = that week's Sunday) if it was not already; otherwise back to 1. `best` is the running maximum. So one missed day a week is forgiven.
+- Streak rule (`nextStreak`): same day, no change; yesterday, +1; two days ago, +1 and the week's freeze is spent (`freezeWeek` = that week's Sunday) if it was not already; otherwise back to 1. `best` is the running maximum. So one missed day a week is forgiven. `currentStreak(streak, today)` is the count to display: the stored `current` while a completion today would still extend it, else 0 (Today then shows "Start your streak").
 
 ## Choosing the day's topic
 

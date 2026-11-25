@@ -15,12 +15,12 @@ export function LoginForm() {
         placeholder="Passcode"
         required
         autoFocus
-        className="h-14 w-full rounded-xl border border-white/20 bg-white/5 px-4 text-lg text-[#F5F7FA] placeholder:text-[#F5F7FA]/50 focus:border-white/60 focus:outline-none"
+        className="h-14 w-full rounded-2xl border border-white/10 bg-surface px-5 text-lg text-ink placeholder:text-ink/40 focus:border-spark/70 focus:outline-none"
       />
       <button
         type="submit"
         disabled={pending}
-        className="h-14 w-full rounded-xl bg-[#F5F7FA] text-lg font-semibold text-[#0B0F1A] disabled:opacity-60"
+        className="h-14 w-full rounded-full bg-spark font-display text-lg font-bold text-bg shadow-[0_0_28px_-6px_var(--color-spark)] transition-transform active:scale-[0.97] disabled:opacity-60 motion-reduce:transition-none"
       >
         {pending ? "Checking..." : "Enter"}
       </button>

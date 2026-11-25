@@ -31,7 +31,7 @@ Running `buildDrop` again for the same date rebuilds only the sections that are 
 
 Each part is wrapped in a hard timeout of 240 seconds (`SECTION_TIMEOUT_MS`), inside the route's 300-second `maxDuration`, so one hung model call or feed cannot run the function past its limit. A timeout becomes `failed: <section> timed out after 240 s`. The hung call itself is not cancelled; the function simply finishes without it. If every feed is down, Signal alone is failed (Review Focus 3).
 
-Two runs at once for the same date (for example the cron and a manual run) are not locked against each other; the later save wins. With a single user this is rare and the next run repairs any section left failed.
+"Generate now" on Today runs `buildDrop` inside `withBuildLock` (`src/lib/drop/build-lock.ts`, see [app UI](app-ui.md#generate-now)), so pressing it twice never starts a second build for the same date. The cron route and `npm run drop:generate` do not take that lock yet, so one of them running at the same moment as "Generate now" can still overlap it; the later save wins and the next run repairs any section left failed.
 
 ## The cron route: `GET /api/cron/daily`
 
