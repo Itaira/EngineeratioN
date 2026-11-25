@@ -73,3 +73,25 @@ The topics a lesson can be about live in `src/data/curriculum/`, typed by `src/l
 - `src/data/curriculum/tracks.ts` holds the ten specialization tracks (60 topics, 6 each, `kind: 'track'`, `term: null`, `track` is the English track name). Topics are teasers: what the track is, a famous idea in it, where it is used. `analog-ic` is the Electronic Devices track and `space-systems` the Multidisciplinary track.
 - `src/data/curriculum/extras.ts` holds the ten industry extras (68 topics, 5 to 8 each, `kind: 'extra'`, `nameHe` empty): Git, datasheets, PCB design, FPGA/HDL, embedded systems, test equipment, chip fabrication, ML basics, power electronics and EVs, RF and 5G.
 - `COURSES` now holds 45 courses and 395 topics. Widgets are attached only where they illustrate the topic (for example `sampling-aliasing` on `signals-systems/sampling`).
+
+## Progress and streak
+
+`src/lib/progress/` remembers what he has done, under `KEYS.progress`. Types are in `types.ts` (`Progress`, `Streak`, `Settings`, `DEFAULT_SEMESTER_START = '2026-10-25'`, an assumption editable in settings).
+
+- `getProgress(store)` returns a complete default object when nothing is stored (the five current course ids, empty `completed`, `topics` and `markers`) and fills missing fields of older stored data. Every write goes through `store.update`, so concurrent calls never lose a write.
+- `completeLesson` records `${date}:${section}` in `completed` once. A repeat changes nothing, and the streak advances only on a new completion. Completing `spark` marks `done` on the topic whose `dropDate` equals the lesson's date.
+- `markTopicServed`, `requestTopic` (throws for an unknown topic id) and `updateSettings` (ignores unknown course ids, clamps markers to `1..maxUnit`).
+- Streak rule (`nextStreak`): same day, no change; yesterday, +1; two days ago, +1 and the week's freeze is spent (`freezeWeek` = that week's Sunday) if it was not already; otherwise back to 1. `best` is the running maximum. So one missed day a week is forgiven.
+
+## Choosing the day's topic
+
+`pickSparkTopic` in `src/lib/curriculum/picker.ts` is a pure function of `{ progress, today, rng }`. Use `seededRng(seed)` for a deterministic `rng`.
+
+- Marker (`markerFor`): `settings.markers[course.id]` if set, else `ceil(week / 13 * course.maxUnit)` with `week = clamp(floor(daysBetween(semesterStart, today) / 7) + 1, 1, 13)`.
+- A valid unserved `requestedTopicId` wins (bucket `requested`).
+- Otherwise a bucket is drawn with weights current 0.5, review 0.2, preview 0.15, extra 0.15, renormalized over non-empty buckets.
+  - `current`: unserved topics of the current courses with `unit <= marker`, preferring `unit >= marker - 2` (all reached topics if none are that recent).
+  - `review`: mandatory courses with `term` below the highest current term.
+  - `preview`: mandatory courses with a higher term, plus tracks.
+  - `extra`: `kind: 'extra'` courses.
+- Unserved means absent from `progress.topics`. When every topic is served, the topic with the smallest `dropDate` is returned (bucket taken from its course).

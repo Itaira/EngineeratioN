@@ -4,7 +4,7 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 
 ## Current state
 
-**Scaffold built (2026-11-26).** The Next.js 16 app skeleton exists with Tailwind, ESLint and Vitest (jsdom, `@/` alias, jest-dom). Task 2 added the time helpers and the key-value store (smoke test removed). Task 3 added the content schema, lesson validation, links and the widget registry (no UI yet). Task 4 added the curriculum data for the five current courses (`src/data/curriculum/current.ts`, see [content engine](content-engine.md)). Task 5 added the rest of the degree, the ten tracks and ten industry extras (`mandatory.ts`, `tracks.ts`, `extras.ts`; 45 courses, 395 topics in all). Tasks 6 to 18 follow.
+**Scaffold built (2026-11-26).** The Next.js 16 app skeleton exists with Tailwind, ESLint and Vitest (jsdom, `@/` alias, jest-dom). Task 2 added the time helpers and the key-value store (smoke test removed). Task 3 added the content schema, lesson validation, links and the widget registry (no UI yet). Task 4 added the curriculum data for the five current courses (`src/data/curriculum/current.ts`, see [content engine](content-engine.md)). Task 5 added the rest of the degree, the ten tracks and ten industry extras (`mandatory.ts`, `tracks.ts`, `extras.ts`; 45 courses, 395 topics in all). Task 6 added progress, the forgiving streak and the syllabus-aware topic picker (`src/lib/progress/`, `src/lib/curriculum/picker.ts`, see [content engine](content-engine.md)). Tasks 7 to 18 follow.
 
 ## Running it
 
@@ -30,6 +30,6 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 
 ## Architecture
 
-Built so far: `src/lib/time.ts` (Asia/Jerusalem date strings) and `src/lib/store/` (`Store` interface, `FileStore` in `.data/`, `MemoryStore`, `getStore()`); see [storage](storage.md). `src/lib/content/` (zod schemas, `validateLesson`, `deeperUrl`) and `src/lib/widgets/registry.ts` define every data shape and the widget catalog; see [content engine](content-engine.md). `src/data/curriculum/` holds every course (`current`, `mandatory`, `tracks`, `extras`) behind `COURSES`. The rest is not built yet. See section 7 of the design and the "Architecture" line at the top of the plan.
+Built so far: `src/lib/time.ts` (Asia/Jerusalem date strings) and `src/lib/store/` (`Store` interface, `FileStore` in `.data/`, `MemoryStore`, `getStore()`); see [storage](storage.md). `src/lib/content/` (zod schemas, `validateLesson`, `deeperUrl`) and `src/lib/widgets/registry.ts` define every data shape and the widget catalog; see [content engine](content-engine.md). `src/data/curriculum/` holds every course (`current`, `mandatory`, `tracks`, `extras`) behind `COURSES`. `src/lib/progress/` holds `Progress` types, `nextStreak` and the progress service (all writes via `store.update`); `src/lib/curriculum/picker.ts` holds `markerFor`, `seededRng` and the pure `pickSparkTopic`. The rest is not built yet. See section 7 of the design and the "Architecture" line at the top of the plan.
 
 Planned shape: a scheduled job builds one drop per day (code picks the topic, free feeds supply news, the model writes structured cards, a second call fact-checks) and saves it to a key-value store. Pages read the store. Every model call goes through one module that records cost and enforces the $15 monthly ceiling.
