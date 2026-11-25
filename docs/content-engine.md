@@ -126,3 +126,49 @@ Geektime (`/feed/`) and CTech/Calcalist (`/ctechnews/rss`) returned 404, so they
 - Fewer than 5 items throws `Error('not enough news')` before any model call.
 - The model call uses `kind: 'drop'` and sees only `id | source | title | summary` per item. Its schema is `{ stories: { itemId, what, why, tag }[] }`, all fields required.
 - Id mapping keeps URLs out of the model's hands: the model returns only an `itemId`, and the code copies `title`, `url` and `source` from the matching feed item. Unknown and repeated ids are dropped, `what` and `why` are trimmed, at most 5 stories are kept, and fewer than 3 survivors throws.
+
+## Generating lessons
+
+`src/lib/content/generate/` turns a chosen topic into a validated, fact-checked `Lesson`, and writes Founder Mode items and Level Up quests. Every prompt lives in `prompts.ts`; the lesson prompts are the product, so they explain the reader (a second-year TAU EE student), the goal (curiosity and excitement, intuition over rigor, never homework), each card type and its word cap, when to use which visual, and the widget catalog, which `widgetCatalog()` generates from `WIDGETS` so it never drifts from the code. The model never writes a URL. No real model call has been made yet: prompt quality is judged by reading until an API key exists.
+
+Files: `prompts.ts`, `plot.ts` (`samplePlot`), `factcheck.ts` (`factCheck`), `lesson.ts` (`generateLesson`, `LessonSpec`), `spark.ts` (`sparkSpec`), `wider.ts` (`WIDER_DOMAINS`, `widerSpec`), `founder.ts` (`generateFounder`), `quest.ts` (`generateQuest`).
+
+### The pipeline (`generateLesson(ai, spec)`)
+
+`LessonSpec` is `{ section, label, topicId, brief, requireHebrew }`. `brief` carries everything specific to the lesson (topic, Hebrew terms, suggested widgets, titles to avoid); the system prompt is chosen by `section`.
+
+1. **Generate.** `ai.structured` (kind `drop`) with `LessonDraftSchema`.
+2. **Validate.** `validateLesson(draft, { requireHebrew })`, plus a trial `samplePlot` of every plot card; a plot that cannot be drawn is an error `plot cannot be drawn (card N): ...`.
+3. **Retry once.** On errors, the same request is sent again with every error string on its own line appended to the user message. Still invalid: throws, and the drop builder marks the section failed.
+4. **Fact-check.** `factCheck` (kind `factcheck`). If the call throws, the unchecked lesson is kept with `corrections: 0` and a `console.warn`; a failed check never loses a lesson.
+5. **Re-validate.** If the corrected draft breaks any rule, all corrections are dropped and the uncorrected draft is kept (all or nothing). `corrections` on the `Lesson` counts corrections actually applied and kept.
+6. **Finish.** Plot `points` are filled with `samplePlot` (60 points, unrounded), widget `params` are rebuilt from `clampParams` so every parameter is present and in range (unknown names dropped), and the result is parsed with `LessonSchema`.
+
+Teardowns go through the same pipeline, fact-check included: the design names Spark and Wider World, but its risk section calls out company stories.
+
+### What the fact-check may change
+
+The model returns `{ corrections: { cardIndex, field, newValue, reason }[] }`, with `cardIndex` counted from 0 as the cards are numbered `[0] hook: {...}` in its message. Only these string fields can change:
+
+| Card | Fields |
+|---|---|
+| `hook`, `analogy` | `text` |
+| `idea` | `title`, `text`, `formula` (only if not null: correcting, not adding) |
+| `realworld` | `title`, `text` |
+| `visual` | `caption`; on a `stat` visual also `visual.value`, `visual.label` |
+| `quiz` | `question`, `explanation` (options and `answerIndex` never change) |
+
+Out-of-range or non-integer indexes, unknown fields, fields the card type lacks, and no-op values are ignored. The input draft is never mutated. The prompt asks for factual, mathematical and overstated claims only, never style, and for an empty list when nothing is wrong.
+
+### The plot sandbox (`samplePlot(expr, xMin, xMax, n = 60)`)
+
+A plot's `expr` is a mathjs expression in `x` written by the model, so it runs in its own mathjs instance with `import`, `createUnit`, `evaluate`, `parse`, `simplify` and `derivative` replaced by functions that throw (`compile` is captured before the override). It samples `n` evenly spaced points from `xMin` to `xMax` inclusive. Samples that throw, are not numbers (complex, boolean, matrix) or are not finite are omitted; more than 10% omitted throws, as do a syntax error and a range that is empty, reversed or not finite.
+
+### Spark, Wider World, Founder Mode and quests
+
+- `sparkSpec({ topic, course }, coveredTitles)`: `label` is the course name, `topicId` the topic id, `requireHebrew` is true when the topic has a Hebrew term. The brief lists the course, topic title and brief, each Hebrew term to gloss once (in an idea card's `hebrew` field, else inline in parentheses), any suggested widgets, and the covered titles.
+- `widerSpec(date, pastTitles)`: the domain is `WIDER_DOMAINS[daysBetween('2026-01-01', date) mod 10]` (History, Economics and finance, Psychology, Biology and medicine, Philosophy, Geopolitics, Art and design, Space and physics, Law, Language; a non-negative modulo, so earlier dates work too). `label` is the domain, `topicId` null, no Hebrew; the model picks the topic inside the domain and avoids `pastTitles`.
+- `generateFounder(ai, date, pastTitles)`: day index `daysBetween('2026-01-01', date)`; even days a **teardown**, odd days a **problem**. A teardown first asks for a company (`{ company }`, a well-known hardware or deep-tech firm none of `pastTitles` is about; trimmed, empty throws), then runs `generateLesson` with `section: 'founder'` and `label` set to the company. A problem is one call returning `{ title, scenario, question }`.
+- `generateQuest(ai, recentLessonTitles, existingTitles)`: the model returns the quest without `id` and `source`; code sets `source: 'ai'` and `id: 'ai/<slug of the title>'` (lowercase, runs of non-alphanumerics become `-`).
+
+Every model-facing schema here (corrections, company, problem, quest) follows the rules in [two schemas](#two-schemas-for-a-lesson): all fields required, no tuples, records, optionals or length limits.
