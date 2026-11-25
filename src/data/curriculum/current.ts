@@ -31,8 +31,8 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Teach orthogonal projection as the closest-point rule, the idea behind every Fourier approximation.",
         hebrewTerms: [
           { en: "orthogonal system", he: "מערכת אורתוגונלית" },
-          { en: "orthogonal projection", he: "היטל אורתוגונלי" },
-          { en: "best approximation", he: "קירוב מיטבי" },
+          { en: "orthogonal projection", he: "היטל ניצב" },
+          { en: "best approximation", he: "קירוב טוב ביותר" },
         ],
         widgets: [],
       },
@@ -56,7 +56,7 @@ export const CURRENT_COURSES: Course[] = [
         hebrewTerms: [
           { en: "Fourier series", he: "טור פורייה" },
           { en: "Fourier coefficients", he: "מקדמי פורייה" },
-          { en: "periodic extension", he: "הרחבה מחזורית" },
+          { en: "periodic extension", he: "המשכה מחזורית" },
         ],
         widgets: ["fourier-series"],
       },
@@ -115,7 +115,7 @@ export const CURRENT_COURSES: Course[] = [
         hebrewTerms: [
           { en: "linearity", he: "לינאריות" },
           { en: "shift", he: "הזזה" },
-          { en: "modulation", he: "אפנון" },
+          { en: "modulation", he: "מודולציה" },
         ],
         widgets: [],
       },
@@ -125,7 +125,7 @@ export const CURRENT_COURSES: Course[] = [
         unit: 3,
         brief: "Show that the transform can be undone and preserves energy, so the time and frequency views carry the same information.",
         hebrewTerms: [
-          { en: "inverse transform", he: "התמרה הפוכה" },
+          { en: "inversion formula", he: "נוסחת ההיפוך" },
           { en: "Plancherel's formula", he: "נוסחת פלנשרל" },
         ],
         widgets: [],
@@ -159,8 +159,8 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Show complex numbers as points in the plane where multiplying means rotating and scaling.",
         hebrewTerms: [
           { en: "complex number", he: "מספר מרוכב" },
-          { en: "conjugate", he: "צמוד" },
-          { en: "polar form", he: "צורה קוטבית" },
+          { en: "conjugate", he: "צמוד מרוכב" },
+          { en: "polar form", he: "ייצוג קוטבי" },
         ],
         widgets: ["complex-plane"],
       },
@@ -194,7 +194,7 @@ export const CURRENT_COURSES: Course[] = [
         unit: 4,
         brief: "Show the exponential as a spiral map and see why the logarithm has many values that must be cut into branches.",
         hebrewTerms: [
-          { en: "exponential function", he: "פונקציית האקספוננט" },
+          { en: "exponential function", he: "פונקציה אקספוננציאלית" },
           { en: "logarithm", he: "לוגריתם" },
           { en: "branch", he: "ענף" },
         ],
@@ -206,9 +206,9 @@ export const CURRENT_COURSES: Course[] = [
         unit: 5,
         brief: "Teach integrals along paths and why analytic functions give zero around a closed loop.",
         hebrewTerms: [
-          { en: "contour integral", he: "אינטגרל קווי" },
+          { en: "contour integral", he: "אינטגרל על מסלול" },
           { en: "Cauchy's theorem", he: "משפט קושי" },
-          { en: "simply connected domain", he: "תחום קשר פשוט" },
+          { en: "simply connected domain", he: "תחום פשוט קשר" },
         ],
         widgets: [],
       },
@@ -218,7 +218,7 @@ export const CURRENT_COURSES: Course[] = [
         unit: 6,
         brief: "Show that boundary values fix everything inside, which yields Liouville's theorem and the fundamental theorem of algebra.",
         hebrewTerms: [
-          { en: "Cauchy's integral formula", he: "נוסחת קושי" },
+          { en: "Cauchy's integral formula", he: "אינטגרל קושי" },
           { en: "Liouville's theorem", he: "משפט ליוביל" },
           { en: "maximum principle", he: "עקרון המקסימום" },
         ],
@@ -232,7 +232,7 @@ export const CURRENT_COURSES: Course[] = [
         hebrewTerms: [
           { en: "power series", he: "טור חזקות" },
           { en: "radius of convergence", he: "רדיוס התכנסות" },
-          { en: "zero of a function", he: "אפס של פונקציה" },
+          { en: "zero of a function", he: "אפס של פונקציה אנליטית" },
         ],
         widgets: [],
       },
@@ -242,8 +242,8 @@ export const CURRENT_COURSES: Course[] = [
         unit: 8,
         brief: "Sort the trouble spots of a function into removable, pole and essential, by how the function behaves near them.",
         hebrewTerms: [
-          { en: "isolated singularity", he: "סינגולריות מבודדת" },
-          { en: "removable singularity", he: "סינגולריות סליקה" },
+          { en: "isolated singularity", he: "נקודה סינגולרית מבודדת" },
+          { en: "removable singularity", he: "נקודה סינגולרית סליקה" },
           { en: "pole", he: "קוטב" },
         ],
         widgets: [],
@@ -255,8 +255,8 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Show how a hard real integral becomes a sum of residues by closing the path in the complex plane.",
         hebrewTerms: [
           { en: "residue", he: "שארית" },
-          { en: "residue theorem", he: "משפט השאריות" },
-          { en: "contour integral", he: "אינטגרל קווי" },
+          { en: "residue theorem", he: "משפט השארית" },
+          { en: "contour integral", he: "אינטגרל על מסלול" },
         ],
         widgets: [],
       },
@@ -289,8 +289,8 @@ export const CURRENT_COURSES: Course[] = [
         unit: 1,
         brief: "Teach permutations, combinations and partitions as the counting tools behind equally likely outcomes.",
         hebrewTerms: [
-          { en: "permutation", he: "תמורה" },
-          { en: "combination", he: "צירוף" },
+          { en: "permutation", he: "פרמוטציה" },
+          { en: "combination", he: "קומבינציה" },
         ],
         widgets: [],
       },
@@ -301,7 +301,7 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Show how new information reshapes probabilities, using Bayes' rule on a test-result puzzle that surprises most people.",
         hebrewTerms: [
           { en: "conditional probability", he: "הסתברות מותנית" },
-          { en: "Bayes' rule", he: "כלל בייס" },
+          { en: "Bayes' rule", he: "חוק בייס" },
           { en: "independence", he: "אי-תלות" },
         ],
         widgets: [],
@@ -361,7 +361,7 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Describe two variables at once and measure how they move together with covariance and correlation.",
         hebrewTerms: [
           { en: "covariance", he: "שונות משותפת" },
-          { en: "correlation", he: "מתאם" },
+          { en: "correlation", he: "מקדם מתאם" },
           { en: "independence", he: "אי-תלות" },
         ],
         widgets: [],
@@ -373,7 +373,7 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Show conditional expectation as the best guess given partial information, and use the law of total expectation to compute hard averages in steps.",
         hebrewTerms: [
           { en: "conditional expectation", he: "תוחלת מותנית" },
-          { en: "law of total expectation", he: "חוק התוחלת השלמה" },
+          { en: "law of total expectation", he: "משפט התוחלת השלמה" },
         ],
         widgets: [],
       },
@@ -384,7 +384,7 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Find the distribution of a transformed variable or a sum, and see how indicator variables turn hard counting into easy addition.",
         hebrewTerms: [
           { en: "random variable", he: "משתנה מקרי" },
-          { en: "indicator", he: "משתנה מציין" },
+          { en: "indicator", he: "אינדיקטור" },
           { en: "convolution", he: "קונבולוציה" },
         ],
         widgets: ["convolution"],
@@ -407,8 +407,8 @@ export const CURRENT_COURSES: Course[] = [
         unit: 11,
         brief: "Teach estimating unknown parameters from data, with maximum likelihood as picking the parameter that makes the data least surprising.",
         hebrewTerms: [
-          { en: "sample mean", he: "ממוצע מדגם" },
-          { en: "maximum likelihood", he: "נראות מרבית" },
+          { en: "sample mean", he: "ממוצע מדגמי" },
+          { en: "maximum likelihood", he: "נראות מקסימלית" },
           { en: "estimator", he: "אומד" },
         ],
         widgets: [],
@@ -442,7 +442,7 @@ export const CURRENT_COURSES: Course[] = [
         unit: 1,
         brief: "Start from light behaving as particles, then introduce the qubit as the smallest quantum system and the postulates built on it.",
         hebrewTerms: [
-          { en: "photoelectric effect", he: "האפקט הפוטואלקטרי" },
+          { en: "photoelectric effect", he: "אפקט פוטו-אלקטרי" },
           { en: "Schrödinger equation", he: "משוואת שרדינגר" },
           { en: "operator", he: "אופרטור" },
         ],
@@ -479,7 +479,7 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Build a localized particle from plane waves and show why the packet moves at the group velocity.",
         hebrewTerms: [
           { en: "wave packet", he: "חבילת גלים" },
-          { en: "group velocity", he: "מהירות חבורה" },
+          { en: "group velocity", he: "מהירות החבורה" },
           { en: "phase velocity", he: "מהירות פאזה" },
         ],
         widgets: [],
@@ -503,7 +503,7 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Solve the quantum spring with raising and lowering operators, which yields evenly spaced levels without solving a differential equation.",
         hebrewTerms: [
           { en: "harmonic oscillator", he: "מתנד הרמוני" },
-          { en: "potential", he: "פוטנציאל" },
+          { en: "harmonic potential", he: "פוטנציאל הרמוני" },
           { en: "eigenvalue", he: "ערך עצמי" },
         ],
         widgets: [],
@@ -584,9 +584,9 @@ export const CURRENT_COURSES: Course[] = [
         unit: 13,
         brief: "Fill the bands with the Fermi-Dirac distribution to count carriers, then end with BB84 and entanglement as quantum information in practice.",
         hebrewTerms: [
-          { en: "Fermi-Dirac distribution", he: "התפלגות פרמי-דיראק" },
-          { en: "Fermi level", he: "רמת פרמי" },
-          { en: "entanglement", he: "שזירה" },
+          { en: "Fermi-Dirac distribution", he: "התפלגות פרמי-דירק" },
+          { en: "intrinsic Fermi level", he: "רמת פרמי האינטרינזית" },
+          { en: "entangled state", he: "מצב שזור" },
         ],
         widgets: [],
       },
@@ -620,8 +620,8 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Teach node voltages, mesh currents and Thévenin equivalents as three ways to shrink a big circuit into a small one.",
         hebrewTerms: [
           { en: "node voltage", he: "מתח צמתים" },
-          { en: "Thévenin equivalent", he: "שקול תברנין" },
-          { en: "superposition", he: "סופרפוזיציה" },
+          { en: "Thévenin equivalent", he: "שקול תבנין" },
+          { en: "superposition", he: "עיקרון הסופרפוזיציה" },
         ],
         widgets: [],
       },
@@ -655,7 +655,7 @@ export const CURRENT_COURSES: Course[] = [
         unit: 5,
         brief: "Show that knowing a system's response to one impulse tells you its response to any input, by convolution.",
         hebrewTerms: [
-          { en: "impulse response", he: "תגובת הלם" },
+          { en: "impulse response", he: "תגובה להלם" },
           { en: "convolution", he: "קונבולוציה" },
           { en: "zero-state response", he: "תגובת מצב אפס" },
         ],
@@ -716,7 +716,7 @@ export const CURRENT_COURSES: Course[] = [
         unit: 11,
         brief: "Describe a system by the minimum memory it carries, turning any high-order equation into first-order matrix form.",
         hebrewTerms: [
-          { en: "state space", he: "מרחב מצבים" },
+          { en: "state space", he: "מרחב מצב" },
           { en: "state variable", he: "משתנה מצב" },
           { en: "realization", he: "מימוש" },
         ],
@@ -730,7 +730,7 @@ export const CURRENT_COURSES: Course[] = [
         hebrewTerms: [
           { en: "eigenvalue", he: "ערך עצמי" },
           { en: "matrix exponential", he: "אקספוננט של מטריצה" },
-          { en: "Jordan form", he: "צורת ז'ורדן" },
+          { en: "Jordan form", he: "צורת ג'ורדן" },
         ],
         widgets: [],
       },
@@ -741,7 +741,7 @@ export const CURRENT_COURSES: Course[] = [
         brief: "Extend transfer functions to matrices for several inputs and outputs, and show how to move between the different representations.",
         hebrewTerms: [
           { en: "transfer function", he: "פונקציית תמסורת" },
-          { en: "state space", he: "מרחב מצבים" },
+          { en: "state space", he: "מרחב מצב" },
         ],
         widgets: [],
       },
