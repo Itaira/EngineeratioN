@@ -95,3 +95,33 @@ The topics a lesson can be about live in `src/data/curriculum/`, typed by `src/l
   - `preview`: mandatory courses with a higher term, plus tracks.
   - `extra`: `kind: 'extra'` courses.
 - Unserved means absent from `progress.topics`. When every topic is served, the topic with the smallest `dropDate` is returned (bucket taken from its course).
+
+## News
+
+`src/lib/news/` fetches headlines with plain code; the model only picks five and explains them. Files: `sources.ts` (`SOURCES`), `fetch.ts` (`fetchFeedItems`, `FeedItem`), `digest.ts` (`buildDigest`). Check the live feeds with `npm run feeds:check` (real requests, generic `User-Agent: engineeration-feed-reader`, no personal data).
+
+Sources (live check 2026-11-26: all 10 returned items):
+
+| Source | Kind | URL |
+|---|---|---|
+| Hacker News front page | `hn` (Algolia JSON; items without a `url` skipped, empty summary) | `https://hn.algolia.com/api/v1/search?tags=front_page` |
+| arXiv eess.SP, eess.SY, cs.AI, cs.AR | `rss` | `https://rss.arxiv.org/rss/<cat>` |
+| IEEE Spectrum | `rss` | `https://spectrum.ieee.org/feeds/feed.rss` |
+| MIT Technology Review | `rss` | `https://www.technologyreview.com/feed/` |
+| Ars Technica | `rss` | `https://feeds.arstechnica.com/arstechnica/index` |
+| Quanta Magazine | `rss` | `https://www.quantamagazine.org/feed/` |
+| Times of Israel Tech (the Israeli outlet) | `rss` | `https://www.timesofisrael.com/tech-israel/feed/` |
+
+Geektime (`/feed/`) and CTech/Calcalist (`/ctechnews/rss`) returned 404, so they are not used.
+
+`fetchFeedItems(now, fetchImpl?)` rules:
+- All sources run in parallel (`Promise.allSettled`), each with an 8-second `AbortSignal.timeout`. A timeout, network error, non-OK status or parse error skips only that source.
+- Dropped: items with a missing or unparseable date, a missing title, or a link that is not `http:`/`https:`. A date in the future (clock skew) counts as `now`.
+- Time window: items from the last 24 hours; if fewer than 15 remain, the last 72 hours.
+- Newest first, duplicate URLs collapse (the newest copy wins), at most 12 per source and 60 overall. Ids are `n1`, `n2`, ... assigned after that, so they always follow the final order.
+- `summary` has HTML tags removed and entities decoded, then is cut to 300 characters. arXiv text before `Abstract:` is dropped.
+
+`buildDigest(ai, items)` rules:
+- Fewer than 5 items throws `Error('not enough news')` before any model call.
+- The model call uses `kind: 'drop'` and sees only `id | source | title | summary` per item. Its schema is `{ stories: { itemId, what, why, tag }[] }`, all fields required.
+- Id mapping keeps URLs out of the model's hands: the model returns only an `itemId`, and the code copies `title`, `url` and `source` from the matching feed item. Unknown and repeated ids are dropped, `what` and `why` are trimmed, at most 5 stories are kept, and fewer than 3 survivors throws.
