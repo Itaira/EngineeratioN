@@ -11,6 +11,10 @@ vi.mock("@/lib/store", async (orig) => {
 });
 
 const { GET, maxDuration } = await import("./route");
+const { getStore, KEYS } = await import("@/lib/store");
+const { israelDate } = await import("@/lib/time");
+const { BUILD_LOCK_STALE_MS } = await import("@/lib/drop/build-lock");
+const lockKey = () => KEYS.building(israelDate());
 
 const url = "http://localhost/api/cron/daily";
 const withAuth = (value: string) => new Request(url, { headers: { Authorization: value } });
@@ -19,8 +23,9 @@ beforeEach(() => {
   buildDrop.mockReset();
   buildDrop.mockResolvedValue({ ...sampleDrop, wider: { status: "failed", error: "boom" } });
 });
-afterEach(() => {
+afterEach(async () => {
   vi.unstubAllEnvs();
+  await getStore().set(lockKey(), null);
 });
 
 describe("GET /api/cron/daily", () => {
@@ -61,5 +66,39 @@ describe("GET /api/cron/daily", () => {
     expect(deps.ai).toHaveProperty("structured");
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("wider: boom"));
     warn.mockRestore();
+  });
+
+  it("skips with 200 and makes no model calls while a fresh build lock is held", async () => {
+    vi.stubEnv("CRON_SECRET", "s3cret");
+    const held = Date.now();
+    await getStore().set(lockKey(), held);
+    const res = await GET(withAuth("Bearer s3cret"));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ date: israelDate(), skipped: "build in progress" });
+    expect(buildDrop).not.toHaveBeenCalled();
+    expect(await getStore().get(lockKey())).toBe(held);
+  });
+
+  it("builds when the lock is stale, and clears it afterwards", async () => {
+    vi.stubEnv("CRON_SECRET", "s3cret");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await getStore().set(lockKey(), Date.now() - BUILD_LOCK_STALE_MS - 1);
+    const res = await GET(withAuth("Bearer s3cret"));
+    expect(res.status).toBe(200);
+    expect(buildDrop).toHaveBeenCalledOnce();
+    expect(await getStore().get(lockKey())).toBeNull();
+    vi.mocked(console.warn).mockRestore();
+  });
+
+  it("clears the lock when the build throws", async () => {
+    vi.stubEnv("CRON_SECRET", "s3cret");
+    let heldDuringBuild: unknown = null;
+    buildDrop.mockImplementation(async () => {
+      heldDuringBuild = await getStore().get(lockKey());
+      throw new Error("store down");
+    });
+    await expect(GET(withAuth("Bearer s3cret"))).rejects.toThrow("store down");
+    expect(heldDuringBuild).toEqual(expect.any(Number));
+    expect(await getStore().get(lockKey())).toBeNull();
   });
 });

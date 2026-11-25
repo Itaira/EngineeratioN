@@ -1,12 +1,13 @@
 import nextEnv from "@next/env";
 import { createClaudeAi } from "../src/lib/ai/claude";
-import { buildDrop } from "../src/lib/drop/build";
+import { buildDropLocked } from "../src/lib/drop/build-lock";
 import { getStore } from "../src/lib/store";
 import { israelDate } from "../src/lib/time";
 
 // `npm run drop:generate [-- --date=YYYY-MM-DD]`: builds (or repairs) a drop with the real model
 // against the local store, the same way the cron route does, and prints each section's status.
 // Without --date it builds today's (Israel time). Exits 1 if the key is missing or a section failed.
+// Shares the build lock with the cron route and "Generate now": exits 0 without building if one is running.
 
 // @next/env is CommonJS, so its named export is reached through the default import.
 nextEnv.loadEnvConfig(process.cwd(), true);
@@ -42,7 +43,12 @@ if (!process.env.ANTHROPIC_API_KEY) {
 }
 
 const store = getStore();
-const drop = await buildDrop({ ai: createClaudeAi(store, () => new Date()), store, now });
+const run = await buildDropLocked({ ai: createClaudeAi(store, () => new Date()), store, now });
+if (!run.ran) {
+  console.log(`A build of the ${run.date} drop is already in progress; nothing to do.`);
+  process.exit(0);
+}
+const drop = run.value;
 
 console.log(`Drop for ${drop.date}`);
 let failed = 0;

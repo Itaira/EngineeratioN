@@ -11,7 +11,7 @@ keys(prefix): Promise<string[]>
 
 ## Key layout (`src/lib/store/keys.ts`)
 
-`drop:<YYYY-MM-DD>`, `progress`, `quests`, `ideas`, `usage:<YYYY-MM>`, `flags`, `push`, `auth:fails`, `building:<YYYY-MM-DD>` (start time in ms of an in-flight "Generate now" build, `null` when none; see [app UI](app-ui.md#generate-now)).
+`drop:<YYYY-MM-DD>`, `progress`, `quests`, `ideas`, `usage:<YYYY-MM>`, `flags`, `push`, `auth:fails`, `building:<YYYY-MM-DD>` (start time in ms of an in-flight drop build from any caller, `null` when none; see [app UI](app-ui.md#generate-now)).
 
 ## Implementations
 

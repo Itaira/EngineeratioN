@@ -72,12 +72,10 @@ Server pages call `getStore()` and the readers, then pass plain props: Today rea
 
 1. `await requireSession()` first.
 2. No `ANTHROPIC_API_KEY`: returns `{ message: "No API key is set yet" }` (no throw, no build).
-3. Otherwise runs `buildDrop` for today inside `withBuildLock(store, date, Date.now, job)` (`src/lib/drop/build-lock.ts`). The lock is the store key `building:<date>` holding the start time in ms, taken atomically with `store.update`. A lock younger than 6 minutes (`BUILD_LOCK_STALE_MS`) means a build is in flight: nothing is started and the action returns "Already building today's drop…". An older one is treated as left over from a build that died and is taken over. The key is cleared when the job ends, also on failure, but only if it still holds this run's timestamp (a newer takeover is left alone).
+3. Otherwise builds today's drop through `buildDropLocked` (`src/lib/drop/build-lock.ts`), the same locked entry point the cron route and `npm run drop:generate` use, so none of the three can start a build of a date another is already building. The lock is the store key `building:<date>` holding the start time in ms, taken atomically with `store.update`. A lock younger than 6 minutes (`BUILD_LOCK_STALE_MS`) means a build is in flight: nothing is started and the action returns "Already building today's drop…". An older one is treated as left over from a build that died and is taken over. The key is cleared when the build ends, also on failure, but only if it still holds this run's timestamp (a newer takeover is left alone). See [daily drop](daily-drop.md#one-build-at-a-time) for what the other two callers do when the lock is held.
 4. A thrown build becomes `{ message: "Couldn't build the drop: …" }`.
 5. `revalidatePath('/')` in every case after the session and key checks, so the page re-renders with whatever is stored.
 
-Gap: the cron route and `npm run drop:generate` do not take the lock yet (see [daily drop](daily-drop.md#failure-isolation-and-the-timeout)).
-
 ## Tests
 
-`src/components/TodayView.test.tsx` (tiles, links, checks, failed sections, streak text, stale and missing drops, pending button), `src/app/actions/drop.test.ts` (session first, no key, lock busy, failure), `src/lib/drop/build-lock.test.ts`, `src/app/(app)/archive/page.test.tsx`. `src/test/setup.ts` registers Testing Library's `cleanup` after each test (Vitest globals are off).
+`src/components/TodayView.test.tsx` (tiles, links, checks, failed sections, streak text, stale and missing drops, pending button), `src/app/actions/drop.test.ts` (session first, no key, lock busy, failure), `src/lib/drop/build-lock.test.ts` (lock and `buildDropLocked`), the cron route test (skips while a fresh lock is held, builds over a stale one, clears the lock when the build throws), `src/app/(app)/archive/page.test.tsx`. `src/test/setup.ts` registers Testing Library's `cleanup` after each test (Vitest globals are off).

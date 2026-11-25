@@ -2,7 +2,7 @@
 
 The job that assembles each morning's drop. Its one unforgivable failure is the student opening the app and finding nothing new, so one section failing never takes the others down, and running the job again repairs what failed without redoing what worked. See [main](main.md) for the overall picture and [content engine](content-engine.md) for how each section is written.
 
-Files: `src/lib/drop/build.ts` (`buildDrop`, `SECTION_TIMEOUT_MS`), `src/lib/drop/read.ts` (`getDrop`, `latestDrop`, `listDrops`, `pastTitles`), `src/lib/quests/service.ts` (`QuestState`, `addAiQuest`; Task 16 adds the rest), `src/app/api/cron/daily/route.ts` (the cron route), `scripts/generate-drop.ts` and `scripts/seed-sample.ts`.
+Files: `src/lib/drop/build.ts` (`buildDrop`, `SECTION_TIMEOUT_MS`), `src/lib/drop/build-lock.ts` (`buildDropLocked`, `withBuildLock`, `BUILD_LOCK_STALE_MS`), `src/lib/drop/read.ts` (`getDrop`, `latestDrop`, `listDrops`, `pastTitles`), `src/lib/quests/service.ts` (`QuestState`, `addAiQuest`; Task 16 adds the rest), `src/app/api/cron/daily/route.ts` (the cron route), `scripts/generate-drop.ts` and `scripts/seed-sample.ts`.
 
 ## What `buildDrop({ ai, store, now, fetchImpl?, rng? })` does
 
@@ -31,18 +31,20 @@ Running `buildDrop` again for the same date rebuilds only the sections that are 
 
 Each part is wrapped in a hard timeout of 240 seconds (`SECTION_TIMEOUT_MS`), inside the route's 300-second `maxDuration`, so one hung model call or feed cannot run the function past its limit. A timeout becomes `failed: <section> timed out after 240 s`. The hung call itself is not cancelled; the function simply finishes without it. If every feed is down, Signal alone is failed (Review Focus 3).
 
-"Generate now" on Today runs `buildDrop` inside `withBuildLock` (`src/lib/drop/build-lock.ts`, see [app UI](app-ui.md#generate-now)), so pressing it twice never starts a second build for the same date. The cron route and `npm run drop:generate` do not take that lock yet, so one of them running at the same moment as "Generate now" can still overlap it; the later save wins and the next run repairs any section left failed.
+## One build at a time
+
+Every caller builds through `buildDropLocked(deps)` (`src/lib/drop/build-lock.ts`): the cron route, `npm run drop:generate` and "Generate now" on Today. It runs `buildDrop` under a per-date lock, so two of them never build the same date at once and pay for it twice. The lock is the store key `building:<date>` (date = `israelDate(deps.now)`) holding the wall-clock start time in ms, taken atomically with `store.update`. A lock younger than 6 minutes (`BUILD_LOCK_STALE_MS`, beyond the route's 300-second limit) means a build is in flight and nothing is built (`ran: false`); an older one is left over from a build that died and is taken over. The lock is cleared when the build ends, also when it throws, but only if it still holds this run's timestamp. What each caller does when the lock is held: the cron route returns 200 `{ date, skipped: "build in progress" }` with no model calls; the script prints one line and exits 0; "Generate now" returns a message and re-renders Today ([app UI](app-ui.md#generate-now)). The `KeyLock` behind `store.update` serializes within one process; across processes the atomicity is the store's (Task 18's cloud store).
 
 ## The cron route: `GET /api/cron/daily`
 
 - `maxDuration = 300`, `dynamic = 'force-dynamic'`.
 - Auth: `Authorization: Bearer ${CRON_SECRET}`, compared in constant time (both sides SHA-256 hashed, then `timingSafeEqual`). If `CRON_SECRET` is unset or empty, every request gets 401. The route sits outside the passcode gate, so this check is its only lock.
 - Builds with `getStore()` and `createClaudeAi(getStore(), () => new Date())`.
-- Returns `{ date, statuses: { spark, wider, signal, founder }, quest: boolean }`, and logs one warning line naming any failed sections. The schedule itself is added in Task 18.
+- Builds through `buildDropLocked`. Returns `{ date, statuses: { spark, wider, signal, founder }, quest: boolean }`, and logs one warning line naming any failed sections. If another build of that date holds the lock, returns 200 `{ date, skipped: "build in progress" }` and calls no model. The schedule itself is added in Task 18.
 
 ## Running it by hand
 
-- `npm run drop:generate` builds or repairs today's drop (Israel time) with the real model against the local store and prints each section's status. `npm run drop:generate -- --date=2026-11-30` builds for that date (its `now` is noon Israel time on that date). It loads `.env.local` itself; without `ANTHROPIC_API_KEY` it prints one line and exits 1. It also exits 1 if any section failed, and running it again rebuilds only those.
+- `npm run drop:generate` builds or repairs today's drop (Israel time) with the real model against the local store and prints each section's status. `npm run drop:generate -- --date=2026-11-30` builds for that date (its `now` is noon Israel time on that date). It loads `.env.local` itself; without `ANTHROPIC_API_KEY` it prints one line and exits 1. It also exits 1 if any section failed, and running it again rebuilds only those. If another build of that date holds the lock it prints one line and exits 0 without building.
 - `npm run seed` writes the sample drop (`src/test/fixtures/sample-drop.ts`) under today's date in the local store, replacing any drop stored for today. No key needed.
 - To trigger the route locally: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/daily` with the dev server running.
 

@@ -1,7 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createFakeAi } from "@/lib/ai/fake";
 import { KEYS } from "@/lib/store";
 import { MemoryStore } from "@/lib/store/memory-store";
-import { BUILD_LOCK_STALE_MS, withBuildLock } from "./build-lock";
+import { sampleDrop } from "@/test/fixtures/sample-drop";
+
+const buildDrop = vi.fn();
+vi.mock("./build", () => ({ buildDrop: (...a: unknown[]) => buildDrop(...a) }));
+
+const { BUILD_LOCK_STALE_MS, buildDropLocked, withBuildLock } = await import("./build-lock");
 
 const DATE = "2026-11-26";
 const T0 = Date.parse("2026-11-26T05:00:00Z");
@@ -96,5 +102,30 @@ describe("withBuildLock", () => {
     expect(await withBuildLock(store, "2026-11-27", () => T0, async () => 1)).toEqual({ ran: true, value: 1 });
     job.resolve();
     await first;
+  });
+});
+
+describe("buildDropLocked", () => {
+  // Noon UTC on 2026-11-26 is the same date in Israel.
+  const now = new Date("2026-11-26T12:00:00Z");
+
+  it("builds under the lock for the Israel date of `now` and clears it", async () => {
+    const store = new MemoryStore();
+    buildDrop.mockReset().mockImplementation(async () => {
+      expect(await store.get(KEYS.building(DATE))).toBe(T0);
+      return sampleDrop;
+    });
+    const deps = { ai: createFakeAi([]), store, now };
+    expect(await buildDropLocked(deps, () => T0)).toEqual({ date: DATE, ran: true, value: sampleDrop });
+    expect(buildDrop).toHaveBeenCalledWith(deps);
+    expect(await store.get(KEYS.building(DATE))).toBeNull();
+  });
+
+  it("does not build while a fresh lock is held", async () => {
+    const store = new MemoryStore();
+    await store.set(KEYS.building(DATE), T0);
+    buildDrop.mockReset();
+    expect(await buildDropLocked({ ai: createFakeAi([]), store, now }, () => T0 + 1)).toEqual({ date: DATE, ran: false });
+    expect(buildDrop).not.toHaveBeenCalled();
   });
 });
