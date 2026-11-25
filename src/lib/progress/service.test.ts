@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MemoryStore } from "@/lib/store/memory-store";
 import { KEYS } from "@/lib/store";
 import {
+  clearRequestedTopic,
   completeLesson,
   getProgress,
   markTopicServed,
@@ -62,6 +63,16 @@ describe("progress service", () => {
     const id = (await import("@/lib/curriculum")).COURSES[0].topics[0].id;
     await requestTopic(store, id);
     expect((await getProgress(store)).requestedTopicId).toBe(id);
+  });
+
+  it("clearRequestedTopic clears only the topic it names", async () => {
+    const store = new MemoryStore();
+    const [first, second] = (await import("@/lib/curriculum")).COURSES[0].topics;
+    await requestTopic(store, second.id);
+    await clearRequestedTopic(store, first.id);
+    expect((await getProgress(store)).requestedTopicId).toBe(second.id);
+    await clearRequestedTopic(store, second.id);
+    expect((await getProgress(store)).requestedTopicId).toBeNull();
   });
 
   it("updateSettings ignores unknown courses and clamps markers", async () => {

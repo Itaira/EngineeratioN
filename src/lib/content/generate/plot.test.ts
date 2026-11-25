@@ -48,6 +48,37 @@ describe("samplePlot", () => {
     expect(() => samplePlot('derivative("x^2", "x")', 0, 1)).toThrow();
   });
 
+  it("disables functions that build large objects or run unbounded work", () => {
+    for (const expr of [
+      "sum(zeros(20000, 20000)) + x",
+      "sum(ones(3000, 3000)) + x",
+      "sum(range(0, 1e9)) + x",
+      "det(identity(500)) + x",
+      "factorial(170) * 0 + x",
+      "random() * 0 + x",
+      "size(matrix([1, 2]))[1] + x",
+      "gamma(x + 1)",
+      "sum(concat([1], [2])) + x",
+      "sum(resize([1], [5])) + x",
+      "combinations(10, 2) * 0 + x",
+    ]) {
+      expect(() => samplePlot(expr, 0, 1), expr).toThrow(/is disabled in plot expressions/);
+    }
+  });
+
+  it("rejects an expression longer than 200 characters", () => {
+    const long = `x${"+0".repeat(100)}`; // 201 characters, otherwise harmless
+    expect(long).toHaveLength(201);
+    expect(() => samplePlot(long, 0, 1)).toThrow(/200 characters/);
+    expect(samplePlot(long.slice(0, 199), 0, 1, 2)).toEqual([[0, 0], [1, 1]]);
+  });
+
+  it("still plots ordinary expressions", () => {
+    for (const expr of ["sin(x)", "exp(-x^2)", "1/(1+x^2)", "abs(x)", "sqrt(x)", "log(x)"]) {
+      expect(samplePlot(expr, 0.1, 5), expr).toHaveLength(60);
+    }
+  });
+
   it("throws on a range that is empty, reversed or not finite", () => {
     expect(() => samplePlot("x", 1, 1)).toThrow();
     expect(() => samplePlot("x", 2, 1)).toThrow();

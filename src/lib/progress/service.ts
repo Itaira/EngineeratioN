@@ -74,6 +74,11 @@ export async function requestTopic(store: Store, topicId: string): Promise<void>
   await mutate(store, (p) => ({ ...p, requestedTopicId: topicId }));
 }
 
+/** Clears the Map request once it has been served. A newer request for another topic is kept. */
+export async function clearRequestedTopic(store: Store, topicId: string): Promise<void> {
+  await mutate(store, (p) => (p.requestedTopicId === topicId ? { ...p, requestedTopicId: null } : p));
+}
+
 export function updateSettings(store: Store, patch: Partial<Settings>): Promise<Progress> {
   return mutate(store, (p) => {
     const s: Settings = { ...p.settings };

@@ -1,0 +1,51 @@
+# Daily drop
+
+The job that assembles each morning's drop. Its one unforgivable failure is the student opening the app and finding nothing new, so one section failing never takes the others down, and running the job again repairs what failed without redoing what worked. See [main](main.md) for the overall picture and [content engine](content-engine.md) for how each section is written.
+
+Files: `src/lib/drop/build.ts` (`buildDrop`, `SECTION_TIMEOUT_MS`), `src/lib/drop/read.ts` (`getDrop`, `latestDrop`, `listDrops`, `pastTitles`), `src/lib/quests/service.ts` (`QuestState`, `addAiQuest`; Task 16 adds the rest), `src/app/api/cron/daily/route.ts` (the cron route), `scripts/generate-drop.ts` and `scripts/seed-sample.ts`.
+
+## What `buildDrop({ ai, store, now, fetchImpl?, rng? })` does
+
+1. `date = israelDate(now)`. It loads any drop already stored for that date (`getDrop`).
+2. Every section whose stored status is `ok` is kept as is. The others are built in parallel (`Promise.allSettled`):
+   - **Spark**: `pickSparkTopic` on the current progress with `seededRng(date)` (or the injected `rng`), then `generateLesson(sparkSpec(pick, pastTitles('spark', 30)))`.
+   - **Wider World**: `generateLesson(widerSpec(date, pastTitles('wider', 60)))`.
+   - **Signal**: `fetchFeedItems(now, fetchImpl)` then `buildDigest`. With fewer than 5 items it fails as `not enough news`.
+   - **Founder**: `generateFounder(date, pastTitles('founder', 60))`.
+   - **Quest**: only when `weekStart(date) === date` (Sunday) and the stored drop has none. `generateQuest(last 7 Spark titles, titles of every AI quest in the quests state)`. On other days the stored drop's quest (normally `null`) is kept.
+3. A section that throws, or runs past the timeout, becomes `{ status: 'failed', error: message }`. A failed quest becomes `null` and logs a warning.
+4. The drop is saved once (`drop:<date>`), with `generatedAt = now`.
+5. Bookkeeping after the save, only for what the saved drop holds:
+   - if Spark is `ok`, its topic is marked served on this date (`markTopicServed`) unless it already is, and a Map request for that topic is cleared (`clearRequestedTopic`, which leaves a newer request for another topic alone);
+   - if there is an AI quest, `addAiQuest` prepends it to `quests.aiQuests` (a quest id already there is not added twice).
+
+It never calls `onDemandGate`: the drop is built even with the monthly ceiling reached (Review Focus 5).
+
+`pastTitles(store, section, limit)` reads stored drops newest first and returns up to `limit` titles of that section, skipping failed ones; a founder title is the teardown lesson title or the problem title.
+
+## Idempotency
+
+Running `buildDrop` again for the same date rebuilds only the sections that are not `ok`, and the quest only if it is missing on a Sunday. A Spark that is already `ok` is never re-picked, so no new topic is served. A Spark that failed leaves progress untouched: its topic is not marked served and a pending `requestedTopicId` stays, so the re-run (same seed, same progress) tries the same topic again. Because the bookkeeping is driven by the saved drop and each step is idempotent, a re-run also repairs a mark that was lost after the save. A stored drop that no longer parses as a `Drop` is treated as missing and rebuilt in full.
+
+## Failure isolation and the timeout
+
+Each part is wrapped in a hard timeout of 240 seconds (`SECTION_TIMEOUT_MS`), inside the route's 300-second `maxDuration`, so one hung model call or feed cannot run the function past its limit. A timeout becomes `failed: <section> timed out after 240 s`. The hung call itself is not cancelled; the function simply finishes without it. If every feed is down, Signal alone is failed (Review Focus 3).
+
+Two runs at once for the same date (for example the cron and a manual run) are not locked against each other; the later save wins. With a single user this is rare and the next run repairs any section left failed.
+
+## The cron route: `GET /api/cron/daily`
+
+- `maxDuration = 300`, `dynamic = 'force-dynamic'`.
+- Auth: `Authorization: Bearer ${CRON_SECRET}`, compared in constant time (both sides SHA-256 hashed, then `timingSafeEqual`). If `CRON_SECRET` is unset or empty, every request gets 401. The route sits outside the passcode gate, so this check is its only lock.
+- Builds with `getStore()` and `createClaudeAi(getStore(), () => new Date())`.
+- Returns `{ date, statuses: { spark, wider, signal, founder }, quest: boolean }`, and logs one warning line naming any failed sections. The schedule itself is added in Task 18.
+
+## Running it by hand
+
+- `npm run drop:generate` builds or repairs today's drop (Israel time) with the real model against the local store and prints each section's status. `npm run drop:generate -- --date=2026-11-30` builds for that date (its `now` is noon Israel time on that date). It loads `.env.local` itself; without `ANTHROPIC_API_KEY` it prints one line and exits 1. It also exits 1 if any section failed, and running it again rebuilds only those.
+- `npm run seed` writes the sample drop (`src/test/fixtures/sample-drop.ts`) under today's date in the local store, replacing any drop stored for today. No key needed.
+- To trigger the route locally: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/daily` with the dev server running.
+
+## Status
+
+Tested with a fake model, fake feeds and (for the ceiling case) the real client over a fake SDK. No real drop has been generated yet: there is no API key on the development machine.

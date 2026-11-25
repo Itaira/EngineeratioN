@@ -2,26 +2,51 @@ import { all, create } from "mathjs";
 
 /*
  * A plot's `expr` comes from the model, so it runs in a restricted mathjs instance: the functions
- * that could change the instance or parse further strings are replaced with ones that throw.
- * `compile` keeps working because it was built before the overrides.
+ * that could change the instance or parse further strings, and those that build large objects or
+ * run unbounded work (a `zeros(20000, 20000)` exhausts memory, which no try/catch can stop), are
+ * replaced with ones that throw. `compile` keeps working because it was built before the overrides.
  */
 const math = create(all);
 const compile = math.compile;
+const DISABLED = [
+  // Change the instance or parse further strings.
+  "import",
+  "createUnit",
+  "evaluate",
+  "parse",
+  "simplify",
+  "derivative",
+  // Build large objects or run unbounded work.
+  "zeros",
+  "ones",
+  "identity",
+  "range",
+  "matrix",
+  "sparse",
+  "random",
+  "randomInt",
+  "pickRandom",
+  "factorial",
+  "combinations",
+  "permutations",
+  "gamma",
+  "bignumber",
+  "fraction",
+  "kron",
+  "ctranspose",
+  "transpose",
+  "inv",
+  "det",
+  "concat",
+  "resize",
+  "diag",
+] as const;
 const disabled = (name: string) => () => {
   throw new Error(`${name} is disabled in plot expressions`);
 };
-math.import(
-  {
-    import: disabled("import"),
-    createUnit: disabled("createUnit"),
-    evaluate: disabled("evaluate"),
-    parse: disabled("parse"),
-    simplify: disabled("simplify"),
-    derivative: disabled("derivative"),
-  },
-  { override: true },
-);
+math.import(Object.fromEntries(DISABLED.map((name) => [name, disabled(name)])), { override: true });
 
+const MAX_EXPR_LENGTH = 200;
 const MAX_BAD_SHARE = 0.1;
 
 /**
@@ -34,6 +59,9 @@ export function samplePlot(expr: string, xMin: number, xMax: number, n = 60): [n
     throw new Error(`plot range must be finite with xMin < xMax (got ${xMin} to ${xMax})`);
   }
   if (!Number.isInteger(n) || n < 2) throw new Error(`plot needs at least 2 samples (got ${n})`);
+  if (expr.length > MAX_EXPR_LENGTH) {
+    throw new Error(`plot expression is longer than ${MAX_EXPR_LENGTH} characters (${expr.length})`);
+  }
 
   const code = compile(expr);
   const points: [number, number][] = [];
