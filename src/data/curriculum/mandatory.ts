@@ -249,7 +249,7 @@ export const MANDATORY_COURSES: Course[] = [
         brief: "Connect invertibility to the determinant and to whether a system has exactly one solution.",
         hebrewTerms: [
           { en: "determinant", he: "דטרמיננטה" },
-          { en: "inverse matrix", he: "מטריצה הפיכה" },
+          { en: "inverse matrix", he: "מטריצה הופכית" },
         ],
         widgets: [],
       },
@@ -271,7 +271,7 @@ export const MANDATORY_COURSES: Course[] = [
         brief: "Explain independence, span and basis as the minimal set of building blocks of a space.",
         hebrewTerms: [
           { en: "basis", he: "בסיס" },
-          { en: "linear independence", he: "תלות לינארית" },
+          { en: "linear independence", he: "אי-תלות לינארית" },
         ],
         widgets: [],
       },
@@ -587,7 +587,7 @@ export const MANDATORY_COURSES: Course[] = [
         unit: 4,
         brief: "Generalize the chain rule with the Jacobian and explain linearization of a multivariable map.",
         hebrewTerms: [
-          { en: "differentiable", he: "גזירה" },
+          { en: "differentiable", he: "גזיר" },
         ],
         widgets: [],
       },
@@ -1127,7 +1127,6 @@ export const MANDATORY_COURSES: Course[] = [
         unit: 2,
         brief: "Explain linearity, time-invariance, causality and stability and why LTI systems are special.",
         hebrewTerms: [
-          { en: "linear time-invariant", he: "לינארי קבוע בזמן" },
           { en: "causal", he: "סיבתי" },
         ],
         widgets: [],
