@@ -1,0 +1,40 @@
+# AI client and budget
+
+Every model call goes through `src/lib/ai/`. No other file imports `@anthropic-ai/sdk`. See [main](main.md) and [content engine](content-engine.md).
+
+## Files
+
+- `types.ts`: `UsageKind`, `ON_DEMAND_KINDS`, `MODEL`, the `Ai` interface, `AiRefusalError`.
+- `budget.ts`: prices, the ledger, `recordUsage`, `getUsage`, `onDemandGate`.
+- `claude.ts`: `createClaudeAi(store, now, client?)`. The third argument is for tests only.
+- `fake.ts`: `createFakeAi(script)` for tests and local runs without a key.
+
+## The `Ai` interface
+
+- `structured({ kind, system, user, schema, maxTokens? })` returns the parsed value. Default `max_tokens` is 16000.
+- `stream({ kind, system, messages })` returns a `ReadableStream<string>` of text deltas, `max_tokens` 4000. Usage is recorded when the stream completes. If the consumer cancels, the SDK request is aborted (that call's usage is not recorded, since no final message arrives).
+- Refusal throws `AiRefusalError`. `max_tokens`, missing text, bad JSON, or a schema mismatch throw a plain `Error`. Rate limits and other API errors become plain Errors with a readable message (the SDK's own retries stay on).
+
+## Request shape and why
+
+`model: claude-sonnet-5-5`, `output_config: { effort: "medium", format: zodOutputFormat(schema) }`, `betas: ["server-side-fallback-2026-07-01"]`, `fallbacks: "default"`, via `client.beta.messages.create` (streaming: `client.beta.messages.stream`, same fields without `format`).
+
+- No `thinking` (adaptive is the default on this model), no `budget_tokens`, no `temperature`/`top_p`/`top_k`, no forced `tool_choice`: the model rejects them.
+- `create` rather than `beta.messages.parse`: `parse` throws on a refusal or truncated output before we can read `usage`, which would lose a billed call and hide the refusal. We call `create` with the same `zodOutputFormat`, record usage first, then check `stop_reason`, then `JSON.parse` and `schema.parse` ourselves.
+- The client is built on the first call, so importing the module or building the app needs no `ANTHROPIC_API_KEY`.
+- Schemas sent to the model must stay within the JSON Schema subset (see `LessonDraftSchema`): no tuples, records, optionals or length constraints.
+
+## Prices and the ledger
+
+$2 per MTok input, $10 per MTok output, $0.10 per MTok cache read (`costUsd`). Prompt caching is not used, so cache-creation tokens are not priced. Money is stored as unrounded US-dollar numbers.
+
+The ledger lives at `KEYS.usage(month)` as `{ costUsd, byKind, onDemandByDay }`. `recordUsage` writes through `store.update`, so concurrent calls never lose a record. Only `ask`, `stress-test` and `founder-pushback` increment `onDemandByDay[date]`; `drop` and `factcheck` never do. The date is the Israel date at the time of the call.
+
+## The gate
+
+`onDemandGate(store, date)` only checks; it records nothing. Callers gate, call the model, and the usage record made after the call is what counts toward the cap. Two rules, monthly first:
+
+1. `monthly-ceiling` when `ledger.costUsd + daysLeftInMonth(date) * 0.35 >= 15`. The reserve ($0.35 per remaining day, today excluded) keeps the daily drop affordable. Example: on 2026-11-26 (4 days left, $1.40 reserve) a ledger of $13.70 blocks, $13.50 does not.
+2. `daily-cap` when `onDemandByDay[date] >= 30`.
+
+Otherwise it returns `{ allowed: true, remainingToday: 30 - used }`. The daily drop never goes through the gate.
