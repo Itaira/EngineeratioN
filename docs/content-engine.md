@@ -59,3 +59,13 @@ The Anthropic SDK's `zodOutputFormat` compiles a zod schema to a strict JSON sch
 | `rlc-resonance` | `r_ohm` 1–1000, 50; `l_mh` 0.1–100, 10; `c_uf` 0.01–100, 1 |
 | `convolution` | `width_a` 0.5–3, 1; `width_b` 0.5–3, 1 |
 | `sampling-aliasing` | `signal_hz` 1–20, 3; `sample_hz` 1–40, 8 |
+
+## Curriculum data
+
+The topics a lesson can be about live in `src/data/curriculum/`, typed by `src/lib/curriculum/types.ts` and exposed through `src/lib/curriculum/index.ts` (`COURSES`, `getCourse(id)`, `getTopic(id)`). `index.ts` is the one place that imports data files, so adding a course list means adding one import there.
+
+- `Course`: `id`, `name`, `nameHe`, `kind` (`mandatory`, `track` or `extra`), `term`, `track`, `maxUnit`, `topics`.
+- `term`: 1 = Y1 A, 2 = Y1 B, 3 = Y2 A, 4 = Y2 B, 5 = Y3; `null` for track and extra courses. The five current courses are all `term: 3`.
+- `Topic`: `id` (`<courseId>/<slug>`), `title`, `unit`, `brief` (one sentence for the lesson writer), `hebrewTerms` (two to four standard Israeli university terms), `widgets` (a `WidgetId` only where the widget really illustrates the topic).
+- `unit` is the syllabus's own unit, lecture or week number from [curriculum sources](curriculum-sources.md). A row spanning "4–5" takes the first number unless split into two topics. Topics stay in unit order, and a large unit can hold several topics with the same `unit`. `maxUnit` is the highest unit, which the day-picker compares against where his lectures have reached.
+- `src/data/curriculum/current.ts` holds Harmonic Analysis (11 topics, units 1–3), Complex Functions (9, units 1–9), Probability and Statistics (13, units 1–12), Quantum Physics (13, units 1–13) and Circuits and Linear Systems (12, units 1–13).

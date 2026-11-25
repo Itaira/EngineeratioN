@@ -71,7 +71,7 @@ const spark: Lesson = {
       ],
       answerIndex: 0,
       explanation:
-        "A square wave looks the same flipped in time and sign, which cancels every even harmonic. Only 1, 3, 5 and so on survive, each shrinking as 1/k.",
+        "Shifting a square wave by half a period gives its negative, and that half-wave symmetry cancels every even harmonic. Only 1, 3, 5 and so on survive, each shrinking as 1/k.",
     },
     {
       type: "realworld",

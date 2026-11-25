@@ -4,7 +4,7 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 
 ## Current state
 
-**Scaffold built (2026-11-26).** The Next.js 16 app skeleton exists with Tailwind, ESLint and Vitest (jsdom, `@/` alias, jest-dom). Task 2 added the time helpers and the key-value store (smoke test removed). Task 3 added the content schema, lesson validation, links and the widget registry (no UI yet). Tasks 4 to 18 follow.
+**Scaffold built (2026-11-26).** The Next.js 16 app skeleton exists with Tailwind, ESLint and Vitest (jsdom, `@/` alias, jest-dom). Task 2 added the time helpers and the key-value store (smoke test removed). Task 3 added the content schema, lesson validation, links and the widget registry (no UI yet). Task 4 added the curriculum data for the five current courses (`src/data/curriculum/current.ts`, see [content engine](content-engine.md)). Tasks 5 to 18 follow.
 
 ## Running it
 
