@@ -4,7 +4,14 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 
 ## Current state
 
-**Planning phase (2026-11-26).** The design is approved. The implementation plan is written and awaiting review. No code exists yet.
+**Scaffold built (2026-11-26).** The Next.js 16 app skeleton exists with Tailwind, ESLint and Vitest (jsdom, `@/` alias, jest-dom). The only test is a smoke test that a later task removes. No product features yet; the implementation plan's tasks 2 to 18 follow.
+
+## Running it
+
+- `npm run dev`: start the dev server.
+- `npm test`: run Vitest once (`npm run test:watch` for watch mode).
+- `npm run build`: production build.
+- Copy `.env.example` to `.env.local` and fill it in before any task that calls the model or the cron routes.
 
 ## Documents
 
