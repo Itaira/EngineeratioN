@@ -1,0 +1,61 @@
+# Content engine
+
+The data shapes every other part of the app reads and writes: cards, lessons, news, quests, the daily `Drop`, the rules a lesson must pass, and the catalog of interactive widgets. No UI or model code lives here yet. See [main](main.md) for the overall picture.
+
+Files: `src/lib/content/schema.ts` (zod schemas and types), `src/lib/content/validate.ts` (`validateLesson`), `src/lib/content/links.ts` (`deeperUrl`), `src/lib/widgets/registry.ts` (`WIDGETS`, `clampParams`), `src/test/fixtures/sample-drop.ts` (a complete, valid `Drop` for 2026-11-26, rendered by UI tasks).
+
+## Card types and caps
+
+A lesson is 6 to 9 swipeable cards. Every field is required; "optional" is `| null`.
+
+| Card | Fields | Cap |
+|---|---|---|
+| `hook` | emoji, text | 25 words |
+| `idea` | title, text, formula (KaTeX or null), hebrew gloss `{en, he}` or null | 45 words |
+| `analogy` | emoji, text | 45 words |
+| `visual` | caption, visual | none |
+| `realworld` | title, text | 45 words |
+| `quiz` | question, options, answerIndex, explanation | 3 to 4 options |
+| `deeper` | links `{label, query, site}` | 1 to 3 links |
+
+Visual kinds: `plot` (expression in `x`, range, labels, `points`), `blocks`, `compare`, `stat`, `timeline`, `widget` (id plus params). Words are counted by splitting on whitespace.
+
+## Lesson rules (`validateLesson`)
+
+`validateLesson(draft, { requireHebrew })` returns every broken rule, `[]` when valid. Task 9 feeds these strings back to the model, so each names its rule:
+
+- `expected 6–9 cards` (en dash)
+- `first card must be a hook`
+- `last card must be a deeper card`, `deeper card needs 1–3 links`
+- `needs at least one visual card`, `needs at least one quiz card`
+- `hook text over 25 words (card N, M words)`; the same for `idea`, `analogy`, `realworld` at 45
+- `quiz needs 3–4 options (card N)`, `quiz answerIndex out of range (card N)`
+- `unknown widget id 'x' (card N)`
+- `formula does not parse as KaTeX (card N): ...` (checked with `katex.renderToString(f, { throwOnError: true })`)
+- `needs at least one idea card with a hebrew gloss` (only with `requireHebrew`)
+
+`deeperUrl` builds search links from a query, so the model never writes a URL: YouTube `https://www.youtube.com/results?search_query=...`, web `https://www.google.com/search?q=...`, query URL-encoded.
+
+## Two schemas for a lesson
+
+The Anthropic SDK's `zodOutputFormat` compiles a zod schema to a strict JSON schema. That supports objects, arrays, strings, numbers, booleans, null, enums and `anyOf`, needs every field required, and does not support tuples, records, optional keys or numeric/length constraints. So:
+
+- `LessonDraftSchema` is model-facing. A plot's `points` is `z.null()`. No tuples, records, optionals or `.min()/.max()` constraints; those rules live in `validateLesson`.
+- `LessonSchema` is the stored form: same shape, but plot `points` is `[number, number][] | null` (filled by code later) and it adds `section`, `label`, `topicId`, `corrections`. `DropSchema` is built from it.
+- The TypeScript types `Visual`, `Card`, `LessonDraft` are the wide (stored) forms, so `validateLesson` accepts both a model draft and a stored lesson.
+- Unions are zod discriminated unions on `type` (cards) and `kind` (visuals).
+
+## Widget catalog
+
+`clampParams(id, params)` returns every parameter of the widget (defaults for missing or non-finite values), ignores unknown names and clamps to range.
+
+| Widget | Parameters (min to max, default) |
+|---|---|
+| `fourier-series` | `wave` 0–2 (0 square, 1 sawtooth, 2 triangle), 0; `harmonics` 1–50, 5 |
+| `complex-plane` | `re` −3–3, 1; `im` −3–3, 1; `power` 1–6, 2 |
+| `distribution` | `kind` 0–2 (0 binomial, 1 normal, 2 Poisson), 0; `n` 1–100, 20; `p` 0–1, 0.5; `mean` −5–5, 0; `sd` 0.2–5, 1; `lambda` 0.1–20, 4 |
+| `particle-in-box` | `n` 1–6, 1; `width_nm` 0.1–5, 1 |
+| `rc-filter` | `r_ohm` 100–100000, 1000; `c_uf` 0.01–100, 1 |
+| `rlc-resonance` | `r_ohm` 1–1000, 50; `l_mh` 0.1–100, 10; `c_uf` 0.01–100, 1 |
+| `convolution` | `width_a` 0.5–3, 1; `width_b` 0.5–3, 1 |
+| `sampling-aliasing` | `signal_hz` 1–20, 3; `sample_hz` 1–40, 8 |
