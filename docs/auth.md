@@ -10,7 +10,9 @@ One passcode gates the whole app. No accounts. Built in Task 11.
 
 ## Lockout
 
-Failure timestamps live under `KEYS.authFails` (a list of ms timestamps, pruned to the last 15 minutes on each write, via `store.update`). Five inside 15 minutes locks login. While locked the passcode is not checked and no further failure is recorded, so the lock lifts 15 minutes after the fifth failure. A successful login clears the list. Wrong and locked show the same message ("Wrong passcode."). The decision lives in `attemptLogin` (`src/lib/auth/login.ts`), which the server action wraps. The check-then-register sequence is not atomic, so a burst of parallel guesses can slip a few extra attempts past the limit.
+Attempt timestamps live under `KEYS.authFails` (a list of ms timestamps). `reserveAttempt` (`lockout.ts`) is one atomic `store.update`: prune to the last 15 minutes; if 5 or more remain, leave the list unchanged and report locked; otherwise append this attempt and report allowed. Only an allowed attempt compares the passcode, so at most 5 comparisons happen per 15-minute window however many requests arrive at once. A wrong passcode keeps its entry as the recorded failure; a correct one clears the list. A locked attempt adds nothing, so the lock lifts 15 minutes after the fifth entry. Wrong and locked show the same message ("Wrong passcode."). The decision lives in `attemptLogin` (`src/lib/auth/login.ts`), which the server action wraps.
+
+The counter is global, not per client: anyone can lock the owner out for 15 minutes with 5 wrong guesses. That is accepted for a single-user app. A network-attached store may leave a small residual race.
 
 ## Where the checks run
 
