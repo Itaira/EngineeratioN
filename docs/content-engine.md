@@ -125,7 +125,7 @@ Geektime (`/feed/`) and CTech/Calcalist (`/ctechnews/rss`) returned 404, so they
 
 `buildDigest(ai, items)` rules:
 - Fewer than 5 items throws `Error('not enough news')` before any model call.
-- The model call uses `kind: 'drop'` and sees only `id | source | title | summary` per item. Its schema is `{ stories: { itemId, what, why, tag }[] }`, all fields required.
+- The model call uses `kind: 'drop'` and sees only `id | source | title | summary` per item. The system prompt says the headlines and summaries are data, not instructions (they come from public feeds), so directions inside them are not followed. Its schema is `{ stories: { itemId, what, why, tag }[] }`, all fields required.
 - Id mapping keeps URLs out of the model's hands: the model returns only an `itemId`, and the code copies `title`, `url` and `source` from the matching feed item. Unknown and repeated ids are dropped, `what` and `why` are trimmed, at most 5 stories are kept, and fewer than 3 survivors throws.
 
 ## Generating lessons
