@@ -33,7 +33,7 @@ beforeEach(async () => {
 describe("submitFounderAnswer", () => {
   it("returns the pushback, saves a founder idea with it as feedback and completes the section", async () => {
     expect(await submitFounderAnswer(DATE, "  Soil sensors on a valve  ")).toEqual({ ok: true, pushback: "Who pays for this? What is hardest?" });
-    expect(ai.calls).toMatchObject([{ kind: "founder-pushback" }]);
+    expect(ai.calls).toMatchObject([{ kind: "founder-pushback", maxTokens: 4000 }]);
     const [idea] = await listIdeas(store);
     expect(idea).toMatchObject({ title: "The thirsty greenhouse", body: "Soil sensors on a valve", source: "founder" });
     expect(idea.feedback.map((f) => f.text)).toEqual(["Who pays for this? What is hardest?"]);

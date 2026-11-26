@@ -80,7 +80,7 @@ export async function stressTestIdea(id: string): Promise<StressTestResult> {
       system: STRESS_TEST_SYSTEM,
       user: stressTestUser(idea),
       schema: StressTestSchema,
-      maxTokens: 1000,
+      maxTokens: 4000,
     }));
     text = text.trim();
     if (!text) throw new Error("empty stress-test answer");

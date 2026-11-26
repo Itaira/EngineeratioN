@@ -68,7 +68,7 @@ describe("stressTestIdea", () => {
   it("asks for pushback once, saves it as feedback and returns it", async () => {
     const idea = await seed();
     expect(await stressTestIdea(idea.id)).toEqual({ ok: true, text: "Who pays? Why now? Test the pricing first." });
-    expect(ai.calls).toMatchObject([{ kind: "stress-test" }]);
+    expect(ai.calls).toMatchObject([{ kind: "stress-test", maxTokens: 4000 }]);
     expect(JSON.parse(ai.calls[0].user)).toEqual({ title: "Smart pot", body: "Waters itself" });
     expect((await listIdeas(store))[0].feedback.map((f) => f.text)).toEqual(["Who pays? Why now? Test the pricing first."]);
   });

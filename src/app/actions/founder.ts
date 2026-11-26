@@ -43,7 +43,7 @@ export async function submitFounderAnswer(date: string, answer: string): Promise
       system: FOUNDER_PUSHBACK_SYSTEM,
       user: founderPushbackUser(problem, text),
       schema: PushbackSchema,
-      maxTokens: 1000,
+      maxTokens: 4000,
     }));
   } catch (err) {
     console.error("founder pushback failed", err);

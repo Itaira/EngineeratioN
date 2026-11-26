@@ -11,7 +11,7 @@ Every model call goes through `src/lib/ai/`. No other file imports `@anthropic-a
 
 ## The `Ai` interface
 
-- `structured({ kind, system, user, schema, maxTokens? })` returns the parsed value. Default `max_tokens` is 16000.
+- `structured({ kind, system, user, schema, maxTokens? })` returns the parsed value. Default `max_tokens` is 16000. Founder pushback and the idea stress-test pass 4000; every other structured call uses the default. Thinking is always on for this model and counts toward `max_tokens`, so a small cap can cut an answer off after it was billed: no call asks for less than 4000, which `max-tokens.test.ts` checks by scanning `src/` and `scripts/`.
 - `stream({ kind, system, messages })` returns a `ReadableStream<string>` of text deltas, `max_tokens` 4000. Usage is recorded when the stream completes. If the consumer cancels, the SDK request is aborted (that call's usage is not recorded, since no final message arrives).
 - Refusal throws `AiRefusalError`. `max_tokens`, missing text, bad JSON, or a schema mismatch throw a plain `Error`. Rate limits and other API errors become plain Errors with a readable message (the SDK's own retries stay on).
 
