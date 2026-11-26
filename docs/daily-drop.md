@@ -13,12 +13,12 @@ Files: `src/lib/drop/build.ts` (`buildDrop`, `SECTION_TIMEOUT_MS`), `src/lib/dro
    - **Wider World**: `generateLesson(widerSpec(date, pastTitles('wider', 60), currentCourses))`.
    - **Signal**: `fetchFeedItems(now, fetchImpl)` then `buildDigest`. With fewer than 5 items it fails as `not enough news`.
    - **Founder**: `generateFounder(date, pastTitles('founder', 60), currentCourses)`.
-   - **Quest**: only when `weekStart(date) === date` (Sunday) and the stored drop has none. `generateQuest(last 7 Spark titles, titles of every AI quest in the quests state)`. On other days the stored drop's quest (normally `null`) is kept.
+   - **Quest**: when the stored drop has none and no AI quest in the quests state was made for this week (`week === weekStart(date)`, the week's Sunday), on any day, so a week whose Sunday build failed or never ran still gets one. `generateQuest(last 7 Spark titles, titles of every AI quest in the quests state)`. Otherwise the stored drop's quest (normally `null`) is kept. AI quests stored before weeks were recorded have no `week` and do not count.
 3. A section that throws, or runs past the timeout, becomes `{ status: 'failed', error: message }`. A failed quest becomes `null` and logs a warning.
 4. The drop is saved once (`drop:<date>`), with `generatedAt = now`.
 5. Bookkeeping after the save, only for what the saved drop holds:
    - if Spark is `ok`, its topic is marked served on this date (`markTopicServed`) unless it already is, and a Map request for that topic is cleared (`clearRequestedTopic`, which leaves a newer request for another topic alone);
-   - if there is an AI quest, `addAiQuest` prepends it to `quests.aiQuests` (a quest id already there is not added twice).
+   - if there is an AI quest, `addAiQuest(store, quest, week)` prepends it to `quests.aiQuests` with its `week` (a quest id already there is not added twice). The `week` lives on the stored entry only, not in the model-facing schema.
 
 It never calls `onDemandGate`: the drop is built even with the monthly ceiling reached (Review Focus 5).
 
@@ -30,7 +30,7 @@ After the save and the bookkeeping, `buildDrop` calls `notifyDropReady(store, dr
 
 ## Idempotency
 
-Running `buildDrop` again for the same date rebuilds only the sections that are not `ok`, and the quest only if it is missing on a Sunday. A Spark that is already `ok` is never re-picked, so no new topic is served. A Spark that failed leaves progress untouched: its topic is not marked served and a pending `requestedTopicId` stays, so the re-run (same seed, same progress) tries the same topic again. Because the bookkeeping is driven by the saved drop and each step is idempotent, a re-run also repairs a mark that was lost after the save. A stored drop that no longer parses as a `Drop` is treated as missing and rebuilt in full.
+Running `buildDrop` again for the same date rebuilds only the sections that are not `ok`, and the quest only if the week still has none. A Spark that is already `ok` is never re-picked, so no new topic is served. A Spark that failed leaves progress untouched: its topic is not marked served and a pending `requestedTopicId` stays, so the re-run (same seed, same progress) tries the same topic again. Because the bookkeeping is driven by the saved drop and each step is idempotent, a re-run also repairs a mark that was lost after the save. A stored drop that no longer parses as a `Drop` is treated as missing and rebuilt in full.
 
 ## Failure isolation and the timeout
 

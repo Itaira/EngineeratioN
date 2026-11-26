@@ -285,7 +285,7 @@ describe("buildDrop", () => {
       expect(drop.quest).not.toBeNull();
       expect(drop.quest).toMatchObject({ id: "ai/build-a-bode-plotter-in-python", source: "ai" });
       const state = await store.get<QuestState>(KEYS.quests);
-      expect(state).toEqual({ status: {}, aiQuests: [drop.quest] });
+      expect(state).toEqual({ status: {}, aiQuests: [{ ...drop.quest, week: SUNDAY }] });
 
       // Not again on a re-run the same Sunday.
       const ai2 = fakeAi({ only: ["signal"] });
@@ -295,11 +295,33 @@ describe("buildDrop", () => {
       expect((await store.get<QuestState>(KEYS.quests))!.aiQuests).toHaveLength(1);
     });
 
-    it("is null on any other day", async () => {
+    it("is generated on any day of a week that has no AI quest yet, recorded with its week, and not again that week", async () => {
+      const store = new MemoryStore();
+      const drop = await buildDrop({ ai: fakeAi(), store, now: at(THURSDAY), fetchImpl: failingFetch });
+      expect(drop.quest).toMatchObject({ source: "ai" });
+      expect((await store.get<QuestState>(KEYS.quests))!.aiQuests).toEqual([{ ...drop.quest, week: SUNDAY }]);
+
       const ai = fakeAi();
-      const drop = await buildDrop({ ai, store: new MemoryStore(), now: at(THURSDAY), fetchImpl: failingFetch });
-      expect(drop.quest).toBeNull();
+      const friday = await buildDrop({ ai, store, now: at("2026-11-27"), fetchImpl: failingFetch });
+      expect(friday.quest).toBeNull();
       expect(ai.calls.some((c) => partOf(c.user) === "quest")).toBe(false);
+
+      // The next week (from Sunday 2026-11-29) gets its own, on its first build.
+      const next = await buildDrop({ ai: fakeAi(), store, now: at("2026-12-01"), fetchImpl: failingFetch });
+      expect(next.quest).not.toBeNull();
+    });
+
+    it("is not generated when a stored AI quest already has this week, but an old entry without a week does not count", async () => {
+      const store = new MemoryStore();
+      const old = { ...sampleDrop.quest!, id: "ai/old", source: "ai" as const };
+      await store.set(KEYS.quests, { status: {}, aiQuests: [{ ...old, week: SUNDAY }] });
+      const ai = fakeAi();
+      expect((await buildDrop({ ai, store, now: at(THURSDAY), fetchImpl: failingFetch })).quest).toBeNull();
+      expect(ai.calls.some((c) => partOf(c.user) === "quest")).toBe(false);
+
+      const store2 = new MemoryStore();
+      await store2.set(KEYS.quests, { status: {}, aiQuests: [old] });
+      expect((await buildDrop({ ai: fakeAi(), store: store2, now: at(THURSDAY), fetchImpl: failingFetch })).quest).not.toBeNull();
     });
 
     it("gets recent Spark titles and existing AI quest titles, and is retried after a failure", async () => {

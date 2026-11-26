@@ -11,7 +11,7 @@ import { buildDigest } from "@/lib/news/digest";
 import { fetchFeedItems } from "@/lib/news/fetch";
 import { clearRequestedTopic, getProgress, markTopicServed } from "@/lib/progress/service";
 import { notifyDropReady as defaultNotifyDropReady } from "@/lib/push/service";
-import { addAiQuest, type QuestState } from "@/lib/quests/service";
+import { addAiQuest, hasQuestForWeek, type QuestState } from "@/lib/quests/service";
 import { KEYS, type Store } from "@/lib/store";
 import { israelDate, weekStart } from "@/lib/time";
 import { getDrop, pastTitles } from "./read";
@@ -54,14 +54,17 @@ function settled<T>(r: PromiseSettledResult<Section<T>>): Section<T> {
  * Builds (or repairs) the drop for the Israel date of `now` and saves it once.
  * Sections already `ok` in the stored drop are kept; the others are built in parallel, and one
  * failing (or timing out) becomes that section's `failed` status without touching the rest.
- * The weekly quest is built only on the week's first day (Sunday) when that drop has none.
+ * The weekly quest is built by the first build of a week (Sunday to Saturday) with no AI quest stored for it.
  * Never calls onDemandGate: the drop is never blocked by on-demand use or the ceiling.
  */
 export async function buildDrop(deps: BuildDeps): Promise<Drop> {
   const { ai, store, now, fetchImpl } = deps;
   const date = israelDate(now);
   const existing = await getDrop(store, date);
-  const needQuest = weekStart(date) === date && !existing?.quest;
+  // The week's quest is made by the first build of a week that has none yet, on any day.
+  const week = weekStart(date);
+  const questState = await store.get<QuestState>(KEYS.quests);
+  const needQuest = !existing?.quest && !hasQuestForWeek(questState, week);
   // Read once: the picker needs it, and every lesson prompt describes the courses he is taking now.
   const progress = await getProgress(store);
   const currentCourses = progress.settings.currentCourseIds.flatMap((id) => getCourse(id)?.name ?? []);
@@ -80,8 +83,7 @@ export async function buildDrop(deps: BuildDeps): Promise<Drop> {
     ),
     needQuest
       ? timed("quest", async () => {
-          const state = await store.get<QuestState>(KEYS.quests);
-          const existingTitles = (state?.aiQuests ?? []).map((q) => q.title);
+          const existingTitles = (questState?.aiQuests ?? []).map((q) => q.title);
           return generateQuest(ai, await pastTitles(store, "spark", 7), existingTitles);
         })
       : Promise.resolve(existing?.quest ?? null),
@@ -107,7 +109,7 @@ export async function buildDrop(deps: BuildDeps): Promise<Drop> {
     if (progress.topics[topicId]?.dropDate !== date) await markTopicServed(store, topicId, date);
     if (progress.requestedTopicId === topicId) await clearRequestedTopic(store, topicId);
   }
-  if (quest?.source === "ai") await addAiQuest(store, quest);
+  if (quest?.source === "ai") await addAiQuest(store, quest, week);
 
   // The morning notification goes out once, from the run that built Spark (not from a re-run that
   // only kept it). Nothing here may fail the build: the drop is already saved.

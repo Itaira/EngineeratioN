@@ -3,7 +3,7 @@ import { SEED_QUESTS } from "@/data/quests";
 import type { Quest } from "@/lib/content/schema";
 import { KEYS } from "@/lib/store";
 import { MemoryStore } from "@/lib/store/memory-store";
-import { addAiQuest, listQuests, resumeBullets, setQuestStatus, type QuestState } from "./service";
+import { addAiQuest, hasQuestForWeek, listQuests, resumeBullets, setQuestStatus, type QuestState } from "./service";
 
 const aiQuest: Quest = {
   id: "ai/build-an-rc-filter",
@@ -29,8 +29,8 @@ describe("quests service", () => {
   });
 
   it("lists AI quests first, newest first, then seed quests in file order", async () => {
-    await addAiQuest(store, older);
-    await addAiQuest(store, aiQuest);
+    await addAiQuest(store, older, "2026-11-15");
+    await addAiQuest(store, aiQuest, "2026-11-22");
     const list = await listQuests(store);
     expect(list[0].id).toBe(aiQuest.id);
     expect(list.slice(0, 2).map((q) => q.id)).toEqual([aiQuest.id, older.id]);
@@ -45,7 +45,7 @@ describe("quests service", () => {
   it("collects the resume bullet of every done quest", async () => {
     await setQuestStatus(store, "seed/git-basics", "done");
     expect(await resumeBullets(store)).toEqual([SEED_QUESTS.find((q) => q.id === "seed/git-basics")!.resumeBullet]);
-    await addAiQuest(store, aiQuest);
+    await addAiQuest(store, aiQuest, "2026-11-22");
     await setQuestStatus(store, aiQuest.id, "done");
     expect(await resumeBullets(store)).toEqual([aiQuest.resumeBullet, SEED_QUESTS.find((q) => q.id === "seed/git-basics")!.resumeBullet]);
     await setQuestStatus(store, "seed/git-basics", "todo");
@@ -59,10 +59,19 @@ describe("quests service", () => {
   });
 
   it("keeps AI quests when a status changes, and both of two concurrent changes", async () => {
-    await addAiQuest(store, aiQuest);
+    await addAiQuest(store, aiQuest, "2026-11-22");
     await Promise.all([setQuestStatus(store, aiQuest.id, "doing"), setQuestStatus(store, "seed/git-basics", "done")]);
     const state = await store.get<QuestState>(KEYS.quests);
     expect(state?.aiQuests.map((q) => q.id)).toEqual([aiQuest.id]);
     expect(state?.status).toEqual({ [aiQuest.id]: "doing", "seed/git-basics": "done" });
+  });
+
+  it("records the week an AI quest was made for, and finds it by week", async () => {
+    await addAiQuest(store, aiQuest, "2026-11-22");
+    const state = await store.get<QuestState>(KEYS.quests);
+    expect(state?.aiQuests[0].week).toBe("2026-11-22");
+    expect(hasQuestForWeek(state, "2026-11-22")).toBe(true);
+    expect(hasQuestForWeek(state, "2026-11-29")).toBe(false);
+    expect(hasQuestForWeek(null, "2026-11-22")).toBe(false);
   });
 });

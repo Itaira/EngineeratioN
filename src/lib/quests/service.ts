@@ -3,7 +3,9 @@ import type { Quest } from "@/lib/content/schema";
 import { KEYS, type Store } from "@/lib/store";
 
 export type QuestStatus = "todo" | "doing" | "done";
-export type QuestState = { status: Record<string, QuestStatus>; aiQuests: Quest[] };
+/** A model-written quest as stored, with the week (its Sunday) it was made for. Entries stored before weeks were recorded have none. */
+export type StoredAiQuest = Quest & { week?: string };
+export type QuestState = { status: Record<string, QuestStatus>; aiQuests: StoredAiQuest[] };
 export type QuestWithStatus = Quest & { status: QuestStatus };
 
 export const QUEST_STATUSES: readonly QuestStatus[] = ["todo", "doing", "done"];
@@ -14,13 +16,18 @@ async function readState(store: Store): Promise<QuestState> {
   return { ...emptyState(), ...(await store.get<QuestState>(KEYS.quests)) };
 }
 
-/** Prepends a model-written quest. A quest whose id is already stored is not added twice, so a re-run is safe. */
-export async function addAiQuest(store: Store, quest: Quest): Promise<void> {
+/** Prepends a model-written quest made for `week` (its Sunday). A quest whose id is already stored is not added twice, so a re-run is safe. */
+export async function addAiQuest(store: Store, quest: Quest, week: string): Promise<void> {
   await store.update<QuestState>(KEYS.quests, (current) => {
     const state = { ...emptyState(), ...current };
     if (state.aiQuests.some((q) => q.id === quest.id)) return state;
-    return { ...state, aiQuests: [quest, ...state.aiQuests] };
+    return { ...state, aiQuests: [{ ...quest, week }, ...state.aiQuests] };
   });
+}
+
+/** True when an AI quest is already stored for this week (its Sunday). */
+export function hasQuestForWeek(state: QuestState | null, week: string): boolean {
+  return (state?.aiQuests ?? []).some((q) => q.week === week);
 }
 
 /** AI quests first (newest first, as stored), then the seed quests in file order; a quest never touched is `todo`. */
