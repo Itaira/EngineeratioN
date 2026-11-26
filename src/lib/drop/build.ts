@@ -9,6 +9,7 @@ import { pickSparkTopic, seededRng } from "@/lib/curriculum/picker";
 import { buildDigest } from "@/lib/news/digest";
 import { fetchFeedItems } from "@/lib/news/fetch";
 import { clearRequestedTopic, getProgress, markTopicServed } from "@/lib/progress/service";
+import { notifyDropReady as defaultNotifyDropReady } from "@/lib/push/service";
 import { addAiQuest, type QuestState } from "@/lib/quests/service";
 import { KEYS, type Store } from "@/lib/store";
 import { israelDate, weekStart } from "@/lib/time";
@@ -23,6 +24,8 @@ export type BuildDeps = {
   now: Date;
   fetchImpl?: typeof fetch;
   rng?: () => number;
+  /** Tells his devices the drop is ready; defaults to the real push sender. Injected in tests. */
+  notifyDropReady?: typeof defaultNotifyDropReady;
 };
 
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -98,6 +101,16 @@ export async function buildDrop(deps: BuildDeps): Promise<Drop> {
     if (progress.requestedTopicId === topicId) await clearRequestedTopic(store, topicId);
   }
   if (quest?.source === "ai") await addAiQuest(store, quest);
+
+  // The morning notification goes out once, from the run that built Spark (not from a re-run that
+  // only kept it). Nothing here may fail the build: the drop is already saved.
+  if (spark.status === "ok" && existing?.spark?.status !== "ok") {
+    try {
+      await (deps.notifyDropReady ?? defaultNotifyDropReady)(store, drop);
+    } catch (e) {
+      console.warn(`drop notification for ${date} failed: ${messageOf(e)}`);
+    }
+  }
 
   return drop;
 }

@@ -8,6 +8,9 @@ const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: 
 export const metadata: Metadata = {
   title: "Engineeration",
   description: "A fresh daily drop of electrical engineering, the wider world, tech news and founder thinking.",
+  // The manifest comes from src/app/manifest.ts. iOS ignores its icons, so the touch icon is explicit.
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Engineeration", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {

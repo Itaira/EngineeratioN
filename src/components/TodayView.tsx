@@ -5,6 +5,7 @@ import { currentStreak } from "@/lib/progress/streak";
 import type { Streak } from "@/lib/progress/types";
 import { shortDay } from "@/lib/time";
 import { GenerateNowButton } from "./GenerateNowButton";
+import { InstallHint } from "./InstallHint";
 import { SectionTile } from "./SectionTile";
 import { StreakBadge } from "./StreakBadge";
 import { accentStyle } from "./sections";
@@ -138,6 +139,7 @@ export function TodayView({ drop, today, streak, completed, generate }: TodayVie
         <StreakBadge days={currentStreak(streak, today)} />
         <GearLink />
       </header>
+      <InstallHint />
       <div className="mb-2">
         <p className="text-xs font-semibold tracking-[0.2em] text-ink/50 uppercase">Today</p>
         <h1 className="font-display text-[40px] leading-none font-bold tracking-tight">{shortDay(today)}</h1>

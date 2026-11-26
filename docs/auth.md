@@ -19,7 +19,7 @@ The counter is global, not per client: anyone can lock the owner out for 15 minu
 - `src/proxy.ts` (Next 16's replacement for middleware) verifies the cookie only, no store access. Unauthenticated pages redirect to `/login`; unauthenticated `/api/*` gets a 401 JSON `{"error":"unauthorized"}`; a signed-in visit to `/login` redirects to `/`.
 - Open paths: `/login`, `/api/cron/*` (the route checks its own `CRON_SECRET` bearer, see [daily drop](daily-drop.md)), and `/_next/*`, `/favicon.ico`, `/manifest.webmanifest`, `/sw.js`, `/icons/*`. The static ones are excluded in the proxy `matcher`, so the proxy does not run for them.
 - The proxy is a convenience, not the lock. Every Server Action and every non-cron route handler must call `await requireSession()` (`src/lib/auth/require-session.ts`) before doing anything; it throws `Error('unauthorized')` when the cookie does not verify. Only `login` and `logout` skip it.
-- `logout` (`src/app/login/actions.ts`) deletes the cookie and redirects to `/login`. Settings will use it.
+- `logout` (`src/app/login/actions.ts`) deletes the cookie and redirects to `/login`. Settings uses it. Because the service worker keeps copies of visited pages on the phone (see [app UI](app-ui.md#installable-app-and-offline)), the Log out form first calls `clearOfflineCaches()`, which asks the worker to delete every `engineeration-*` cache and deletes them directly. The worker also never touches `/login` or `/api/*`, and never stores a response that was redirected to `/login`.
 
 ## Files
 

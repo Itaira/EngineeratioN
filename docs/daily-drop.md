@@ -23,6 +23,10 @@ It never calls `onDemandGate`: the drop is built even with the monthly ceiling r
 
 `pastTitles(store, section, limit)` reads stored drops newest first and returns up to `limit` titles of that section, skipping failed ones; a founder title is the teardown lesson title or the problem title.
 
+## Morning notification
+
+After the save and the bookkeeping, `buildDrop` calls `notifyDropReady(store, drop)` (injectable as `deps.notifyDropReady`) once, only when this run built Spark (a Spark kept from an earlier run does not notify again). Any failure, including a throw, is logged with one `console.warn` and never rejects the build. See [app UI](app-ui.md#morning-notification).
+
 ## Idempotency
 
 Running `buildDrop` again for the same date rebuilds only the sections that are not `ok`, and the quest only if it is missing on a Sunday. A Spark that is already `ok` is never re-picked, so no new topic is served. A Spark that failed leaves progress untouched: its topic is not marked served and a pending `requestedTopicId` stays, so the re-run (same seed, same progress) tries the same topic again. Because the bookkeeping is driven by the saved drop and each step is idempotent, a re-run also repairs a mark that was lost after the save. A stored drop that no longer parses as a `Drop` is treated as missing and rebuilt in full.

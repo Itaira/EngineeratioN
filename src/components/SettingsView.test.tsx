@@ -26,6 +26,9 @@ function view(over: Partial<Parameters<typeof SettingsView>[0]> = {}) {
     onSaveMarkers: vi.fn().mockResolvedValue(undefined),
     onSaveSemesterStart: vi.fn().mockResolvedValue(undefined),
     onRebuild: vi.fn().mockResolvedValue({ message: null, sections: { spark: "ok", wider: "ok", signal: "failed", founder: "ok" } }),
+    vapidPublicKey: null,
+    onSubscribePush: vi.fn().mockResolvedValue(undefined),
+    onUnsubscribePush: vi.fn().mockResolvedValue(undefined),
     logout: vi.fn(),
     ...over,
   };
@@ -111,6 +114,21 @@ describe("SettingsView", () => {
     const { user } = view({ onRebuild: vi.fn().mockResolvedValue({ message: "No API key is set yet", sections: null }) });
     await user.click(within(section("Today's drop")).getByRole("button", { name: /Generate today's drop/ }));
     expect(await within(section("Today's drop")).findByText("No API key is set yet")).toBeInTheDocument();
+  });
+
+  it("shows the Morning notification section", () => {
+    view({ vapidPublicKey: "BEl6-_w" });
+    expect(section("Morning notification")).toHaveTextContent(/each morning/i);
+  });
+
+  it("clears the offline caches when logging out", async () => {
+    const deleted: string[] = [];
+    vi.stubGlobal("caches", { keys: async () => ["engineeration-v1"], delete: async (n: string) => deleted.push(n) });
+    const { logout, user } = view();
+    await user.click(screen.getByRole("button", { name: "Log out" }));
+    expect(logout).toHaveBeenCalled();
+    await vi.waitFor(() => expect(deleted).toEqual(["engineeration-v1"]));
+    vi.unstubAllGlobals();
   });
 
   it("offers Log out", () => {

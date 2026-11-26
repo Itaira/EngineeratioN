@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { subscribePushAction, unsubscribePushAction } from "@/app/actions/push";
 import { rebuildTodayAction, saveCoursesAction, saveMarkersAction, saveSemesterStartAction } from "@/app/actions/settings";
 import { logout } from "@/app/login/actions";
 import { SettingsView, type SettingsCourse } from "@/components/SettingsView";
@@ -67,6 +68,9 @@ export default async function SettingsPage() {
         onSaveMarkers={saveMarkersAction}
         onSaveSemesterStart={saveSemesterStartAction}
         onRebuild={rebuildTodayAction}
+        vapidPublicKey={process.env.VAPID_PUBLIC_KEY || null}
+        onSubscribePush={subscribePushAction}
+        onUnsubscribePush={unsubscribePushAction}
         logout={logout}
       />
     </div>

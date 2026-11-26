@@ -300,4 +300,54 @@ describe("buildDrop", () => {
       expect((await store.get<QuestState>(KEYS.quests))!.aiQuests.map((q) => q.id)).toEqual([fixed.quest!.id, "ai/old"]);
     });
   });
+
+  describe("morning notification", () => {
+    it("notifies once with the saved drop when this run built Spark", async () => {
+      const store = new MemoryStore();
+      const notifyDropReady = vi.fn(async () => 1);
+      const drop = await buildDrop({ ai: fakeAi(), store, now: at(THURSDAY), fetchImpl: workingFetch, notifyDropReady });
+      expect(notifyDropReady).toHaveBeenCalledTimes(1);
+      expect(notifyDropReady).toHaveBeenCalledWith(store, drop);
+      // The drop and its bookkeeping were saved before the notification went out.
+      expect(await getDrop(store, THURSDAY)).toEqual(drop);
+    });
+
+    it("does not notify when Spark failed, or when Spark was already ok before this run", async () => {
+      const store = new MemoryStore();
+      const notifyDropReady = vi.fn(async () => 1);
+      await buildDrop({ ai: fakeAi({ fail: { spark: new Error("boom") } }), store, now: at(THURSDAY), fetchImpl: workingFetch, notifyDropReady });
+      expect(notifyDropReady).not.toHaveBeenCalled();
+
+      await store.set(KEYS.drop(THURSDAY), sampleDrop);
+      await buildDrop({ ai: fakeAi({ only: [] }), store, now: at(THURSDAY), fetchImpl: failingFetch, notifyDropReady });
+      expect(notifyDropReady).not.toHaveBeenCalled();
+    });
+
+    it("notifies when a repair run is the one that built Spark", async () => {
+      const store = new MemoryStore();
+      const notifyDropReady = vi.fn(async () => 1);
+      await buildDrop({ ai: fakeAi({ fail: { spark: new Error("boom") } }), store, now: at(THURSDAY), fetchImpl: workingFetch, notifyDropReady });
+      await buildDrop({ ai: fakeAi({ only: ["spark"] }), store, now: at(THURSDAY), fetchImpl: workingFetch, notifyDropReady });
+      expect(notifyDropReady).toHaveBeenCalledTimes(1);
+    });
+
+    it("still resolves, with one warning, when notifying throws or rejects", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      for (const notifyDropReady of [
+        vi.fn(async () => {
+          throw new Error("push down");
+        }),
+        vi.fn(() => {
+          throw new Error("sync throw");
+        }),
+      ]) {
+        warn.mockClear();
+        const store = new MemoryStore();
+        const drop = await buildDrop({ ai: fakeAi(), store, now: at(THURSDAY), fetchImpl: workingFetch, notifyDropReady });
+        expect(drop.spark.status).toBe("ok");
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(await getDrop(store, THURSDAY)).toEqual(drop);
+      }
+    });
+  });
 });

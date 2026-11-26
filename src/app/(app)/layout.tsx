@@ -1,4 +1,5 @@
 import { MotionProvider } from "@/components/MotionProvider";
+import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
 import { TabBar } from "@/components/TabBar";
 
 /**
@@ -8,6 +9,7 @@ import { TabBar } from "@/components/TabBar";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <MotionProvider>
+      <RegisterServiceWorker />
       <main className="mx-auto w-full max-w-[430px] px-4 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[calc(6rem+env(safe-area-inset-bottom))]">
         {children}
       </main>

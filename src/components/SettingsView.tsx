@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import type { RebuildResult } from "@/app/actions/settings";
+import type { PushSub } from "@/lib/push/service";
+import { clearOfflineCaches } from "@/lib/pwa/client";
 import type { SectionId } from "@/lib/content/schema";
 import type { SectionStatuses } from "@/lib/drop/read";
+import { MorningNotification } from "./MorningNotification";
+import { Panel } from "./Panel";
 import { SECTIONS, accentStyle } from "./sections";
 import { Slider } from "./widgets/Slider";
 
@@ -26,6 +30,10 @@ type SettingsViewProps = {
   onSaveMarkers: (markers: Record<string, number>) => Promise<void>;
   onSaveSemesterStart: (date: string) => Promise<void>;
   onRebuild: () => Promise<RebuildResult>;
+  /** The server's VAPID public key, or null when notifications are not configured. */
+  vapidPublicKey: string | null;
+  onSubscribePush: (sub: PushSub) => Promise<void>;
+  onUnsubscribePush: (endpoint: string) => Promise<void>;
   logout: () => void | Promise<void>;
 };
 
@@ -58,20 +66,6 @@ function useSave(): [SaveState, (job: () => Promise<void>) => Promise<void>] {
     }
   }
   return [state, run];
-}
-
-function Panel({ id, title, emoji, accent, children }: { id: string; title: string; emoji: string; accent: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="tile p-5" style={accentStyle(accent)}>
-      <h2 id={id} className="flex items-center gap-3 font-display text-[20px] font-bold">
-        <span aria-hidden="true" className="accent-badge grid size-10 place-items-center rounded-xl text-xl">
-          {emoji}
-        </span>
-        {title}
-      </h2>
-      <div className="mt-4">{children}</div>
-    </section>
-  );
 }
 
 function SaveRow({ state, onSave, disabled = false }: { state: SaveState; onSave: () => void; disabled?: boolean }) {
@@ -321,7 +315,7 @@ function DropPanel({ initial, onRebuild }: { initial: SectionStatuses | null; on
   );
 }
 
-/** Settings: current courses, lecture markers, semester start, spend, today's drop and log out. Each panel saves on its own button. */
+/** Settings: current courses, lecture markers, semester start, spend, today's drop, the morning notification and log out. Each panel saves on its own button. */
 export function SettingsView(props: SettingsViewProps) {
   const current = props.currentCourseIds.map((id) => props.courses.find((c) => c.id === id)).filter((c): c is SettingsCourse => Boolean(c));
   return (
@@ -338,7 +332,9 @@ export function SettingsView(props: SettingsViewProps) {
       <SemesterPanel semesterStart={props.semesterStart} onSave={props.onSaveSemesterStart} />
       <SpendingPanel spend={props.spend} />
       <DropPanel initial={props.dropSections} onRebuild={props.onRebuild} />
-      <form action={props.logout}>
+      <MorningNotification vapidPublicKey={props.vapidPublicKey} onSubscribe={props.onSubscribePush} onUnsubscribe={props.onUnsubscribePush} />
+      {/* Saved pages hold his data on this device: forget them before the session ends. */}
+      <form action={props.logout} onSubmit={() => void clearOfflineCaches()}>
         <button type="submit" className="press flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-white/[0.05] font-display text-[16px] font-bold text-ink/80 ring-1 ring-white/10 hover:bg-white/[0.08]">
           <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />

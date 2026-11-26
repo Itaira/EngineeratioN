@@ -11,6 +11,7 @@ vi.mock("@/app/actions/settings", () => ({
   saveSemesterStartAction: vi.fn(),
   rebuildTodayAction: vi.fn(),
 }));
+vi.mock("@/app/actions/push", () => ({ subscribePushAction: vi.fn(), unsubscribePushAction: vi.fn() }));
 vi.mock("@/app/login/actions", () => ({ logout: vi.fn() }));
 
 const { default: SettingsPage } = await import("./page");
@@ -56,5 +57,12 @@ describe("settings page", () => {
   it("links back to Today", async () => {
     render(await SettingsPage());
     expect(screen.getByRole("link", { name: "Back to Today" })).toHaveAttribute("href", "/");
+  });
+
+  it("passes the server's VAPID public key to the notification section, and says not configured without one", async () => {
+    vi.stubEnv("VAPID_PUBLIC_KEY", "");
+    render(await SettingsPage());
+    expect(await screen.findByText(/not configured yet/i)).toBeInTheDocument();
+    vi.unstubAllEnvs();
   });
 });
