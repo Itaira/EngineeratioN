@@ -5,8 +5,8 @@ import { RateLimitError } from "@anthropic-ai/sdk";
 import { MemoryStore } from "@/lib/store/memory-store";
 import { LessonDraftSchema } from "@/lib/content/schema";
 import { getUsage, costUsd } from "./budget";
-import { AiRefusalError } from "./types";
-import { createClaudeAi } from "./claude";
+import { AiOutputError, AiRefusalError } from "./types";
+import { createClaudeAi, extractJson } from "./claude";
 
 const NOW = () => new Date("2026-11-26T10:00:00Z");
 const usage = { input_tokens: 1000, output_tokens: 2000, cache_read_input_tokens: 500 };
@@ -217,5 +217,61 @@ describe("laziness", () => {
     delete process.env.ANTHROPIC_API_KEY;
     expect(() => createClaudeAi(new MemoryStore(), NOW)).not.toThrow();
     if (prev !== undefined) process.env.ANTHROPIC_API_KEY = prev;
+  });
+});
+
+describe("structured in json mode", () => {
+  it("puts the schema in the prompt instead of output_config.format", async () => {
+    const create = vi.fn().mockResolvedValue(msg());
+    const ai = createClaudeAi(new MemoryStore(), NOW, fakeClient({ create }));
+    expect(await ai.structured({ kind: "drop", system: "SYS", user: "USR", schema, mode: "json" })).toEqual({ n: 7 });
+    const body = create.mock.calls[0][0];
+    expect(Object.keys(body).sort()).toEqual(["betas", "fallbacks", "max_tokens", "messages", "model", "output_config", "system"]);
+    expect(body.output_config).toEqual({ effort: "medium" });
+    expect(body.system.startsWith("SYS")).toBe(true);
+    expect(body.system).toContain("one JSON object and nothing else");
+    expect(body.system).toContain(JSON.stringify(z.toJSONSchema(schema)));
+    expect(body).toMatchObject({ model: "claude-sonnet-5-5", fallbacks: "default", messages: [{ role: "user", content: "USR" }] });
+  });
+
+  it("describes the whole lesson schema in the prompt", async () => {
+    const create = vi.fn().mockResolvedValue(msg({ content: [{ type: "text", text: "{}" }] }));
+    const ai = createClaudeAi(new MemoryStore(), NOW, fakeClient({ create }));
+    await expect(ai.structured({ kind: "drop", system: "S", user: "U", schema: LessonDraftSchema, mode: "json" })).rejects.toBeInstanceOf(AiOutputError);
+    const system: string = create.mock.calls[0][0].system;
+    for (const word of ["hook", "idea", "analogy", "visual", "realworld", "quiz", "deeper", "widgetId", "answerIndex"]) {
+      expect(system).toContain(word);
+    }
+  });
+
+  it("reads JSON wrapped in a code fence or surrounded by prose", async () => {
+    for (const text of ['```json\n{"n":7}\n```', 'Here it is:\n{"n":7}\nDone.']) {
+      const create = vi.fn().mockResolvedValue(msg({ content: [{ type: "text", text }] }));
+      const ai = createClaudeAi(new MemoryStore(), NOW, fakeClient({ create }));
+      expect(await ai.structured({ kind: "drop", system: "S", user: "U", schema, mode: "json" })).toEqual({ n: 7 });
+    }
+  });
+
+  it("throws AiOutputError, after recording usage, when the reply is not usable", async () => {
+    for (const text of ["not json at all", '{"n":"seven"}', '{"n":']) {
+      const store = new MemoryStore();
+      const create = vi.fn().mockResolvedValue(msg({ content: [{ type: "text", text }] }));
+      const ai = createClaudeAi(store, NOW, fakeClient({ create }));
+      await expect(ai.structured({ kind: "drop", system: "S", user: "U", schema, mode: "json" })).rejects.toBeInstanceOf(AiOutputError);
+      expect((await getUsage(store, "2026-11")).byKind.drop?.calls).toBe(1);
+    }
+  });
+
+  it("strict mode also reports unusable output as AiOutputError", async () => {
+    const create = vi.fn().mockResolvedValue(msg({ stop_reason: "max_tokens" }));
+    const ai = createClaudeAi(new MemoryStore(), NOW, fakeClient({ create }));
+    await expect(ai.structured({ kind: "drop", system: "S", user: "U", schema })).rejects.toBeInstanceOf(AiOutputError);
+  });
+});
+
+describe("extractJson", () => {
+  it("returns the outermost object, or the text unchanged when there is none", () => {
+    expect(extractJson('x {"a":{"b":1}} y')).toBe('{"a":{"b":1}}');
+    expect(extractJson("no braces")).toBe("no braces");
   });
 });

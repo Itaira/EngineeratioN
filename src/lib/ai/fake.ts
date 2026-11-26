@@ -3,14 +3,14 @@ import type { Ai, UsageKind } from "./types";
 type Script = Array<unknown | Error> | ((req: { kind: UsageKind; user: string }) => unknown);
 
 /** Scripted stand-in for Claude. Array: one item per call, in order. Function: called for every request. */
-type FakeCall = { kind: UsageKind; user: string; maxTokens?: number };
+type FakeCall = { kind: UsageKind; user: string; maxTokens?: number; mode?: "strict" | "json" };
 
 export function createFakeAi(script: Script): Ai & { calls: FakeCall[] } {
   const calls: FakeCall[] = [];
   let next = 0;
 
-  function take(kind: UsageKind, user: string, maxTokens?: number): unknown {
-    calls.push(maxTokens === undefined ? { kind, user } : { kind, user, maxTokens });
+  function take(kind: UsageKind, user: string, maxTokens?: number, mode?: "strict" | "json"): unknown {
+    calls.push({ kind, user, ...(maxTokens === undefined ? {} : { maxTokens }), ...(mode === undefined ? {} : { mode }) });
     if (typeof script === "function") return script({ kind, user });
     if (next >= script.length) {
       throw new Error(`createFakeAi: script ran out (call ${next + 1}, only ${script.length} item(s))`);
@@ -21,7 +21,7 @@ export function createFakeAi(script: Script): Ai & { calls: FakeCall[] } {
   return {
     calls,
     async structured(req) {
-      const item = take(req.kind, req.user, req.maxTokens);
+      const item = take(req.kind, req.user, req.maxTokens, req.mode);
       if (item instanceof Error) throw item;
       return item as never;
     },

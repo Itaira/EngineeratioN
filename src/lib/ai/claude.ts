@@ -1,9 +1,10 @@
 import Anthropic, { APIError, RateLimitError } from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { z } from "zod";
 import type { Store } from "@/lib/store";
 import { israelDate } from "@/lib/time";
 import { billedUsage, recordUsage } from "./budget";
-import { AiRefusalError, MODEL } from "./types";
+import { AiOutputError, AiRefusalError, MODEL } from "./types";
 import type { Ai } from "./types";
 
 const FALLBACK_BETA = "server-side-fallback-2026-07-01";
@@ -19,6 +20,29 @@ const baseRequest = {
   betas: [FALLBACK_BETA],
   fallbacks: "default",
 } as const;
+
+/**
+ * "json" mode: the schema goes in the prompt instead of `output_config.format`. The API compiles a
+ * strict format into a grammar and rejects a schema that is too large ("The compiled grammar is too
+ * large"), which the lesson schema is. The reply is validated against the same schema here.
+ */
+function jsonInstructions(schema: z.ZodType): string {
+  return [
+    "",
+    "",
+    "Reply with one JSON object and nothing else: no prose before or after it, no Markdown, no code fences.",
+    "Every field in the schema is required; use null where a field has no value.",
+    "The object must match this JSON Schema:",
+    JSON.stringify(z.toJSONSchema(schema)),
+  ].join("\n");
+}
+
+/** The JSON object inside a reply, tolerating code fences or stray text around it. */
+export function extractJson(text: string): string {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  return start >= 0 && end > start ? text.slice(start, end + 1) : text;
+}
 
 /** Turns SDK failures into plain, user-presentable Errors. Most specific class first. */
 function translate(err: unknown): Error {
@@ -37,7 +61,8 @@ export function createClaudeAi(store: Store, now: () => Date, client?: Anthropic
   const getClient = () => (sdk ??= new Anthropic());
 
   return {
-    async structured({ kind, system, user, schema, maxTokens }) {
+    async structured({ kind, system, user, schema, maxTokens, mode = "strict" }) {
+      const strict = mode === "strict";
       let response;
       try {
         // `create`, not `parse`: parse throws on bad output before we can read usage or stop_reason,
@@ -46,9 +71,9 @@ export function createClaudeAi(store: Store, now: () => Date, client?: Anthropic
           ...baseRequest,
           betas: [...baseRequest.betas],
           max_tokens: maxTokens ?? DEFAULT_MAX_TOKENS,
-          system,
+          system: strict ? system : system + jsonInstructions(schema),
           messages: [{ role: "user", content: user }],
-          output_config: { effort: "medium", format: zodOutputFormat(schema) },
+          output_config: strict ? { effort: "medium", format: zodOutputFormat(schema) } : { effort: "medium" },
         });
       } catch (err) {
         throw translate(err);
@@ -59,20 +84,20 @@ export function createClaudeAi(store: Store, now: () => Date, client?: Anthropic
 
       if (response.stop_reason === "refusal") throw new AiRefusalError();
       if (response.stop_reason === "max_tokens") {
-        throw new Error(`Claude hit max_tokens (${maxTokens ?? DEFAULT_MAX_TOKENS}) before finishing the ${kind} answer.`);
+        throw new AiOutputError(`Claude hit max_tokens (${maxTokens ?? DEFAULT_MAX_TOKENS}) before finishing the ${kind} answer.`);
       }
       const text = response.content
         .flatMap((b) => (b.type === "text" ? [b.text] : []))
         .join("");
-      if (!text) throw new Error(`Claude returned no text for the ${kind} request.`);
+      if (!text) throw new AiOutputError(`Claude returned no text for the ${kind} request.`);
       let json: unknown;
       try {
-        json = JSON.parse(text);
+        json = JSON.parse(strict ? text : extractJson(text));
       } catch {
-        throw new Error(`Claude returned invalid JSON for the ${kind} request.`);
+        throw new AiOutputError(`Claude returned invalid JSON for the ${kind} request.`);
       }
       const parsed = schema.safeParse(json);
-      if (!parsed.success) throw new Error(`Claude's ${kind} answer did not match the schema: ${parsed.error.message}`);
+      if (!parsed.success) throw new AiOutputError(`Claude's ${kind} answer did not match the schema: ${parsed.error.message}`);
       return parsed.data;
     },
 

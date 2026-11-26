@@ -107,7 +107,17 @@ export function lessonUserPrompt(brief: string): string {
 }
 
 /** Appended to the user message on the single retry: one error per line, then the rejected draft as JSON. */
-export function retryNote(errors: string[], rejected: LessonDraft): string {
+export function retryNote(errors: string[], rejected: LessonDraft | null): string {
+  if (!rejected) {
+    return [
+      "",
+      "",
+      "A first attempt at this lesson could not be read:",
+      ...errors,
+      "",
+      "Write the lesson again as one JSON object that matches the schema exactly, with nothing before or after it.",
+    ].join("\n");
+  }
   return [
     "",
     "",

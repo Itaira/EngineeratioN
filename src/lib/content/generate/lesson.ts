@@ -1,4 +1,4 @@
-import type { Ai } from "@/lib/ai/types";
+import { AiOutputError, type Ai } from "@/lib/ai/types";
 import { LessonDraftSchema, LessonSchema, type Card, type Lesson, type LessonDraft } from "@/lib/content/schema";
 import { validateLesson } from "@/lib/content/validate";
 import { clampParams } from "@/lib/widgets/registry";
@@ -46,24 +46,44 @@ function finishCard(card: Card): Card {
 }
 
 /**
+ * One attempt, then one retry if the lesson breaks a rule or the reply is not usable JSON.
+ * Throws if the retry is still invalid.
+ */
+async function firstValidDraft(
+  ask: (message: string) => Promise<LessonDraft>,
+  user: string,
+  spec: LessonSpec,
+): Promise<LessonDraft> {
+  let rejected: LessonDraft | null = null;
+  let errors: string[];
+  try {
+    rejected = await ask(user);
+    errors = check(rejected, spec);
+    if (errors.length === 0) return rejected;
+  } catch (e) {
+    if (!(e instanceof AiOutputError)) throw e;
+    errors = [e.message];
+  }
+  const retried = await ask(user + retryNote(errors, rejected));
+  const stillWrong = check(retried, spec);
+  if (stillWrong.length > 0) {
+    throw new Error(`${spec.section} lesson still invalid after one retry: ${stillWrong.join("; ")}`);
+  }
+  return retried;
+}
+
+/**
  * Writes one lesson: generate, validate (one retry with the errors), fact-check, re-validate,
  * then fill plots and clamp widgets. Throws only if the retry is still invalid.
  */
 export async function generateLesson(ai: Ai, spec: LessonSpec): Promise<Lesson> {
   const system = lessonSystemPrompt(spec.section, spec.currentCourses);
   const user = lessonUserPrompt(spec.brief);
+  // "json" mode: the lesson schema is too large for the API to compile into a strict output format.
   const ask = (message: string): Promise<LessonDraft> =>
-    ai.structured({ kind: "drop", system, user: message, schema: LessonDraftSchema });
+    ai.structured({ kind: "drop", system, user: message, schema: LessonDraftSchema, mode: "json" });
 
-  let draft = await ask(user);
-  let errors = check(draft, spec);
-  if (errors.length > 0) {
-    draft = await ask(user + retryNote(errors, draft));
-    errors = check(draft, spec);
-    if (errors.length > 0) {
-      throw new Error(`${spec.section} lesson still invalid after one retry: ${errors.join("; ")}`);
-    }
-  }
+  let draft = await firstValidDraft(ask, user, spec);
 
   let corrections = 0;
   try {

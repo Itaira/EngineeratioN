@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createFakeAi } from "@/lib/ai/fake";
-import type { Ai } from "@/lib/ai/types";
+import { AiOutputError, type Ai } from "@/lib/ai/types";
 import { LessonSchema, type Card, type LessonDraft } from "@/lib/content/schema";
 import { sampleDrop } from "@/test/fixtures/sample-drop";
 import { generateLesson, type LessonSpec } from "./lesson";
@@ -229,5 +229,35 @@ describe("generateLesson", () => {
     await generateLesson(ai, spec);
     expect(seen[0].system).toContain("Spark");
     expect(seen[0].system).toContain("rc-filter");
+  });
+});
+
+describe("generateLesson with an unusable reply", () => {
+  it("asks for the lesson in json mode", async () => {
+    const ai = createFakeAi([validDraft, { corrections: [] }]);
+    await generateLesson(ai, spec);
+    expect(ai.calls[0]).toMatchObject({ kind: "drop", mode: "json" });
+    expect(ai.calls[1].mode).toBeUndefined();
+  });
+
+  it("retries once when the first reply is not usable JSON, saying what was wrong", async () => {
+    const ai = createFakeAi([new AiOutputError("Claude returned invalid JSON for the drop request."), validDraft, { corrections: [] }]);
+    const lesson = await generateLesson(ai, spec);
+    expect(LessonSchema.safeParse(lesson).success).toBe(true);
+    expect(ai.calls.map((c) => c.kind)).toEqual(["drop", "drop", "factcheck"]);
+    expect(ai.calls[1].user).toContain("could not be read");
+    expect(ai.calls[1].user).toContain("invalid JSON");
+  });
+
+  it("gives up when the retry is unusable too", async () => {
+    const ai = createFakeAi([new AiOutputError("bad"), new AiOutputError("bad again")]);
+    await expect(generateLesson(ai, spec)).rejects.toThrow("bad again");
+    expect(ai.calls).toHaveLength(2);
+  });
+
+  it("does not retry other failures, such as an API error", async () => {
+    const ai = createFakeAi([new Error("Claude API error 500")]);
+    await expect(generateLesson(ai, spec)).rejects.toThrow("Claude API error 500");
+    expect(ai.calls).toHaveLength(1);
   });
 });
