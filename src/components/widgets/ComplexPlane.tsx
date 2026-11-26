@@ -68,7 +68,7 @@ export function ComplexPlane(props: WidgetProps) {
   }
 
   const zLabel = "z";
-  const wLabel = `z${superscript(power)}`;
+  const wLabel = power === 1 ? "z" : `z${superscript(power)}`;
   const arrowInk = `${ids}-ink`;
   const arrowAccent = `${ids}-accent`;
   const tip = (p: { re: number; im: number }) => ({ x: px(p.re), y: py(p.im) });

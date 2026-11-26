@@ -81,6 +81,19 @@ describe("WidgetHost", () => {
     expect(readout()).toHaveTextContent("z⁴ = 4∠180°");
   });
 
+  it("names the first power plain z, not z¹", () => {
+    const { container } = render(<WidgetHost widgetId="complex-plane" params={[{ name: "power", value: 1 }]} />);
+    expect(readout()).toHaveTextContent("z = 1.41∠45° · z = 1.41∠45°");
+    expect(container.textContent).not.toContain("z¹");
+    expect(container.innerHTML).not.toContain("z¹");
+  });
+
+  it("samples the Fourier partial sum at 2000 points", () => {
+    const { container } = render(<WidgetHost widgetId="fourier-series" params={[]} />);
+    const traces = [...container.querySelectorAll("polyline")].map((p) => p.getAttribute("points")!.trim().split(/\s+/).length);
+    expect(traces).toContain(2000);
+  });
+
   it("scrubs the convolution and reads out the overlap area", () => {
     render(<WidgetHost widgetId="convolution" params={[{ name: "width_a", value: 2 }, { name: "width_b", value: 1 }]} />);
     const t = screen.getByRole("slider", { name: "Shift t" });

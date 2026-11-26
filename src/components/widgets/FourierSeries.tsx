@@ -15,8 +15,8 @@ const TARGETS: Record<Wave, [number, number][]> = {
   2: [[0, 0], [PI / 2, 1], [(3 * PI) / 2, -1], [(5 * PI) / 2, 1], [(7 * PI) / 2, -1], [4 * PI, 0]],
 };
 
-// Dense enough to draw the 99th harmonic of a 50-term square wave without aliasing.
-const TS = linspace(0, T_END, 900);
+// Dense enough to draw the 99th harmonic of a 50-term square wave smoothly (about 10 samples per period).
+const TS = linspace(0, T_END, 1999); // 2000 samples (linspace returns count + 1)
 
 /** A square, sawtooth or triangle wave (faint) and its partial Fourier sum (accent) over two periods. */
 export function FourierSeries(props: WidgetProps) {
