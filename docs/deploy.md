@@ -1,26 +1,140 @@
 # Deploy
 
-The next task extends this page with hosting, the cron schedule and the cloud store. For now it holds what the installable app and the morning notification need.
+An ordered guide for the owner. Nothing here has been run yet: the app has never been deployed. Do the steps in order from the project folder. No real secret value appears in this repository; each one is created or copied at the step that names it.
 
-## Environment variables
+What gets deployed: the Next.js app on Vercel, a Redis store from the Vercel Marketplace (Upstash) holding all data ([storage](storage.md#the-cloud-store)), and two daily schedules in `vercel.json` that call `GET /api/cron/daily`.
+
+## 1. Upgrade the Vercel CLI
+
+```
+npm i -g vercel@latest      # installs the newest CLI (this machine had 54.21.1)
+vercel --version            # confirms the version
+vercel login                # signs you in (opens a browser)
+```
+
+## 2. Link the project
+
+```
+cd ~/claude-projects/engineeration
+vercel link                 # creates or picks the Vercel project and writes .vercel/ (git-ignored)
+```
+
+Answer the prompts: create a new project named `engineeration`, keep the detected Next.js settings. Node 22 is selected from `package.json` `engines`.
+
+## 3. Provision the Redis store
+
+```
+vercel integration discover --category storage    # read-only: lists storage integrations
+vercel install upstash --help                     # read-only: shows the products, plans and options
+vercel install upstash/upstash-kv --name engineeration-redis   # creates the Redis store and connects it to the linked project
+vercel storage status                             # shows the store and which environments got variables
+vercel env ls                                     # lists variable NAMES only (never values)
+```
+
+Pick the free plan and a region near Israel (a Frankfurt or other EU region) when prompted; if the CLI asks for a billing plan id, `--help` lists them. If a prompt needs the browser, finish it there and rerun nothing: do not run `vercel install` a second time, which can create a second store.
+
+The app reads either of these pairs, whichever the integration set: `KV_REST_API_URL` with `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` with `UPSTASH_REDIS_REST_TOKEN`. Check that `vercel env ls` shows one pair for Production. (`REDIS_URL` is a TCP address the app does not use.) With no pair set, the deployed app refuses to start rather than using the ephemeral filesystem.
+
+## 4. Environment variables for production
+
+| Variable | Where the value comes from |
+|---|---|
+| `ANTHROPIC_API_KEY` | The Anthropic console, API keys, create a key for this app. |
+| `APP_PASSCODE` | Your choice. Long enough that lockout (see [auth](auth.md)) is the only practical guard. |
+| `SESSION_SECRET` | Generate: `openssl rand -base64 48` (at least 32 characters). |
+| `CRON_SECRET` | Generate: `openssl rand -hex 32`. Vercel sends it as the bearer token on scheduled calls. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | `npx web-push generate-vapid-keys` prints both. Keep the private one secret. |
+| `VAPID_SUBJECT` | `mailto:you@example.com` (your address) or an `https:` URL. |
+
+Add each one. The CLI asks for the value on standard input, so nothing lands in shell history:
+
+```
+vercel env add ANTHROPIC_API_KEY production      # paste the key, mark it sensitive when asked
+vercel env add APP_PASSCODE production
+vercel env add SESSION_SECRET production
+vercel env add CRON_SECRET production
+vercel env add VAPID_PUBLIC_KEY production
+vercel env add VAPID_PRIVATE_KEY production
+vercel env add VAPID_SUBJECT production
+vercel env ls production                         # confirm all seven plus the Redis pair are listed
+```
+
+Do not change VAPID keys later without re-enabling the notification in Settings ([details below](#morning-notification-keys)).
+
+## 5. Deploy to production
+
+```
+vercel deploy --prod        # builds on Vercel and publishes; prints the production URL
+```
+
+Vercel registers the two schedules from `vercel.json` when this deployment becomes current:
+
+| Name | Time (Asia/Jerusalem) | Does |
+|---|---|---|
+| `daily-drop` | 05:00 | Builds today's drop. |
+| `daily-drop-repair` | 05:20 | Same route again; it only rebuilds failed or missing sections, so it is a cheap safety net. |
+
+Vercel adds up to a few minutes of jitter (up to 15 on the Hobby plan), so runs may start a little after the stated time. Both are path schedules with `GET`; Vercel sends `Authorization: Bearer <CRON_SECRET>`, which the route already checks. Check them with `vercel schedules list` and `vercel schedules inspect daily-drop`.
+
+## 6. Run the cron route once by hand
+
+Use your real URL and secret (typed in your own terminal, not saved anywhere):
+
+```
+curl -s -H "Authorization: Bearer $CRON_SECRET" https://YOUR-APP.vercel.app/api/cron/daily
+```
+
+This builds today's drop, so it takes a minute or two and spends real money (a few cents to well under a dollar). A good response is HTTP 200 with JSON like `{"date":"2026-..","statuses":{"spark":"ok","wider":"ok","signal":"ok","founder":"ok"},"quest":false}` (`quest` is `true` on Sundays). If a status is `failed`, run the same command again: it repairs only the failed section. `{"skipped":"build in progress"}` means another build is running; wait and retry. A 401 means the secret differs from the production one. Then open the app on the phone, log in, and confirm today's drop is there. You can also run `vercel schedules invoke daily-drop` to fire the schedule itself.
+
+## 7. On-phone checklist
+
+On the iPhone, in Safari, on the production URL:
+
+1. Share, then Add to Home Screen. Open the app from its icon.
+2. Log in with the passcode.
+3. Play the Spark lesson with real finger swipes through every card, including the quiz and the finish.
+4. Open a lesson with a widget and drag its sliders in Safari; the page must not scroll or swipe while dragging.
+5. On a lesson's last card, ask one question with the keyboard open; the answer should stream and the box stay visible.
+6. Settings, turn on "Morning notification", allow the prompt. Then use "Generate today's drop" on a date that still needs building, or wait for the next 05:00 run: a notification arrives when Spark is built.
+7. Turn on airplane mode, close the app, reopen it from the Home Screen: Today and today's lesson should still open.
+
+Push needs the app on the Home Screen; Today shows a hint until then.
+
+## 8. Check the spend figure
+
+After the first full drop, compare Settings' spend for the month with the Anthropic console's usage for the same period. Record the real cost of one drop here: `____ USD` (fill in).
+
+`DROP_RESERVE_USD_PER_DAY` is a constant in `src/lib/ai/budget.ts` (currently 0.35), not an environment variable. It is the amount held back for each remaining day of the month so on-demand use never starves the daily drop. If the app's spend figure is off from the console by more than 30%, or the measured cost of one drop differs from 0.35 by more than 30%, edit that constant to the measured drop cost, then:
+
+```
+npm test                  # confirms the budget tests still pass with the new value
+vercel deploy --prod      # publishes the change
+```
+
+## 9. Set the monthly limit in Anthropic
+
+In the Anthropic console, open Settings, Limits, and set a monthly spend limit of $15. The app enforces the same ceiling itself ([AI and budget](ai-and-budget.md)); the console limit is the backstop.
+
+## 10. Roll back a bad deploy
+
+```
+vercel ls                       # lists recent deployments with their URLs
+vercel rollback                 # points production at the previous deployment
+vercel rollback <deployment-url>   # or at a specific earlier one
+```
+
+Data lives in Redis, not in the deployment, so a rollback never loses drops or progress. Schedules follow the deployment that is current, rollbacks included. To fix forward instead, push the fix and run `vercel deploy --prod`.
+
+## Environment variables reference
 
 | Variable | Used for |
 |---|---|
 | `ANTHROPIC_API_KEY` | Every model call ([AI and budget](ai-and-budget.md)). |
 | `APP_PASSCODE`, `SESSION_SECRET` (at least 32 characters) | The passcode gate ([auth](auth.md)). |
 | `CRON_SECRET` | Bearer token for `GET /api/cron/daily` ([daily drop](daily-drop.md)). |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) | The Redis store; set by the Marketplace integration. Absent locally, where files in `.data/` are used. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | The morning notification (below). All three are needed: with any missing, Settings says notifications are not configured (no public key) or `notifyDropReady` sends nothing and returns 0. |
 
 ## Morning notification keys
 
-No VAPID keys are committed. Generate a pair once, at deployment:
-
-```
-npx web-push generate-vapid-keys
-```
-
-Set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` from its output, and `VAPID_SUBJECT` to a `mailto:you@example.com` address or an `https:` URL that identifies the app to push services. Keep the private key secret. The public key reaches the browser only through the Settings page (a server-rendered prop), so there is no `NEXT_PUBLIC_` variable. Changing the keys later invalidates every saved subscription: turn the notification off and on again in Settings.
-
-## Checking it on the phone
-
-Push needs HTTPS (the Vercel URL is). On iPhone, notifications only work once the app is added to the Home Screen (Share, then Add to Home Screen) and opened from there; Today shows a hint until then. Then open Settings, turn on "Morning notification", allow the prompt, and use Settings' "Generate today's drop" with a fresh date or wait for the cron: the notification arrives when a run builds Spark. To check offline: open Today and a lesson, switch to airplane mode and reopen them from the Home Screen icon. Log out clears the saved pages ([auth](auth.md)).
+No VAPID keys are committed. Generate a pair once, at deployment (step 4). The public key reaches the browser only through the Settings page (a server-rendered prop), so there is no `NEXT_PUBLIC_` variable. Changing the keys later invalidates every saved subscription: turn the notification off and on again in Settings. Push needs HTTPS (the Vercel URL is). To check offline behaviour, see step 7. Log out clears the saved pages ([auth](auth.md)).

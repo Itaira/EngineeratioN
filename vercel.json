@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "daily-drop": {
+      "schedule": "0 5 * * *",
+      "timezone": "Asia/Jerusalem",
+      "path": "/api/cron/daily",
+      "requestMethod": "GET"
+    },
+    "daily-drop-repair": {
+      "schedule": "20 5 * * *",
+      "timezone": "Asia/Jerusalem",
+      "path": "/api/cron/daily",
+      "requestMethod": "GET"
+    }
+  }
+}

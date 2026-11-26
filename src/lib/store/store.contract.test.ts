@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { MemoryStore } from "./memory-store";
 import { FileStore } from "./file-store";
+import { RedisStore } from "./redis-store";
+import { FakeRedis } from "./fake-redis";
 import { KEYS } from "./keys";
 import type { Store } from "./types";
 
@@ -18,6 +20,7 @@ afterEach(async () => {
 const impls: [string, () => Store][] = [
   ["MemoryStore", () => new MemoryStore()],
   ["FileStore", () => new FileStore(dir)],
+  ["RedisStore (fake client)", () => new RedisStore(new FakeRedis())],
 ];
 
 describe.each(impls)("%s contract", (_name, make) => {
