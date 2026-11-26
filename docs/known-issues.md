@@ -47,3 +47,11 @@ These need a real phone, a real API key or a real deployment. The [deployment gu
 
 **Tooling**
 - Local Node is 22.6, which pins the test tools to older versions with three development-only audit warnings. Upgrading Node to 22.12 or later allows current versions.
+
+## Hebrew version (2026-11-26)
+
+- **Hebrew generation has not been seen from the real model.** The prompts ask for Hebrew and the tests use a realistic Hebrew lesson with a fake model. The first real Hebrew drop comes from the rewrite control in Settings or the next 05:00 build. Things to watch in it: Hebrew that reads as translated, wrong course terms, word caps (counted on whitespace) and failed sections in `vercel logs -e production`.
+- **Mixed direction in real text.** Numbers with units and inline maths inside Hebrew are isolated left to right (`Bidi`); patterns the sample lesson does not contain may still come out in the wrong order.
+- **Topic names.** About ten Hebrew topic titles outside the five current courses are best guesses (control and digital-design terms); they are corrected in `src/data/curriculum/` when the owner spots one.
+- **Not tried on a real phone:** the reversed swipe, Hebrew type at phone sizes in Safari, and the passcode pad.
+
