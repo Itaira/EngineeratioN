@@ -99,4 +99,20 @@ describe("factCheck", () => {
     await run(withStat, [fix(0, "text", "changed"), fix(3, "visual.value", "9")]);
     expect(withStat).toEqual(before);
   });
+
+  it("with a validator, keeps each correction only if the draft still passes after it, in order", async () => {
+    const seen: string[] = [];
+    const keep = (d: LessonDraft) => {
+      seen.push(card<"hook">(d, 0).text);
+      return !card<"hook">(d, 0).text.includes("bad") && !card<"analogy">(d, 2).text.includes("bad");
+    };
+    const ai = createFakeAi([{ corrections: [fix(0, "text", "good hook"), fix(2, "text", "bad analogy"), fix(0, "text", "bad hook"), fix(6, "title", "Good title")] }]);
+    const out = await factCheck(ai, draft, keep);
+    expect(out.corrections).toBe(2);
+    expect(card<"hook">(out.draft, 0).text).toBe("good hook");
+    expect(card<"analogy">(out.draft, 2).text).toBe(card<"analogy">(draft, 2).text);
+    expect(card<"realworld">(out.draft, 6).title).toBe("Good title");
+    // Each candidate is checked on top of the corrections kept so far.
+    expect(seen).toEqual(["good hook", "good hook", "bad hook", "good hook"]);
+  });
 });

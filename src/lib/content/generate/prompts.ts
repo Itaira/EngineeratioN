@@ -145,7 +145,7 @@ Each correction gives cardIndex (the number in brackets before the card, countin
 
 Options and the answer index cannot change. If the marked answer is wrong, correct the question or the explanation so that the marked option becomes the true answer.
 
-newValue replaces the whole field, so keep everything that was right and change as little as you can. Stay within the card's word limit: 25 words for hook text and 45 for idea, analogy and realworld text. Keep any Hebrew gloss in parentheses as it is. Never write a URL. If any correction breaks the lesson's rules, the app throws away all of your corrections, so a careful small fix is worth more than a large rewrite.`;
+newValue replaces the whole field, so keep everything that was right and change as little as you can. Stay within the card's word limit: 25 words for hook text and 45 for idea, analogy and realworld text. Keep any Hebrew gloss in parentheses as it is. Never write a URL. If a correction breaks the lesson's rules, the app throws that correction away, so a careful small fix is worth more than a large rewrite.`;
 
 export function factCheckUserPrompt(draft: LessonDraft): string {
   const cards = draft.cards

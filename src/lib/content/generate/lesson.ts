@@ -67,12 +67,10 @@ export async function generateLesson(ai: Ai, spec: LessonSpec): Promise<Lesson> 
 
   let corrections = 0;
   try {
-    const checked = await factCheck(ai, draft);
-    // Corrections are all or nothing: if they break a rule, the unchecked draft is kept.
-    if (checked.corrections > 0 && check(checked.draft, spec).length === 0) {
-      draft = checked.draft;
-      corrections = checked.corrections;
-    }
+    // Each correction is kept only if the lesson still passes every rule after it.
+    const checked = await factCheck(ai, draft, (candidate) => check(candidate, spec).length === 0);
+    draft = checked.draft;
+    corrections = checked.corrections;
   } catch (e) {
     // A failed check must not lose a valid lesson.
     const why = e instanceof Error ? e.message : String(e);

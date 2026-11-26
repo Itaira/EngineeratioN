@@ -39,8 +39,17 @@ function apply(card: Card, field: string, newValue: string): boolean {
   return true;
 }
 
-/** One fact-check call; returns a corrected copy of the draft and how many corrections applied. */
-export async function factCheck(ai: Ai, draft: LessonDraft): Promise<{ draft: LessonDraft; corrections: number }> {
+/**
+ * One fact-check call; returns a corrected copy of the draft and how many corrections were kept.
+ * Corrections are applied one at a time, in order. With `keep`, each is kept only if the draft
+ * with it (on top of those kept so far) still passes `keep`; one bad correction never costs the
+ * good ones.
+ */
+export async function factCheck(
+  ai: Ai,
+  draft: LessonDraft,
+  keep: (candidate: LessonDraft) => boolean = () => true,
+): Promise<{ draft: LessonDraft; corrections: number }> {
   const result = await ai.structured({
     kind: "factcheck",
     system: FACTCHECK_SYSTEM,
@@ -48,11 +57,15 @@ export async function factCheck(ai: Ai, draft: LessonDraft): Promise<{ draft: Le
     schema: CorrectionsSchema,
   });
 
-  const out = structuredClone(draft);
-  let applied = 0;
+  let out = structuredClone(draft);
+  let kept = 0;
   for (const c of result.corrections) {
     if (!Number.isInteger(c.cardIndex) || c.cardIndex < 0 || c.cardIndex >= out.cards.length) continue;
-    if (apply(out.cards[c.cardIndex], c.field, c.newValue)) applied++;
+    const candidate = structuredClone(out);
+    if (!apply(candidate.cards[c.cardIndex], c.field, c.newValue)) continue;
+    if (!keep(candidate)) continue;
+    out = candidate;
+    kept++;
   }
-  return { draft: out, corrections: applied };
+  return { draft: out, corrections: kept };
 }

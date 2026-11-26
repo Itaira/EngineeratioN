@@ -127,21 +127,50 @@ describe("generateLesson", () => {
     expect(fixed.cards[1]).toMatchObject({ type: "idea", text: "Corrected." });
   });
 
-  it("discards corrections that break validation and keeps the uncorrected draft", async () => {
+  it("drops only the correction that breaks validation and keeps the others", async () => {
+    const lesson = await generateLesson(
+      createFakeAi([
+        validDraft,
+        {
+          corrections: [
+            { cardIndex: 0, field: "text", newValue: "A corrected hook.", reason: "r" },
+            { cardIndex: 1, field: "text", newValue: fiftyWords, reason: "too long" },
+            { cardIndex: 2, field: "text", newValue: "A corrected analogy.", reason: "r" },
+          ],
+        },
+      ]),
+      spec,
+    );
+    expect(lesson.corrections).toBe(2);
+    expect(lesson.cards[0]).toMatchObject({ text: "A corrected hook." });
+    expect(lesson.cards[1]).toMatchObject({ text: (validDraft.cards[1] as { text: string }).text });
+    expect(lesson.cards[2]).toMatchObject({ text: "A corrected analogy." });
+  });
+
+  it("drops a correction that breaks a formula, keeping a good one after it", async () => {
+    const lesson = await generateLesson(
+      createFakeAi([
+        validDraft,
+        {
+          corrections: [
+            { cardIndex: 1, field: "formula", newValue: "\\frac{1", reason: "r" },
+            { cardIndex: 1, field: "title", newValue: "A corrected title", reason: "r" },
+          ],
+        },
+      ]),
+      spec,
+    );
+    expect(lesson.corrections).toBe(1);
+    expect(lesson.cards[1]).toMatchObject({ title: "A corrected title", formula: (validDraft.cards[1] as { formula: string }).formula });
+  });
+
+  it("keeps the uncorrected draft when every correction breaks a rule", async () => {
     const kept = await generateLesson(
       createFakeAi([validDraft, { corrections: [{ cardIndex: 1, field: "text", newValue: fiftyWords, reason: "r" }] }]),
       spec,
     );
     expect(kept.corrections).toBe(0);
     expect(kept.cards[1]).toMatchObject({ text: (validDraft.cards[1] as { text: string }).text });
-  });
-
-  it("discards corrections that break a formula", async () => {
-    const kept = await generateLesson(
-      createFakeAi([validDraft, { corrections: [{ cardIndex: 1, field: "formula", newValue: "\\frac{1", reason: "r" }] }]),
-      spec,
-    );
-    expect(kept.corrections).toBe(0);
   });
 
   it("keeps the lesson when the fact-check call fails", async () => {

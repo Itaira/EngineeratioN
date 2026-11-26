@@ -142,7 +142,7 @@ Files: `prompts.ts`, `plot.ts` (`samplePlot`), `factcheck.ts` (`factCheck`), `le
 2. **Validate.** `validateLesson(draft, { requireHebrew })`, plus a trial `samplePlot` of every plot card; a plot that cannot be drawn is an error `plot cannot be drawn (card N): ...`.
 3. **Retry once.** On errors, the same request is sent again with every error string on its own line appended to the user message. Still invalid: throws, and the drop builder marks the section failed.
 4. **Fact-check.** `factCheck` (kind `factcheck`). If the call throws, the unchecked lesson is kept with `corrections: 0` and a `console.warn`; a failed check never loses a lesson.
-5. **Re-validate.** If the corrected draft breaks any rule, all corrections are dropped and the uncorrected draft is kept (all or nothing). `corrections` on the `Lesson` counts corrections actually applied and kept.
+5. **Re-validate, one correction at a time.** `factCheck(ai, draft, keep)` applies the corrections in order, each on top of those kept so far, and keeps one only if the draft still passes every rule after it (`keep` runs the same check as step 2, plot sampling included). A correction that breaks a rule is dropped alone; the others stay. `corrections` on the `Lesson` counts the corrections kept.
 6. **Finish.** Plot `points` are filled with `samplePlot` (60 points, unrounded), widget `params` are rebuilt from `clampParams` so every parameter is present and in range (unknown names dropped), and the result is parsed with `LessonSchema`.
 
 Teardowns go through the same pipeline, fact-check included: the design names Spark and Wider World, but its risk section calls out company stories.
@@ -159,7 +159,7 @@ The model returns `{ corrections: { cardIndex, field, newValue, reason }[] }`, w
 | `visual` | `caption`; on a `stat` visual also `visual.value`, `visual.label` |
 | `quiz` | `question`, `explanation` (options and `answerIndex` never change) |
 
-Out-of-range or non-integer indexes, unknown fields, fields the card type lacks, and no-op values are ignored. The input draft is never mutated. The prompt asks for factual, mathematical and overstated claims only, never style, and for an empty list when nothing is wrong.
+Out-of-range or non-integer indexes, unknown fields, fields the card type lacks, and no-op values are ignored. The prompt tells the fact-checker that a correction which breaks the lesson's rules is thrown away on its own. The input draft is never mutated. The prompt asks for factual, mathematical and overstated claims only, never style, and for an empty list when nothing is wrong.
 
 ### The plot sandbox (`samplePlot(expr, xMin, xMax, n = 60)`)
 
