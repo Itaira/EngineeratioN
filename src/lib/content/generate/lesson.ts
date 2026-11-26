@@ -14,6 +14,8 @@ export type LessonSpec = {
   /** Everything specific to this lesson: topic, Hebrew terms, titles to avoid. */
   brief: string;
   requireHebrew: boolean;
+  /** Names of the courses he is taking now, for the reader description in the system prompt. */
+  currentCourses: string[];
 };
 
 /** validateLesson plus a trial sampling of every plot, so an unplottable curve also triggers the retry. */
@@ -48,7 +50,7 @@ function finishCard(card: Card): Card {
  * then fill plots and clamp widgets. Throws only if the retry is still invalid.
  */
 export async function generateLesson(ai: Ai, spec: LessonSpec): Promise<Lesson> {
-  const system = lessonSystemPrompt(spec.section);
+  const system = lessonSystemPrompt(spec.section, spec.currentCourses);
   const user = lessonUserPrompt(spec.brief);
   const ask = (message: string): Promise<LessonDraft> =>
     ai.structured({ kind: "drop", system, user: message, schema: LessonDraftSchema });

@@ -42,6 +42,7 @@ const spec: LessonSpec = {
   topicId: "signals-systems/fourier-series",
   brief: "Topic: Fourier series",
   requireHebrew: true,
+  currentCourses: ["Signals and Systems"],
 };
 
 const noCorrections = { corrections: [] };

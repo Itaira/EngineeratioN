@@ -8,13 +8,20 @@ import type { LessonDraft } from "@/lib/content/schema";
  * cannot see validateLesson; the code still checks them.
  */
 
-const READER = [
-  "The reader is a second-year Electrical Engineering student at Tel Aviv University. He has the first year behind him",
-  "(calculus, linear algebra, differential equations, mechanics and electromagnetism, digital logic and Python)",
-  "and is now in harmonic analysis, complex",
-  "functions, probability and statistics, quantum physics, and circuits and linear systems. His lectures are in",
-  "Hebrew; this app is in English. He opens it on his phone in the morning for a few minutes.",
-].join(" ");
+/** "A", "A and B", "A, B and C". */
+function listInWords(items: string[]): string {
+  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** Who he is. The courses he is taking now come from his settings (course names), not from this file. */
+function reader(currentCourses: string[]): string {
+  const now = currentCourses.length > 0 ? ` and is now taking ${listInWords(currentCourses)}.` : ".";
+  return [
+    "The reader is a second-year Electrical Engineering student at Tel Aviv University. He has the first year behind him",
+    `(calculus, linear algebra, differential equations, mechanics and electromagnetism, digital logic and Python)${now}`,
+    "His lectures are in Hebrew; this app is in English. He opens it on his phone in the morning for a few minutes.",
+  ].join(" ");
+}
 
 /** The widget catalog, generated from the registry so the prompt can never drift from the code. */
 export function widgetCatalog(): string {
@@ -30,10 +37,10 @@ export function widgetCatalog(): string {
   }).join("\n");
 }
 
-function lessonCore(): string {
+function lessonCore(currentCourses: string[]): string {
   return `You write one lesson for Engineeration, a small app whose whole job is to keep one student excited about engineering.
 
-${READER}
+${reader(currentCourses)}
 
 ## What a good lesson feels like
 
@@ -90,8 +97,9 @@ Founder Mode builds his entrepreneurial thinking. Today is a teardown of the com
 
 const SECTION_PROMPTS = { spark: SPARK, wider: WIDER, founder: FOUNDER } as const;
 
-export function lessonSystemPrompt(section: keyof typeof SECTION_PROMPTS): string {
-  return `${lessonCore()}\n\n${SECTION_PROMPTS[section]}`;
+/** `currentCourses`: the names of the courses he is taking now (`settings.currentCourseIds`). */
+export function lessonSystemPrompt(section: keyof typeof SECTION_PROMPTS, currentCourses: string[]): string {
+  return `${lessonCore(currentCourses)}\n\n${SECTION_PROMPTS[section]}`;
 }
 
 export function lessonUserPrompt(brief: string): string {

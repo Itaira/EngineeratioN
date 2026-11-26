@@ -17,8 +17,11 @@ const ProblemSchema = z.object({ title: z.string(), scenario: z.string(), questi
 
 const EPOCH = "2026-01-01";
 
-/** Founder Mode alternates by day index from 2026-01-01: even days a teardown, odd days a problem. */
-export async function generateFounder(ai: Ai, date: string, pastTitles: string[]): Promise<FounderItem> {
+/**
+ * Founder Mode alternates by day index from 2026-01-01: even days a teardown, odd days a problem.
+ * `currentCourses` (course names) describe the reader in the teardown lesson's prompt.
+ */
+export async function generateFounder(ai: Ai, date: string, pastTitles: string[], currentCourses: string[]): Promise<FounderItem> {
   const day = daysBetween(EPOCH, date);
   if (Math.abs(day) % 2 === 1) {
     const problem = await ai.structured({
@@ -44,6 +47,7 @@ export async function generateFounder(ai: Ai, date: string, pastTitles: string[]
     topicId: null,
     brief: teardownBrief(company, pastTitles),
     requireHebrew: false,
+    currentCourses,
   });
   return { kind: "teardown", company, lesson };
 }

@@ -37,7 +37,8 @@ const course: Course = {
   maxUnit: 13,
   topics: [topic],
 };
-const pick = { topic, course };
+const pick = { topic, course, bucket: "current" as const };
+const COURSE_NAMES = ["Signals and Systems", "Electronic Devices"];
 
 /** Wraps a fake so tests can read the system prompt of each call. */
 function recording(script: unknown[]) {
@@ -55,8 +56,8 @@ function recording(script: unknown[]) {
 
 describe("sparkSpec", () => {
   it("names the course, carries the topic and requires Hebrew when the topic has terms", () => {
-    const s = sparkSpec(pick, ["Why op-amps work", "The math of noise"]);
-    expect(s).toMatchObject({ section: "spark", label: course.name, topicId: topic.id, requireHebrew: true });
+    const s = sparkSpec(pick, ["Why op-amps work", "The math of noise"], COURSE_NAMES);
+    expect(s).toMatchObject({ section: "spark", label: course.name, topicId: topic.id, requireHebrew: true, currentCourses: COURSE_NAMES });
     for (const piece of [
       topic.title,
       topic.brief,
@@ -73,9 +74,42 @@ describe("sparkSpec", () => {
   });
 
   it("does not require Hebrew for a topic without terms", () => {
-    const s = sparkSpec({ topic: { ...topic, hebrewTerms: [], widgets: [] }, course }, []);
+    const s = sparkSpec({ topic: { ...topic, hebrewTerms: [], widgets: [] }, course, bucket: "current" }, [], COURSE_NAMES);
     expect(s.requireHebrew).toBe(false);
     expect(s.brief).not.toContain("complex-plane");
+  });
+});
+
+describe("sparkSpec says where the topic came from", () => {
+  const track: Course = { ...course, kind: "track", term: null, track: "Communications" };
+  const extra: Course = { ...course, kind: "extra", term: null };
+  it.each([
+    ["current", course, "a course he is taking now, at about the point his lectures have reached"],
+    ["review", course, "a course he already took"],
+    ["preview", course, "a course ahead of him in the degree"],
+    ["preview", track, "a preview of a specialization track"],
+    ["extra", extra, "an industry skill his courses do not teach"],
+    ["requested", course, "a topic he asked for"],
+  ] as const)("bucket %s (case %#)", (bucket, c, words) => {
+    const s = sparkSpec({ topic, course: c, bucket }, [], COURSE_NAMES);
+    expect(s.brief).toContain(`Where this topic comes from: ${words}.`);
+    expect(s.brief.startsWith("Course:")).toBe(true);
+  });
+});
+
+describe("the reader in the lesson prompts", () => {
+  it("lists the courses he is taking now, from his settings", () => {
+    for (const section of ["spark", "wider", "founder"] as const) {
+      const p = lessonSystemPrompt(section, COURSE_NAMES);
+      expect(p).toContain("is now taking Signals and Systems and Electronic Devices.");
+      expect(p).not.toMatch(/harmonic analysis/i);
+    }
+  });
+
+  it("does not claim any current course when none is set", () => {
+    const p = lessonSystemPrompt("spark", []);
+    expect(p).not.toContain("is now taking");
+    expect(p).toContain("second-year");
   });
 });
 
@@ -96,16 +130,16 @@ describe("widerSpec", () => {
   });
 
   it("rotates one domain a day from 2026-01-01", () => {
-    expect(widerSpec("2026-01-01", []).label).toBe(WIDER_DOMAINS[0]);
-    expect(widerSpec("2026-01-02", []).label).toBe(WIDER_DOMAINS[1]);
-    expect(widerSpec("2026-01-10", []).label).toBe(WIDER_DOMAINS[9]);
-    expect(widerSpec("2026-01-11", []).label).toBe(WIDER_DOMAINS[0]);
-    expect(widerSpec("2025-12-31", []).label).toBe(WIDER_DOMAINS[9]);
+    expect(widerSpec("2026-01-01", [], COURSE_NAMES).label).toBe(WIDER_DOMAINS[0]);
+    expect(widerSpec("2026-01-02", [], COURSE_NAMES).label).toBe(WIDER_DOMAINS[1]);
+    expect(widerSpec("2026-01-10", [], COURSE_NAMES).label).toBe(WIDER_DOMAINS[9]);
+    expect(widerSpec("2026-01-11", [], COURSE_NAMES).label).toBe(WIDER_DOMAINS[0]);
+    expect(widerSpec("2025-12-31", [], COURSE_NAMES).label).toBe(WIDER_DOMAINS[9]);
   });
 
   it("has no topic, no Hebrew and lists past titles to avoid", () => {
-    const s = widerSpec("2026-11-26", ["The air that feeds half of us"]);
-    expect(s).toMatchObject({ section: "wider", topicId: null, requireHebrew: false });
+    const s = widerSpec("2026-11-26", ["The air that feeds half of us"], COURSE_NAMES);
+    expect(s).toMatchObject({ section: "wider", topicId: null, requireHebrew: false, currentCourses: COURSE_NAMES });
     expect(s.brief).toContain(s.label);
     expect(s.brief).toContain("The air that feeds half of us");
   });
@@ -114,7 +148,7 @@ describe("widerSpec", () => {
 describe("generateFounder", () => {
   it("writes a fact-checked teardown on an even day", async () => {
     const { ai, calls, systems } = recording([{ company: "Mobileye" }, plainDraft, { corrections: [] }]);
-    const item = await generateFounder(ai, "2026-01-01", ["How Nvidia bet on graphics"]);
+    const item = await generateFounder(ai, "2026-01-01", ["How Nvidia bet on graphics"], COURSE_NAMES);
     expect(item.kind).toBe("teardown");
     if (item.kind !== "teardown") return;
     expect(item.company).toBe("Mobileye");
@@ -124,12 +158,13 @@ describe("generateFounder", () => {
     expect(systems[0]).toMatch(/hardware or deep-tech/);
     expect(calls[1].user).toContain("Mobileye");
     expect(calls[1].user).toContain("How Nvidia bet on graphics");
+    expect(systems[1]).toContain("is now taking Signals and Systems and Electronic Devices.");
   });
 
   it("writes a problem on an odd day", async () => {
     const problem = { title: "The thirsty greenhouse", scenario: "A farmer waters on a timer.", question: "What first?" };
     const { ai, calls } = recording([problem]);
-    const item = await generateFounder(ai, "2026-01-02", ["Old problem"]);
+    const item = await generateFounder(ai, "2026-01-02", ["Old problem"], COURSE_NAMES);
     expect(item).toEqual({ kind: "problem", ...problem });
     expect(calls.map((c) => c.kind)).toEqual(["drop"]);
     expect(calls[0].user).toContain("Old problem");
@@ -137,7 +172,7 @@ describe("generateFounder", () => {
 
   it("trims the company name", async () => {
     const { ai } = recording([{ company: "  ASML \n" }, plainDraft, { corrections: [] }]);
-    const item = await generateFounder(ai, "2026-01-03", []);
+    const item = await generateFounder(ai, "2026-01-03", [], COURSE_NAMES);
     expect(item).toMatchObject({ kind: "teardown", company: "ASML", lesson: { label: "ASML" } });
   });
 });
@@ -175,7 +210,7 @@ describe("prompts", () => {
 
   it("gives every lesson section the reader, the caps, the catalog and the no-URL rule", () => {
     for (const section of ["spark", "wider", "founder"] as const) {
-      const p = lessonSystemPrompt(section);
+      const p = lessonSystemPrompt(section, COURSE_NAMES);
       expect(p).toContain("second-year");
       expect(p).toContain("Tel Aviv University");
       expect(p).toContain("25 words");
@@ -184,8 +219,8 @@ describe("prompts", () => {
       expect(p).toContain(widgetCatalog());
       expect(p).toMatch(/never write a URL/i);
     }
-    expect(lessonSystemPrompt("spark")).toMatch(/gloss/i);
-    expect(lessonSystemPrompt("founder")).toMatch(/hardware or deep-tech/);
+    expect(lessonSystemPrompt("spark", COURSE_NAMES)).toMatch(/gloss/i);
+    expect(lessonSystemPrompt("founder", COURSE_NAMES)).toMatch(/hardware or deep-tech/);
   });
 
   it("tells the fact-checker to return an empty list and leave style alone", () => {

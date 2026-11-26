@@ -5,7 +5,8 @@ import { createFakeAi } from "@/lib/ai/fake";
 import { FACTCHECK_SYSTEM } from "@/lib/content/generate/prompts";
 import { DropSchema, type Lesson, type LessonDraft } from "@/lib/content/schema";
 import { getTopic } from "@/lib/curriculum";
-import { getProgress, requestTopic } from "@/lib/progress/service";
+import { getProgress, requestTopic, updateSettings } from "@/lib/progress/service";
+import type { Ai } from "@/lib/ai/types";
 import type { QuestState } from "@/lib/quests/service";
 import { KEYS } from "@/lib/store";
 import { MemoryStore } from "@/lib/store/memory-store";
@@ -227,6 +228,27 @@ describe("buildDrop", () => {
     const low = await pickWith(() => 0);
     const high = await pickWith(() => 0.999);
     expect(low).not.toBe(high);
+  });
+
+  it("describes the reader with his current courses from settings in every lesson prompt", async () => {
+    const store = new MemoryStore();
+    await updateSettings(store, { currentCourseIds: ["signals-systems", "electronic-devices"] });
+    const inner = fakeAi();
+    const systems: { user: string; system: string }[] = [];
+    const ai: Ai = {
+      structured: (req) => {
+        systems.push({ user: req.user, system: req.system });
+        return inner.structured(req);
+      },
+      stream: inner.stream,
+    };
+    // A teardown day, so all three lesson prompts are sent.
+    const drop = await buildDrop({ ai, store, now: at("2026-11-27"), fetchImpl: workingFetch });
+    expect(drop.founder.status === "ok" && drop.founder.data.kind).toBe("teardown");
+    const lessons = systems.filter((c) => /^(Course|Domain|Company):/.test(c.user));
+    expect(lessons.map((c) => c.user.split(":")[0]).sort()).toEqual(["Company", "Course", "Domain"]);
+    for (const c of lessons) expect(c.system).toContain("is now taking Signals and Systems and Electronic Devices.");
+    expect(systems.find((c) => c.user.startsWith("Course:"))!.user).toMatch(/Where this topic comes from: /);
   });
 
   it("passes past titles to the generators", async () => {

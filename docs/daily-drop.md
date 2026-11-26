@@ -8,10 +8,11 @@ Files: `src/lib/drop/build.ts` (`buildDrop`, `SECTION_TIMEOUT_MS`), `src/lib/dro
 
 1. `date = israelDate(now)`. It loads any drop already stored for that date (`getDrop`).
 2. Every section whose stored status is `ok` is kept as is. The others are built in parallel (`Promise.allSettled`):
-   - **Spark**: `pickSparkTopic` on the current progress with `seededRng(date)` (or the injected `rng`), then `generateLesson(sparkSpec(pick, pastTitles('spark', 30)))`.
-   - **Wider World**: `generateLesson(widerSpec(date, pastTitles('wider', 60)))`.
+   - Progress is read once first; the names of `settings.currentCourseIds` go into every lesson prompt as the courses he is taking now ([content engine](content-engine.md#the-pipeline-generatelessonai-spec)).
+   - **Spark**: `pickSparkTopic` on that progress with `seededRng(date)` (or the injected `rng`), then `generateLesson(sparkSpec(pick, pastTitles('spark', 30), currentCourses))`; the pick's bucket is part of the brief.
+   - **Wider World**: `generateLesson(widerSpec(date, pastTitles('wider', 60), currentCourses))`.
    - **Signal**: `fetchFeedItems(now, fetchImpl)` then `buildDigest`. With fewer than 5 items it fails as `not enough news`.
-   - **Founder**: `generateFounder(date, pastTitles('founder', 60))`.
+   - **Founder**: `generateFounder(date, pastTitles('founder', 60), currentCourses)`.
    - **Quest**: only when `weekStart(date) === date` (Sunday) and the stored drop has none. `generateQuest(last 7 Spark titles, titles of every AI quest in the quests state)`. On other days the stored drop's quest (normally `null`) is kept.
 3. A section that throws, or runs past the timeout, becomes `{ status: 'failed', error: message }`. A failed quest becomes `null` and logs a warning.
 4. The drop is saved once (`drop:<date>`), with `generatedAt = now`.

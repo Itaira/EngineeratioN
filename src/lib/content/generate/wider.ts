@@ -19,7 +19,7 @@ export const WIDER_DOMAINS: string[] = [
 const EPOCH = "2026-01-01";
 
 /** Today's Wider World lesson: the domain rotates daily from 2026-01-01; the model picks the topic inside it. */
-export function widerSpec(date: string, pastTitles: string[]): LessonSpec {
+export function widerSpec(date: string, pastTitles: string[], currentCourses: string[]): LessonSpec {
   const n = WIDER_DOMAINS.length;
   const domain = WIDER_DOMAINS[((daysBetween(EPOCH, date) % n) + n) % n];
   const brief = [
@@ -27,5 +27,5 @@ export function widerSpec(date: string, pastTitles: string[]): LessonSpec {
     "Choose one specific topic within this domain.",
     titleList("Wider World titles already covered; choose a different topic", pastTitles),
   ].join("\n\n");
-  return { section: "wider", label: domain, topicId: null, brief, requireHebrew: false };
+  return { section: "wider", label: domain, topicId: null, brief, requireHebrew: false, currentCourses };
 }

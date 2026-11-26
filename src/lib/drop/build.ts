@@ -5,6 +5,7 @@ import { generateQuest } from "@/lib/content/generate/quest";
 import { sparkSpec } from "@/lib/content/generate/spark";
 import { widerSpec } from "@/lib/content/generate/wider";
 import type { Drop, Section } from "@/lib/content/schema";
+import { getCourse } from "@/lib/curriculum";
 import { pickSparkTopic, seededRng } from "@/lib/curriculum/picker";
 import { buildDigest } from "@/lib/news/digest";
 import { fetchFeedItems } from "@/lib/news/fetch";
@@ -61,16 +62,22 @@ export async function buildDrop(deps: BuildDeps): Promise<Drop> {
   const date = israelDate(now);
   const existing = await getDrop(store, date);
   const needQuest = weekStart(date) === date && !existing?.quest;
+  // Read once: the picker needs it, and every lesson prompt describes the courses he is taking now.
+  const progress = await getProgress(store);
+  const currentCourses = progress.settings.currentCourseIds.flatMap((id) => getCourse(id)?.name ?? []);
 
   const results = await Promise.allSettled([
     section("spark", existing?.spark, async () => {
-      const progress = await getProgress(store);
       const pick = pickSparkTopic({ progress, today: date, rng: deps.rng ?? seededRng(date) });
-      return generateLesson(ai, sparkSpec(pick, await pastTitles(store, "spark", 30)));
+      return generateLesson(ai, sparkSpec(pick, await pastTitles(store, "spark", 30), currentCourses));
     }),
-    section("wider", existing?.wider, async () => generateLesson(ai, widerSpec(date, await pastTitles(store, "wider", 60)))),
+    section("wider", existing?.wider, async () =>
+      generateLesson(ai, widerSpec(date, await pastTitles(store, "wider", 60), currentCourses)),
+    ),
     section("signal", existing?.signal, async () => buildDigest(ai, await fetchFeedItems(now, fetchImpl))),
-    section("founder", existing?.founder, async () => generateFounder(ai, date, await pastTitles(store, "founder", 60))),
+    section("founder", existing?.founder, async () =>
+      generateFounder(ai, date, await pastTitles(store, "founder", 60), currentCourses),
+    ),
     needQuest
       ? timed("quest", async () => {
           const state = await store.get<QuestState>(KEYS.quests);
