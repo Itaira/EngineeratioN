@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createFakeAi } from "@/lib/ai/fake";
 import { KEYS } from "@/lib/store";
 import { MemoryStore } from "@/lib/store/memory-store";
+import { FakeRedis } from "@/lib/store/fake-redis";
+import { RedisStore } from "@/lib/store/redis-store";
 import { sampleDrop } from "@/test/fixtures/sample-drop";
 
 const buildDrop = vi.fn();
@@ -127,5 +129,48 @@ describe("buildDropLocked", () => {
     buildDrop.mockReset();
     expect(await buildDropLocked({ ai: createFakeAi([]), store, now }, () => T0 + 1)).toEqual({ date: DATE, ran: false });
     expect(buildDrop).not.toHaveBeenCalled();
+  });
+});
+
+describe("the build lock on the Redis store (compare-and-set retries re-run the update)", () => {
+  // Lets both callers take part in the compare-and-set race before either job may finish.
+  const settle = () => new Promise((r) => setTimeout(r, 100));
+
+  it("two concurrent withBuildLock calls: exactly one runs its job", async () => {
+    const fake = new FakeRedis();
+    const store = new RedisStore(fake, { backoffMs: 1 });
+    const gate = deferred();
+    let runs = 0;
+    const job = async () => {
+      runs++;
+      await gate.promise;
+      return "built";
+    };
+    const a = withBuildLock(store, DATE, () => T0, job);
+    const b = withBuildLock(store, DATE, () => T0 + 1, job);
+    await settle();
+    gate.resolve();
+    const results = await Promise.all([a, b]);
+    expect(runs).toBe(1);
+    expect(results.filter((r) => r.ran)).toHaveLength(1);
+    expect(fake.casConflicts).toBeGreaterThan(0);
+    expect(await store.get(KEYS.building(DATE))).toBeNull();
+  });
+
+  it("two concurrent buildDropLocked calls: buildDrop runs once", async () => {
+    const store = new RedisStore(new FakeRedis(), { backoffMs: 1 });
+    const gate = deferred();
+    buildDrop.mockReset().mockImplementation(async () => {
+      await gate.promise;
+      return sampleDrop;
+    });
+    const deps = { ai: createFakeAi([]), store, now: new Date("2026-11-26T12:00:00Z") };
+    const a = buildDropLocked(deps, () => T0);
+    const b = buildDropLocked(deps, () => T0 + 1);
+    await settle();
+    gate.resolve();
+    const results = await Promise.all([a, b]);
+    expect(buildDrop).toHaveBeenCalledTimes(1);
+    expect(results.filter((r) => r.ran)).toHaveLength(1);
   });
 });

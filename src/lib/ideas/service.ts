@@ -24,6 +24,7 @@ const cleanBody = (s: string) => s.slice(0, MAX_BODY);
 async function change(store: Store, id: string, fn: (idea: Idea) => Idea): Promise<Idea> {
   let result: Idea | undefined;
   await store.update<Idea[]>(KEYS.ideas, (current) => {
+    result = undefined; // re-run safe: the cloud store may call this again with a fresher list
     const ideas = current ?? [];
     if (!ideas.some((i) => i.id === id)) throw new Error("idea not found");
     return ideas.map((i) => (i.id === id ? (result = fn(i)) : i));

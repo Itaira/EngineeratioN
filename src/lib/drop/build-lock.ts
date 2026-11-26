@@ -24,7 +24,10 @@ export async function withBuildLock<T>(
   const key = KEYS.building(date);
   const startedAt = nowMs();
   let acquired = false;
+  // The cloud store re-runs this function after a compare-and-set conflict, so it must decide
+  // `acquired` afresh on every run: only the run whose result was written counts.
   await store.update<number | null>(key, (current) => {
+    acquired = false;
     if (current !== null && startedAt - current < BUILD_LOCK_STALE_MS) return current;
     acquired = true;
     return startedAt;
