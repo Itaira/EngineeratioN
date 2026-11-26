@@ -68,7 +68,7 @@ describe("AskBox", () => {
     const user = await open();
     await user.type(screen.getByRole("textbox", { name: "Your question" }), "hi");
     await user.click(screen.getByRole("button", { name: "Ask" }));
-    expect(await screen.findByText("Paused until next month to stay under your $15 limit")).toBeInTheDocument();
+    expect(await screen.findByText("Paused to stay under your $15 monthly limit")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
 

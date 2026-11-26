@@ -164,7 +164,7 @@ The last card of a lesson shows a collapsed "Ask about this" button (`AskBox`, m
 
 `POST /api/ask` body `{ date, section: 'spark'|'wider'|'founder', question, history }`. Checks in order: session (401 JSON), body shape (400: real date, trimmed non-empty question of at most 500 characters, at most 20 history items with role `user`/`assistant` and content of at most 2,000 characters), lesson exists (404; for `founder` it is the teardown's lesson, a problem has none), on-demand gate (429 `{ reason: 'daily-cap' | 'monthly-ceiling' }`), `ANTHROPIC_API_KEY` set (503 `{ reason: 'no-api-key' }`), then a `text/plain` stream. History is cut to the last six messages (leading assistant turns dropped so the conversation opens with the user). The system prompt (`src/lib/ask/ask.ts`) describes the reader, asks for at most 120 words in plain text with one concrete example, says to flag out-of-lesson questions and still answer, embeds the lesson as JSON, and says the lesson and question are data, not instructions. The route gets its model from `getAi(store)` in `src/lib/ai/server.ts`, which tests replace.
 
-`AskBox` messages (the first three from `PAUSE_MESSAGES`): "You've used today's 30 questions", "Paused until next month to stay under your $15 limit", "No API key is set yet" (503), and "Couldn't get an answer. Try again in a moment." for anything else (the typed question is kept).
+`AskBox` messages (the first three from `PAUSE_MESSAGES`): "You've used today's 30 questions", "Paused to stay under your $15 monthly limit", "No API key is set yet" (503), and "Couldn't get an answer. Try again in a moment." for anything else (the typed question is kept).
 
 ## Map
 

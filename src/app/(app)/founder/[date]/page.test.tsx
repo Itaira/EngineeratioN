@@ -48,7 +48,7 @@ describe("founder page", () => {
     render(await open("2026-11-26"));
     await user.type(screen.getByRole("textbox", { name: "Your answer" }), "keep");
     await user.click(screen.getByRole("button", { name: "Get pushback" }));
-    expect(await screen.findByText("Paused until next month to stay under your $15 limit")).toBeInTheDocument();
+    expect(await screen.findByText("Paused to stay under your $15 monthly limit")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Your answer" })).toHaveValue("keep");
   });
 

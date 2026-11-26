@@ -89,7 +89,7 @@ describe("IdeaEditor", () => {
 
   it.each([
     ["daily-cap", "You've used today's 30 questions"],
-    ["monthly-ceiling", "Paused until next month to stay under your $15 limit"],
+    ["monthly-ceiling", "Paused to stay under your $15 monthly limit"],
     ["no-api-key", "No API key is set yet"],
     ["error", /Couldn't stress-test/],
   ] as const)("explains a %s refusal", async (reason, text) => {
