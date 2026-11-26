@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
+import { CACHE_VERSION } from "./cache-rules";
 import path from "node:path";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
@@ -110,7 +111,7 @@ describe("public/sw.js behaviour", () => {
       await Promise.all(waits);
     };
     await wait("activate", {});
-    expect([...w.stores.keys()].sort()).toEqual(["engineeration-v1", "unrelated"]);
+    expect([...w.stores.keys()].sort()).toEqual([CACHE_VERSION, "unrelated"]);
     await wait("message", { data: { type: "clear-caches" } });
     expect([...w.stores.keys()]).toEqual(["unrelated"]);
   });
@@ -124,7 +125,7 @@ describe("public/sw.js behaviour", () => {
     await w.message({ type: "warm", urls: ["/lesson/2026-11-26/spark", "/signal/2026-11-26"] });
     expect(calls.map((c) => c.url)).toEqual([`${ORIGIN}/lesson/2026-11-26/spark`, `${ORIGIN}/signal/2026-11-26`]);
     expect(calls.every((c) => c.init?.credentials === "same-origin")).toBe(true);
-    expect([...w.stores.get("engineeration-v1")!.keys()].sort()).toEqual([
+    expect([...w.stores.get(CACHE_VERSION)!.keys()].sort()).toEqual([
       `${ORIGIN}/lesson/2026-11-26/spark`,
       `${ORIGIN}/signal/2026-11-26`,
     ]);
@@ -162,6 +163,6 @@ describe("public/sw.js behaviour", () => {
       return okResponse(urlOf(req));
     });
     await w.message({ type: "warm", urls: ["/lesson/2026-11-26/spark", "/founder/2026-11-26"] });
-    expect([...w.stores.get("engineeration-v1")!.keys()]).toEqual([`${ORIGIN}/founder/2026-11-26`]);
+    expect([...w.stores.get(CACHE_VERSION)!.keys()]).toEqual([`${ORIGIN}/founder/2026-11-26`]);
   });
 });
