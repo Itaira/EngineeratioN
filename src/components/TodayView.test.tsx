@@ -127,4 +127,47 @@ describe("TodayView", () => {
     expect(screen.getByText("No API key is set yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /generate now/i })).toBeEnabled();
   });
+
+  it("offers a compact Try again when a section of today's drop failed, with the same pending behaviour", async () => {
+    let finish!: (r: { message: string } | null) => void;
+    const generate = vi.fn(() => new Promise<{ message: string } | null>((r) => (finish = r)));
+    view({ drop: { ...sampleDrop, wider: { status: "failed", error: "x" } }, generate });
+    expect(screen.getByText(/some of today's drop didn't build/i)).toBeInTheDocument();
+    expect(screen.queryByText(/today's drop isn't ready/i)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /try again/i }));
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: /building/i })).toBeDisabled();
+    await act(async () => finish({ message: "Already building today's drop. It will appear here when it's done." }));
+    expect(screen.getByText(/already building today's drop/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /try again/i })).toBeEnabled();
+    // Spark is fine, so no stand-in lesson is offered.
+    expect(screen.queryByText(/meanwhile/i)).toBeNull();
+  });
+
+  it("offers Try again when every section failed", () => {
+    const failed = { status: "failed" as const, error: "x" };
+    view({ drop: { ...sampleDrop, spark: failed, wider: failed, signal: failed, founder: failed } });
+    expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
+  });
+
+  it("links the latest earlier lesson when Spark failed", () => {
+    view({
+      drop: { ...sampleDrop, spark: { status: "failed", error: "x" } },
+      meanwhile: { date: "2026-11-24", title: "Why poles ring" },
+    });
+    expect(screen.getByRole("link", { name: /meanwhile: why poles ring/i })).toHaveAttribute(
+      "href",
+      "/lesson/2026-11-24/spark",
+    );
+  });
+
+  it("shows no meanwhile link without an earlier lesson, and no repair control when nothing failed", () => {
+    const { unmount } = view({ drop: { ...sampleDrop, spark: { status: "failed", error: "x" } }, meanwhile: null });
+    expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
+    expect(screen.queryByText(/meanwhile/i)).toBeNull();
+    unmount();
+    view({ meanwhile: { date: "2026-11-24", title: "Why poles ring" } });
+    expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
+    expect(screen.queryByText(/meanwhile/i)).toBeNull();
+  });
 });

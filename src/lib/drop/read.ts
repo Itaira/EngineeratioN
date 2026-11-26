@@ -47,6 +47,15 @@ export async function listDrops(
     }));
 }
 
+/** The newest Spark lesson stored before `date` that built, for Today to offer while today's Spark failed. */
+export async function latestSparkBefore(store: Store, date: string): Promise<{ date: string; title: string } | null> {
+  for (const d of (await dropDates(store)).filter((d) => d < date)) {
+    const drop = await getDrop(store, d);
+    if (drop?.spark.status === "ok") return { date: d, title: drop.spark.data.title };
+  }
+  return null;
+}
+
 function titleOf(drop: Drop, section: "spark" | "wider" | "founder"): string | null {
   if (section === "founder") {
     if (drop.founder.status !== "ok") return null;

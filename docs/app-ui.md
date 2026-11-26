@@ -58,10 +58,10 @@ Motion rules: `motion` does the press (`whileTap` scale 0.97) and hover lift on 
 ## Components (`src/components/`)
 
 - `sections.ts`: `SECTIONS` (name, emoji, accent for `spark`, `wider`, `signal`, `founder`, `levelup`) and `accentStyle`. Plain data, so server and client code can import it.
-- `TodayView.tsx`: the Today screen, presentational. Props `drop`, `today`, `streak`, `completed` (progress keys `${date}:${section}`) and `generate` (the Server Action, passed in). It imports nothing from the store or the server (only types), so tests render it directly.
+- `TodayView.tsx`: the Today screen, presentational. Props `drop`, `today`, `streak`, `completed` (progress keys `${date}:${section}`), `generate` (the Server Action, passed in) and `meanwhile` (the newest earlier Spark, or null). It also exports `DropTiles`, the tiles of one drop, which the archive day view reuses. It imports nothing from the store or the server (only types), so tests render it directly.
 - `SectionTile.tsx` (client): one section card, hero (Spark) or grid. `href: null` renders "Unavailable today" and no link. `done` adds a check (`aria-label="Done"`).
 - `StreakBadge.tsx`: the flame pill. `streakText`: `N days`, `1 day`, or "Start your streak" at 0.
-- `GenerateNowButton.tsx` (client): `useActionState` around the passed action; disabled with a spinner and "Building your drop…" while pending; shows the returned message in a `role="status"` line.
+- `GenerateNowButton.tsx` (client): `useActionState` around the passed action; disabled with a spinner and "Building your drop…" while pending; shows the returned message in a `role="status"` line. `label` sets the idle text ("Generate now" by default, "Try again" on the repair card).
 - `pause-messages.ts`: `PAUSE_MESSAGES`, the one wording for `daily-cap`, `monthly-ceiling` and `no-api-key` that `AskBox`, `FounderProblem` and `IdeaEditor` share.
 - `TabBar.tsx` (client): fixed four tabs (Today, Map, Quests, Ideas), blurred dark bar, bottom padding `env(safe-area-inset-bottom)`. Active tab in its accent with a top marker and `aria-current="page"`; Today stays active on every screen it opens (Signal, Founder, archive, settings). Hidden on `/lesson/*`, which plays full screen.
 - `MotionProvider.tsx` (client): the `MotionConfig` wrapper.
@@ -71,6 +71,7 @@ Motion rules: `motion` does the press (`whileTap` scale 0.97) and hover lift on 
 1. Streak pill (`currentStreak(progress.streak, today)`, so a streak already lost reads "Start your streak" instead of a dead number) and a gear link to `/settings`.
 2. "Today" and the date (`shortDay`, e.g. `Thu 26 Nov`).
 3. If the latest drop is not today's (or there is none): a "Today's drop isn't ready yet" card with **Generate now**. An older drop is still shown below it under "From <date>", with its own links and checks.
+   If today's drop is there but at least one of its four sections failed (even all four): a compact "Some of today's drop didn't build" card with **Try again**, the same `GenerateNowButton` (same locked build, pending state, disabled while running and the same messages) with a different label. When Spark is the failed section, the card also links the newest earlier Spark lesson that built ("Meanwhile: <title>", `/lesson/<date>/spark`), read by the page with `latestSparkBefore(store, today)` (`src/lib/drop/read.ts`); with none stored, no link.
 4. Spark hero tile: course label, title, `N min · N cards`, play button.
 5. Two-by-two grid: Wider World (domain label, title), Signal (`N stories`, up to three distinct tags), Founder ("Company teardown: <company>" or "Today's problem: <title>"), Level Up (this week's quest title, else "Your quests"; always links to `/quests`).
 6. "Past drops" link to `/archive`.

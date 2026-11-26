@@ -19,7 +19,11 @@ type TodayViewProps = {
   completed: string[];
   /** The "Generate now" Server Action, passed in so this view imports nothing from the server. */
   generate: () => Promise<GenerateResult>;
+  /** The newest earlier Spark lesson, offered while today's Spark failed; null when there is none. */
+  meanwhile?: { date: string; title: string } | null;
 };
+
+const BUILT_SECTIONS = ["spark", "wider", "signal", "founder"] as const;
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -64,11 +68,48 @@ function NotReady({ drop, generate }: { drop: Drop | null; generate: TodayViewPr
   );
 }
 
+/** Today's drop exists but a section failed: retry the same locked build, and offer an earlier lesson if Spark is out. */
+function Repair({
+  generate,
+  meanwhile,
+}: {
+  generate: TodayViewProps["generate"];
+  meanwhile: { date: string; title: string } | null;
+}) {
+  return (
+    <section className="tile p-4" style={accentStyle("var(--color-spark)")}>
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="accent-badge grid size-9 place-items-center rounded-xl text-lg">
+          🛠️
+        </span>
+        <h2 className="font-display text-base leading-tight font-bold">Some of today&apos;s drop didn&apos;t build</h2>
+      </div>
+      <div className="mt-3">
+        <GenerateNowButton generate={generate} label="Try again" />
+      </div>
+      {meanwhile && (
+        <Link
+          href={`/lesson/${meanwhile.date}/spark`}
+          className="press mt-1 flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-white/[0.05] px-4 text-sm font-semibold ring-1 ring-white/10 transition-colors hover:bg-white/[0.08]"
+        >
+          <span>
+            <span className="accent-text">Meanwhile:</span> {meanwhile.title}
+          </span>
+          <span aria-hidden="true" className="text-ink/50">
+            →
+          </span>
+        </Link>
+      )}
+    </section>
+  );
+}
+
 function Tags({ tags }: { tags: string[] }) {
   return <p className="chip inline-block rounded-full px-2.5 py-1 text-xs font-semibold">{tags.join(" · ")}</p>;
 }
 
-function Tiles({ drop, done }: { drop: Drop; done: (s: SectionId) => boolean }) {
+/** The section tiles of one drop (Today, and a past day in the archive). */
+export function DropTiles({ drop, done }: { drop: Drop; done: (s: SectionId) => boolean }) {
   const { date, spark, wider, signal, founder, quest } = drop;
   const tags = signal.status === "ok" ? [...new Set(signal.data.stories.map((s) => s.tag))].slice(0, 3) : [];
   const founderLine =
@@ -128,8 +169,9 @@ function Tiles({ drop, done }: { drop: Drop; done: (s: SectionId) => boolean }) 
 }
 
 /** The Today screen. Presentational: the page reads the store and passes everything in. */
-export function TodayView({ drop, today, streak, completed, generate }: TodayViewProps) {
+export function TodayView({ drop, today, streak, completed, generate, meanwhile = null }: TodayViewProps) {
   const fresh = drop !== null && drop.date === today;
+  const someFailed = fresh && BUILT_SECTIONS.some((s) => drop[s].status === "failed");
   const finished = new Set(completed);
   const done = (section: SectionId) => drop !== null && finished.has(`${drop.date}:${section}`);
 
@@ -146,10 +188,11 @@ export function TodayView({ drop, today, streak, completed, generate }: TodayVie
       </div>
 
       {!fresh && <NotReady drop={drop} generate={generate} />}
+      {someFailed && drop && <Repair generate={generate} meanwhile={drop.spark.status === "failed" ? meanwhile : null} />}
       {drop && !fresh && (
         <p className="mt-2 text-xs font-semibold tracking-[0.2em] text-ink/50 uppercase">From {shortDay(drop.date)}</p>
       )}
-      {drop && <Tiles drop={drop} done={done} />}
+      {drop && <DropTiles drop={drop} done={done} />}
 
       <Link
         href="/archive"

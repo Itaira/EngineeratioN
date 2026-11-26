@@ -1,6 +1,6 @@
 import { generateNow } from "@/app/actions/drop";
 import { TodayView } from "@/components/TodayView";
-import { latestDrop } from "@/lib/drop/read";
+import { latestDrop, latestSparkBefore } from "@/lib/drop/read";
 import { getProgress } from "@/lib/progress/service";
 import { getStore } from "@/lib/store";
 import { israelDate } from "@/lib/time";
@@ -14,6 +14,8 @@ export default async function TodayPage() {
   const store = getStore();
   const today = israelDate();
   const [drop, progress] = await Promise.all([latestDrop(store, today), getProgress(store)]);
+  // While today's Spark failed, offer the newest earlier one.
+  const meanwhile = drop?.date === today && drop.spark.status === "failed" ? await latestSparkBefore(store, today) : null;
   return (
     <TodayView
       drop={drop}
@@ -21,6 +23,7 @@ export default async function TodayPage() {
       streak={progress.streak}
       completed={Object.keys(progress.completed)}
       generate={generateNow}
+      meanwhile={meanwhile}
     />
   );
 }

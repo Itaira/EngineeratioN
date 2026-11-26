@@ -7,7 +7,14 @@ import type { GenerateResult } from "@/app/actions/drop";
  * Runs the "Generate now" action. The action arrives as a prop (the page passes the Server Action),
  * so this component and TodayView import nothing from the server.
  */
-export function GenerateNowButton({ generate }: { generate: () => Promise<GenerateResult> }) {
+export function GenerateNowButton({
+  generate,
+  label = "Generate now",
+}: {
+  generate: () => Promise<GenerateResult>;
+  /** The idle label; "Try again" when it repairs failed sections. */
+  label?: string;
+}) {
   const [result, run, pending] = useActionState<GenerateResult>(() => generate(), null);
   return (
     <form action={run} className="flex flex-col gap-3">
@@ -26,7 +33,7 @@ export function GenerateNowButton({ generate }: { generate: () => Promise<Genera
             <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
               <path d="M13 2.5L4.5 13.5h6.5L10 21.5l8.5-11h-6.5z" fill="currentColor" />
             </svg>
-            Generate now
+            {label}
           </>
         )}
       </button>

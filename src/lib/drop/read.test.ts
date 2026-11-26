@@ -3,7 +3,7 @@ import type { Drop } from "@/lib/content/schema";
 import { KEYS } from "@/lib/store";
 import { MemoryStore } from "@/lib/store/memory-store";
 import { sampleDrop } from "@/test/fixtures/sample-drop";
-import { getDrop, latestDrop, listDrops, pastTitles } from "./read";
+import { getDrop, latestDrop, latestSparkBefore, listDrops, pastTitles } from "./read";
 
 if (sampleDrop.spark.status !== "ok" || sampleDrop.wider.status !== "ok") throw new Error("fixture must be ok");
 const sparkLesson = sampleDrop.spark.data;
@@ -115,5 +115,24 @@ describe("pastTitles", () => {
 
   it("is empty when nothing is stored", async () => {
     expect(await pastTitles(new MemoryStore(), "spark", 30)).toEqual([]);
+  });
+});
+
+describe("latestSparkBefore", () => {
+  it("returns the newest earlier drop whose Spark is ok, skipping failed ones and later dates", async () => {
+    const failed = { status: "failed" as const, error: "x" };
+    const store = await storeWith(
+      dropOn("2026-11-20"),
+      dropOn("2026-11-23"),
+      dropOn("2026-11-25", { spark: failed }),
+      dropOn("2026-11-26", { spark: failed }),
+      dropOn("2026-11-27"),
+    );
+    expect(await latestSparkBefore(store, "2026-11-26")).toEqual({ date: "2026-11-23", title: "Spark 2026-11-23" });
+  });
+
+  it("is null when no earlier Spark exists", async () => {
+    const store = await storeWith(dropOn("2026-11-26"));
+    expect(await latestSparkBefore(store, "2026-11-26")).toBeNull();
   });
 });
