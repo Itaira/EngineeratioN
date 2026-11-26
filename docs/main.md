@@ -26,9 +26,9 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 - [Curriculum sources](curriculum-sources.md): Itai's current courses with their topics in teaching order, and where the rest of the degree's course list comes from.
 - [Known issues and unverified behaviour](known-issues.md): what has never been checked on a real phone, model or deployment, and the small issues left open.
 
-### Redesign (built 2026-11-26, direction B · Keynote)
+### Redesign (live since 2026-11-26, direction B · Keynote)
 
-- **State:** the whole app is rebuilt in the Keynote design on the `redesign` branch: true black, Geist at extreme sizes, light as the only colour, every screen and state, desktop layouts, new icons. Behaviour, data and everything under `src/lib/` are unchanged. It passes the test suite, an axe run with 0 violations on every screen, and Lighthouse accessibility 100. Not yet deployed and not yet tried on a real phone.
+- **State:** the whole app is rebuilt in the Keynote design (merged to `main` and deployed to https://engineeration.vercel.app on 2026-11-26): true black, Geist at extreme sizes, light as the only colour, every screen and state, desktop layouts, new icons. Behaviour, data and everything under `src/lib/` are unchanged. It passes the test suite, an axe run with 0 violations on every screen, and Lighthouse accessibility 100. The live site was checked from the command line after deployment (gated routes, black theme colour, cache version 2, `noindex`, no third-party hosts on the login page); it has not yet been tried on a real phone.
 - [Design system](design-system.md): the Keynote tokens, the light objects, Today as a launch, the formula step-through, the pill, widgets, the starfield Map and the other screens, with desktop layouts. [Fonts](fonts.md): Geist, Geist Mono and IBM Plex Sans Hebrew, self-hosted, with licences.
 - [Production-readiness review](review.md): screenshots at five widths, axe (28 violations to 0), contrast, controls, forms, motion, Lighthouse, compliance and a link crawl, then the polish pass, with fixes and known gaps.
 - [Fresh-eyes critique](review-fresh-eyes.md): what an outside reviewer found generic or inconsistent, and the decision on each point.
