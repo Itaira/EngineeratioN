@@ -22,6 +22,7 @@ type Props = {
 const FAILURE: Record<Extract<FounderResult, { ok: false }>["reason"], string> = {
   ...PAUSE_MESSAGES,
   error: "Couldn't get pushback just now. Your answer is still here, try again.",
+  "already-answered": "You already answered this one. Your answer and its pushback are in Ideas.",
 };
 
 function IdeasLink() {

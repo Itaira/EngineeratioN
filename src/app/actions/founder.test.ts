@@ -16,7 +16,7 @@ vi.mock("@/lib/auth/require-session", () => ({ requireSession: () => requireSess
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 const { submitFounderAnswer } = await import("./founder");
-const { listIdeas } = await import("@/lib/ideas/service");
+const { deleteIdea, listIdeas } = await import("@/lib/ideas/service");
 const { getProgress } = await import("@/lib/progress/service");
 const { israelDate } = await import("@/lib/time");
 
@@ -78,5 +78,30 @@ describe("submitFounderAnswer", () => {
 
   it("rejects a date whose founder item is not a problem", async () => {
     await expect(submitFounderAnswer("2026-11-20", "x")).rejects.toThrow();
+  });
+
+  it("once the section is complete, returns the stored pushback without a model call or a second idea", async () => {
+    const first = await submitFounderAnswer(DATE, "Soil sensors on a valve");
+    expect(first.ok).toBe(true);
+    ai = createFakeAi([{ pushback: "A second, paid answer" }]);
+    expect(await submitFounderAnswer(DATE, "A different answer")).toEqual(first);
+    expect(ai.calls).toHaveLength(0);
+    expect(await listIdeas(store)).toHaveLength(1);
+  });
+
+  it("once complete, says it was already answered (no call) when that idea has been deleted", async () => {
+    await submitFounderAnswer(DATE, "Soil sensors on a valve");
+    const [idea] = await listIdeas(store);
+    await deleteIdea(store, idea.id);
+    ai = createFakeAi([{ pushback: "paid" }]);
+    expect(await submitFounderAnswer(DATE, "again")).toEqual({ ok: false, reason: "already-answered" });
+    expect(ai.calls).toHaveLength(0);
+    expect(await listIdeas(store)).toEqual([]);
+  });
+
+  it("checks completion before the gate, so a repeat at the daily cap still gets its pushback", async () => {
+    await submitFounderAnswer(DATE, "Soil sensors on a valve");
+    for (let i = 0; i < 30; i++) await recordUsage(store, israelDate(), "ask", { input_tokens: 1, output_tokens: 1 });
+    expect(await submitFounderAnswer(DATE, "x")).toEqual({ ok: true, pushback: "Who pays for this? What is hardest?" });
   });
 });
