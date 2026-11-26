@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { subscribePushAction, unsubscribePushAction } from "@/app/actions/push";
 import { rebuildTodayAction, saveCoursesAction, saveMarkersAction, saveSemesterStartAction } from "@/app/actions/settings";
 import { logout } from "@/app/login/actions";
+import { ScreenTop } from "@/components/keynote/stage";
 import { SettingsView, type SettingsCourse } from "@/components/SettingsView";
 import { getUsage, MONTHLY_CEILING_USD, ON_DEMAND_DAILY_CAP } from "@/lib/ai/budget";
 import { COURSES } from "@/lib/curriculum";
@@ -10,7 +10,7 @@ import { markerFor } from "@/lib/curriculum/picker";
 import { getDrop, sectionStatuses } from "@/lib/drop/read";
 import { getProgress } from "@/lib/progress/service";
 import { getStore } from "@/lib/store";
-import { israelDate, monthKey } from "@/lib/time";
+import { israelDate, monthKey, shortDay } from "@/lib/time";
 
 // Read the store on every request, and give "Generate today's drop" (an action on this page) the
 // same 300 seconds as Today's "Generate now".
@@ -38,18 +38,15 @@ export default async function SettingsPage() {
   );
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex items-center gap-3">
-        <Link
-          href="/"
-          aria-label="Back to Today"
-          className="press grid size-11 place-items-center rounded-full bg-white/5 text-ink/70 hover:bg-white/10 hover:text-ink"
-        >
-          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </Link>
-        <h1 className="font-display text-[32px] leading-none font-bold tracking-tight">Settings</h1>
+    <div>
+      <header className="pb-6">
+        <ScreenTop back={{ href: "/", label: "Back to Today" }}>
+          <span className="text-ink">Settings</span> · {shortDay(today)}
+        </ScreenTop>
+        <h1 className="mt-5 text-[34px] leading-none font-bold tracking-[-0.04em] lg:text-[40px]">Settings</h1>
+        <p className="mt-3 max-w-[34ch] text-[17px] leading-snug text-mute">
+          <span className="text-ink">Where you are, what you study, what it costs.</span> Each part saves on its own.
+        </p>
       </header>
       <SettingsView
         courses={courses}

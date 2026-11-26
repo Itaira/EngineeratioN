@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ScreenTop } from "@/components/keynote/stage";
+import { longDay } from "@/components/keynote/words";
 import { notFound } from "next/navigation";
 import { DropTiles } from "@/components/TodayView";
 import type { SectionId } from "@/lib/content/schema";
@@ -22,23 +23,15 @@ export default async function ArchiveDayPage({ params }: PageProps<"/archive/[da
   const done = (section: SectionId) => Boolean(progress.completed[`${date}:${section}`]);
 
   return (
-    <div className="flex flex-col gap-3">
-      <header className="mb-2 flex items-center gap-3">
-        <Link
-          href="/archive"
-          aria-label="Back to past drops"
-          className="grid size-11 place-items-center rounded-full bg-white/5 text-ink/70 transition-colors hover:bg-white/10 hover:text-ink active:scale-95"
-        >
-          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </Link>
-        <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-ink/50 uppercase">Past drop</p>
-          <h1 className="font-display text-[32px] leading-none font-bold tracking-tight">{shortDay(date)}</h1>
-        </div>
+    <div>
+      <header className="mb-6 lg:mb-10">
+        <ScreenTop back={{ href: "/archive", label: "Back to past drops" }}>
+          <span className="text-ink">Past drop</span> · {longDay(date)}
+        </ScreenTop>
+        <h1 className="sr-only">{shortDay(date)}</h1>
       </header>
-      <DropTiles drop={drop} done={done} />
+      {/* The date is in the eyebrow above, so the Spark's own eyebrow leaves the weekday out. */}
+      <DropTiles drop={drop} done={done} showDay={false} />
     </div>
   );
 }

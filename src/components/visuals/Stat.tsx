@@ -9,11 +9,11 @@ export function Stat({ value, label }: Pick<StatVisual, "value" | "label">) {
     <div className="py-6 text-center">
       <p
         dir="auto"
-        className="accent-text font-display text-[64px] leading-none font-bold tracking-tight break-words [text-shadow:0_0_32px_color-mix(in_oklab,var(--accent)_50%,transparent)]"
+        className="text-[72px] leading-none font-semibold tracking-[-0.05em] break-words text-[color-mix(in_oklab,var(--accent)_30%,white)] [text-shadow:0_0_24px_var(--accent),0_0_60px_color-mix(in_oklab,var(--accent)_45%,transparent)]"
       >
         <Bidi text={value} />
       </p>
-      <p dir="auto" className="mx-auto mt-4 max-w-[18rem] text-lg leading-snug text-ink/75">
+      <p dir="auto" className="mx-auto mt-4 max-w-[18rem] text-[17px] leading-snug text-mute">
         <Bidi text={label} />
       </p>
     </div>

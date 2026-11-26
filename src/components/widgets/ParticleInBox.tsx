@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { sig, subscript } from "@/lib/widgets/format";
 import { boxEnergyEv, boxWavefunction } from "@/lib/widgets/math";
 import { WIDGETS } from "@/lib/widgets/registry";
-import { Chart, Controls, ParamSlider, Readout, accentTrace, linspace, toPoints, type WidgetProps } from "./parts";
+import { Chart, Controls, ParamSlider, Readout, Trace, linspace, toPoints, type WidgetProps } from "./parts";
 
 const LEVELS = Array.from({ length: WIDGETS["particle-in-box"].params.n.max }, (_, i) => i + 1);
 const U = linspace(0, 1, 240); // position as a fraction of the box width
@@ -61,7 +61,7 @@ export function ParticleInBox(props: WidgetProps) {
             <polygon points={toPoints([[0, 0], ...density, [1, 0]], s)} fill="currentColor" className="text-ink/15" />
             <polyline points={toPoints(density, s)} fill="none" stroke="currentColor" strokeWidth="1.25" className="text-ink/45" />
             <line x1={s.left} y1={s.sy(0)} x2={s.right} y2={s.sy(0)} stroke="currentColor" strokeDasharray="3 4" className="text-ink/20" />
-            <polyline points={toPoints(psi, s)} {...accentTrace} />
+            <Trace points={toPoints(psi, s)} />
             {/* The walls. */}
             <line x1={s.sx(0) + 2} y1={s.top} x2={s.sx(0) + 2} y2={s.bottom} stroke="currentColor" strokeWidth="4" className="text-ink/60" />
             <line x1={s.sx(1) - 2} y1={s.top} x2={s.sx(1) - 2} y2={s.bottom} stroke="currentColor" strokeWidth="4" className="text-ink/60" />

@@ -12,11 +12,11 @@ function Arrow({ label, down }: { label: string | null; down: boolean }) {
       aria-hidden={label ? undefined : true}
       className={`flex shrink-0 items-center justify-center gap-1 ${down ? "h-10 flex-row" : "w-9 flex-col"}`}
     >
-      <svg viewBox="0 0 24 12" className={`w-6 text-[var(--accent)] ${down ? "rotate-90" : ""}`} aria-hidden="true">
-        <path d="M1 6h19M15 1.5L21 6l-6 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <svg viewBox="0 0 24 12" className={`w-6 text-[var(--accent)] drop-shadow-[0_0_4px_var(--accent)] ${down ? "rotate-90" : ""}`} aria-hidden="true">
+        <path d="M1 6h19M15 1.5L21 6l-6 4.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       {label && (
-        <span dir="auto" className="text-center text-[10px] leading-tight font-medium text-ink/60">
+        <span dir="auto" className="text-center font-mono text-[10px] leading-tight tracking-tight text-mute">
           <Bidi text={label} />
         </span>
       )}
@@ -42,7 +42,7 @@ export function Blocks({ nodes, edges }: Pick<BlocksVisual, "nodes" | "edges">) 
             <li
               key={node.id}
               dir="auto"
-              className={`grid min-w-0 place-items-center rounded-2xl bg-white/[0.06] px-2 py-3 text-center text-[13px] leading-snug font-semibold break-words ring-1 ring-[color-mix(in_oklab,var(--accent)_35%,transparent)] ${down ? "" : "flex-1"}`}
+              className={`grid min-w-0 place-items-center rounded-2xl bg-white/[0.05] px-2 py-3 text-center text-[13px] leading-snug font-medium break-words shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_24px_-10px_var(--accent)] ${down ? "" : "flex-1"}`}
             >
               <Bidi text={node.label} />
             </li>,
@@ -50,7 +50,7 @@ export function Blocks({ nodes, edges }: Pick<BlocksVisual, "nodes" | "edges">) 
         })}
       </ol>
       {others.length > 0 && (
-        <ul className="mt-4 space-y-1 text-sm text-ink/70">
+        <ul className="mt-4 space-y-1 text-sm text-mute">
           {others.map((e, i) => (
             <li key={i} dir="auto">
               <Bidi text={label(e.from)} /> → <Bidi text={label(e.to)} />

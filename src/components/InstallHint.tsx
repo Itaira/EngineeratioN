@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { isIosSafari, isStandalone } from "@/lib/pwa/client";
+import { IconClose, IconShare } from "./keynote/icons";
 
 const DISMISSED_KEY = "engineeration:install-hint-dismissed";
 
@@ -29,9 +30,10 @@ export function InstallHint() {
 
   if (!show) return null;
   return (
-    <div role="note" className="mb-1 flex items-center gap-3 rounded-2xl bg-white/[0.06] py-2 pr-2 pl-4 ring-1 ring-white/10">
-      <p className="flex-1 text-sm text-ink/85">
-        <span className="font-bold">Add to Home Screen:</span> tap Share, then Add to Home Screen, for the app and morning notifications.
+    <div role="note" className="flex items-center gap-3 py-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.07)]">
+      <IconShare className="size-5 shrink-0 text-spark" />
+      <p className="flex-1 text-[14px] leading-snug text-mute">
+        <span className="text-ink">Add to Home Screen:</span> tap Share, then Add to Home Screen, for the app and morning notifications.
       </p>
       <button
         type="button"
@@ -44,11 +46,9 @@ export function InstallHint() {
             // best effort
           }
         }}
-        className="press grid size-11 shrink-0 place-items-center rounded-full text-ink/60 hover:bg-white/10 hover:text-ink"
+        className="press -mr-3 grid size-11 shrink-0 place-items-center rounded-full text-mute hover:text-ink"
       >
-        <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M3 3l10 10M13 3L3 13" />
-        </svg>
+        <IconClose className="size-4" strokeWidth={1.8} />
       </button>
     </div>
   );

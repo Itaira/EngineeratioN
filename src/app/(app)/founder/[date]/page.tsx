@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { submitFounderAnswer } from "@/app/actions/founder";
 import { Bidi } from "@/components/cards/Bidi";
 import { FounderProblem } from "@/components/FounderProblem";
+import { IconPlay } from "@/components/keynote/icons";
+import { Luminous } from "@/components/keynote/Luminous";
+import { sectionDrawing } from "@/components/keynote/objects";
+import { PILL_INK, ScreenTop, Stated } from "@/components/keynote/stage";
 import { SECTIONS, accentStyle } from "@/components/sections";
 import { getDrop } from "@/lib/drop/read";
 import { getProgress } from "@/lib/progress/service";
@@ -11,20 +16,12 @@ import { isDateString } from "@/lib/time";
 
 // Read the store on every request.
 export const dynamic = "force-dynamic";
-
-function Back() {
-  return (
-    <Link href="/" aria-label="Back to Today" className="press -ml-2 mb-1 grid size-11 place-items-center rounded-full text-ink/70 hover:bg-white/5 hover:text-ink">
-      <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M15 5l-7 7 7 7" />
-      </svg>
-    </Link>
-  );
-}
+export const metadata: Metadata = { title: "Founder · Engineeration" };
 
 /**
- * `/founder/<date>`: a company teardown (links to the lesson player) or a problem to solve (a text box
- * that returns pushback). The problem completes the section when he submits, not when the page opens.
+ * `/founder/<date>`, in ember light: a company teardown (a launch slide that opens the lesson player)
+ * or a problem to solve (a text box that returns pushback). The problem completes the section when
+ * he submits, not when the page opens.
  */
 export default async function FounderPage({ params }: PageProps<"/founder/[date]">) {
   const { date } = await params;
@@ -33,22 +30,27 @@ export default async function FounderPage({ params }: PageProps<"/founder/[date]
   const drop = await getDrop(store, date);
   if (!drop || drop.founder.status !== "ok") notFound();
   const item = drop.founder.data;
+  const back = { href: "/", label: "Back to Today" };
 
   if (item.kind === "teardown") {
     return (
-      <div style={accentStyle(SECTIONS.founder.accent)}>
-        <Back />
-        <section className="tile p-5">
-          <p className="accent-text text-[11px] font-bold tracking-[0.16em] uppercase">
-            <span aria-hidden="true">{SECTIONS.founder.emoji} </span>Company teardown
-          </p>
-          <h1 dir="auto" className="mt-1 font-display text-[32px] leading-tight font-bold tracking-tight">
-            <Bidi text={item.company} />
+      <div style={accentStyle(SECTIONS.founder.accent)} className="lg:max-w-[760px]">
+        <ScreenTop back={back}>
+          <span className="text-ink">Founder</span> · Company teardown
+        </ScreenTop>
+        <section className="relative">
+          <div aria-hidden="true" className="relative -ml-8 mt-2 h-[150px] w-[260px] lg:h-[200px] lg:w-[340px]">
+            <span className="glow-pool breathe inset-x-[22%] inset-y-[18%] opacity-90" />
+            <Luminous drawing={sectionDrawing("founder")} className="size-full" litClassName="power-on" />
+          </div>
+          <h1 dir="auto" className="mt-2 text-[clamp(50px,15vw,66px)] leading-[0.94] font-bold tracking-[-0.05em] text-balance lg:text-[88px]">
+            <Stated text={item.company} />
           </h1>
-          <p dir="auto" className="mt-2 text-[16px] leading-snug text-ink/80">
-            <Bidi text={item.lesson.title} />
+          <p dir="auto" className="mt-5 max-w-[24ch] text-[22px] leading-[1.25] tracking-[-0.02em] text-mute">
+            The teardown, in {item.lesson.cards.length} cards: <span className="text-ink"><Bidi text={item.lesson.title} /></span>
           </p>
-          <Link href={`/lesson/${date}/founder`} className="press accent-solid mt-5 flex min-h-13 items-center justify-center rounded-full font-display text-[16px] font-bold">
+          <Link href={`/lesson/${date}/founder`} className={`${PILL_INK} mt-8`}>
+            <IconPlay />
             Start the teardown
           </Link>
         </section>
@@ -59,7 +61,9 @@ export default async function FounderPage({ params }: PageProps<"/founder/[date]
   const progress = await getProgress(store);
   return (
     <div>
-      <Back />
+      <ScreenTop back={back}>
+        <span className="text-ink">Founder</span> · Today&apos;s problem
+      </ScreenTop>
       <FounderProblem
         title={item.title}
         scenario={item.scenario}

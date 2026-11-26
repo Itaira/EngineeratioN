@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { sig } from "@/lib/widgets/format";
 import { binomialPmf, normalPdf, poissonPmf } from "@/lib/widgets/math";
-import { Chart, Controls, ParamSlider, Readout, Segmented, accentTrace, linspace, toPoints, type Scales, type Tick, type WidgetProps } from "./parts";
+import { Chart, Controls, ParamSlider, Readout, Segmented, Trace, linspace, toPoints, type Scales, type Tick, type WidgetProps } from "./parts";
 
 const KINDS = ["Binomial", "Normal", "Poisson"] as const;
 const POISSON_MAX_K = 30;
@@ -65,7 +65,7 @@ function NormalChart({ mean, sd }: { mean: number; sd: number }) {
       {(s) => (
         <>
           <polygon points={toPoints(area, s)} fill="var(--accent)" fillOpacity="0.16" />
-          <polyline points={toPoints(curve, s)} {...accentTrace} />
+          <Trace points={toPoints(curve, s)} />
           <MeanLine s={s} mean={mean} />
         </>
       )}

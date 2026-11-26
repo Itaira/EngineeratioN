@@ -2,6 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Bidi } from "./cards/Bidi";
+import { IconAsk, IconClose } from "./keynote/icons";
+import { AiLabel, FIELD } from "./keynote/stage";
 import { PAUSE_MESSAGES } from "./pause-messages";
 
 export type AskGate = { remaining: number } | { paused: "daily-cap" | "monthly-ceiling" };
@@ -91,57 +93,65 @@ export function AskBox({ date, section, gate }: AskBoxProps) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white/[0.06] font-display text-[15px] font-bold text-ink ring-1 ring-white/10 transition-colors hover:bg-white/10"
+          className="press -ml-2 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[15px] font-medium tracking-[-0.01em] text-mute transition-colors hover:text-ink"
         >
-          <span aria-hidden="true">💬</span>
+          <IconAsk className="size-[18px] text-[var(--accent)]" />
           Ask about this
         </button>
       ) : (
-        <section aria-label="Ask about this" className="tile flex max-h-[45dvh] flex-col gap-3 p-4">
+        <section aria-label="Ask about this" className="flex max-h-[45dvh] flex-col gap-3 rounded-[26px] bg-[#0b0b0c] p-4 pt-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="accent-text text-[11px] font-bold tracking-[0.16em] uppercase">Ask about this</h2>
+            <h2 className="text-[13px] font-medium text-ink">Ask about this</h2>
             <span className="flex items-center gap-2">
-              {remaining !== null && !paused && <span className="chip rounded-full px-2.5 py-1 text-xs font-semibold">{remaining} left today</span>}
+              {remaining !== null && !paused && <span className="font-mono text-[11px] tracking-tight text-mute">{remaining} left today</span>}
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close questions"
-                className="press -mr-2 grid size-9 place-items-center rounded-full text-ink/60 hover:bg-white/5 hover:text-ink"
+                className="press -mr-2 grid size-11 place-items-center rounded-full text-mute hover:text-ink"
               >
-                <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
+                <IconClose className="size-4" strokeWidth={1.8} />
               </button>
             </span>
           </div>
 
           {(messages.length > 0 || pending) && (
             <div className="min-h-0 flex-1 space-y-3 overflow-y-auto select-text" aria-live="polite">
-              {messages.map((m, i) => (
-                <p key={i} dir="auto" className={m.role === "user" ? "text-sm font-semibold text-ink/60" : "text-[15px] leading-snug whitespace-pre-wrap text-ink"}>
-                  <Bidi text={m.content} />
-                </p>
-              ))}
+              {messages.map((m, i) =>
+                m.role === "user" ? (
+                  <p key={i} dir="auto" className="text-[14px] text-mute">
+                    <Bidi text={m.content} />
+                  </p>
+                ) : (
+                  <div key={i}>
+                    <p dir="auto" className="text-[16px] leading-snug whitespace-pre-wrap text-ink">
+                      <Bidi text={m.content} />
+                    </p>
+                    <AiLabel className="mt-1.5" />
+                  </div>
+                ),
+              )}
               {pending && (
                 <>
-                  <p dir="auto" className="text-sm font-semibold text-ink/60">
+                  <p dir="auto" className="text-[14px] text-mute">
                     <Bidi text={pending.question} />
                   </p>
-                  <p dir="auto" className="text-[15px] leading-snug whitespace-pre-wrap text-ink">
-                    {pending.answer ? <Bidi text={pending.answer} /> : <span className="text-ink/50">Thinking…</span>}
+                  <p dir="auto" className="text-[16px] leading-snug whitespace-pre-wrap text-ink">
+                    {pending.answer ? <Bidi text={pending.answer} /> : <span className="text-mute">Thinking…</span>}
                   </p>
+                  {pending.answer && <AiLabel className="-mt-1.5" />}
                 </>
               )}
             </div>
           )}
 
           {problem && (
-            <p role="alert" className={`text-sm font-semibold ${problem === "error" ? "text-[var(--color-wrong)]" : "text-ink/80"}`}>
+            <p role="alert" className={`text-[14px] ${problem === "error" ? "text-wrong" : "text-ink"}`}>
               {PROBLEM_TEXT[problem]}
             </p>
           )}
           {!problem && paused && (
-            <p role="alert" className="text-sm font-semibold text-ink/80">
+            <p role="alert" className="text-[14px] text-ink">
               {PROBLEM_TEXT[pauseReason]}
             </p>
           )}
@@ -156,12 +166,12 @@ export function AskBox({ date, section, gate }: AskBoxProps) {
                 dir="auto"
                 aria-label="Your question"
                 placeholder="What are you wondering?"
-                className="min-h-12 min-w-0 flex-1 resize-none rounded-2xl bg-white/[0.06] px-3 py-2.5 text-[15px] text-ink ring-1 ring-white/10 placeholder:text-ink/40 focus:ring-[var(--accent)] focus:outline-none"
+                className={`${FIELD} min-h-12 min-w-0 flex-1 resize-none px-3 py-2.5 text-[16px]`}
               />
               <button
                 type="submit"
                 disabled={!question.trim() || pending !== null}
-                className="press accent-solid h-12 shrink-0 rounded-full px-5 font-display text-[15px] font-bold disabled:opacity-40 disabled:shadow-none"
+                className="press h-12 shrink-0 rounded-full bg-ink px-5 text-[15px] font-semibold text-black disabled:opacity-40"
               >
                 Ask
               </button>

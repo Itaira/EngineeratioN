@@ -21,9 +21,9 @@ describe("(app) error boundary", () => {
 });
 
 describe("(app) loading skeleton", () => {
-  it("announces loading and draws placeholder tiles", () => {
+  it("announces loading and draws placeholder silhouettes", () => {
     const { container } = render(<Loading />);
     expect(screen.getByRole("status")).toHaveTextContent("Loading");
-    expect(container.querySelectorAll(".tile").length).toBeGreaterThanOrEqual(3);
+    expect(container.querySelectorAll("[data-silhouette]").length).toBeGreaterThanOrEqual(3);
   });
 });

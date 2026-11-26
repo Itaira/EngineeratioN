@@ -2,7 +2,7 @@
 
 import { si } from "@/lib/widgets/format";
 import { rcCutoffHz, rcGainDb } from "@/lib/widgets/math";
-import { Chart, Controls, ParamSlider, Readout, accentTrace, faintTrace, linspace, logspace, toPoints, type WidgetProps } from "./parts";
+import { Chart, Controls, ParamSlider, Readout, Trace, faintTrace, linspace, logspace, toPoints, type WidgetProps } from "./parts";
 
 // Fixed axes, so the cutoff visibly moves. Every cutoff the sliders allow (16 mHz to 159 kHz) fits.
 const F_RANGE: [number, number] = [0.01, 1e6];
@@ -51,7 +51,7 @@ export function RcFilter(props: WidgetProps) {
           <>
             <line x1={s.left} y1={s.sy(-3)} x2={s.right} y2={s.sy(-3)} stroke="currentColor" strokeDasharray="2 4" className="text-ink/25" />
             <line x1={s.sx(fc)} y1={s.top + 6} x2={s.sx(fc)} y2={s.bottom} stroke="var(--accent)" strokeOpacity="0.6" strokeDasharray="3 3" />
-            <polyline points={toPoints(bode, s)} {...accentTrace} />
+            <Trace points={toPoints(bode, s)} />
             <circle cx={s.sx(fc)} cy={s.sy(-3)} r="4" fill="var(--color-bg)" stroke="var(--accent)" strokeWidth="2" />
           </>
         )}
@@ -78,7 +78,7 @@ export function RcFilter(props: WidgetProps) {
           {(s) => (
             <>
               <polyline points={toPoints([[0, 0], [0, 1], [5, 1]], s)} {...faintTrace} strokeDasharray="4 3" />
-              <polyline points={toPoints(STEP, s)} {...accentTrace} />
+              <Trace points={toPoints(STEP, s)} />
               <circle cx={s.sx(1)} cy={s.sy(1 - Math.exp(-1))} r="3.5" fill="var(--color-bg)" stroke="var(--accent)" strokeWidth="2" />
             </>
           )}

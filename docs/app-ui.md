@@ -28,6 +28,8 @@ Every route Today links to now exists.
 
 ## Design tokens (`src/app/globals.css`)
 
+> **Variation B (Keynote) replaces this section's look**: true black, Geist and Geist Mono, light as the only colour. See [Variation B: Keynote](design-system.md). The table below describes the base design.
+
 Tailwind 4 theme variables, so each is also a utility (`bg-surface`, `text-spark`, `rounded-card`, `font-display`, ...).
 
 | Token | Value | Use |

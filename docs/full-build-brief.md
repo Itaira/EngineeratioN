@@ -7,7 +7,7 @@ Itai chose **B · Keynote** on 2026-11-26 ("i like b"). This file tells the buil
 1. `~/claude-projects/engineeration/docs/brief.md`: the client's words and constraints.
 2. `~/claude-projects/engineeration/docs/architecture.md`: what a redesign may and may not change. **Binding.**
 3. `~/claude-projects/engineeration/docs/directions/b.md`: the direction.
-4. In the variation folder: `docs/variant-b-keynote.md` (the design system as built), `docs/fonts.md`, `REPORT.md` (what exists and its known gaps), and the screenshots in `preview/` (look at `05-today.png`, `12-signature-step-3.png`, `10-lesson-05-widget-moved.png`, `10-lesson-06-quiz-answered-3.png`, `01-passcode.png` so you know the bar you are extending).
+4. In the variation folder: `docs/design-system.md` (the design system as built), `docs/fonts.md`, `REPORT.md` (what exists and its known gaps), and the screenshots in `preview/` (look at `05-today.png`, `12-signature-step-3.png`, `10-lesson-05-widget-moved.png`, `10-lesson-06-quiz-answered-3.png`, `01-passcode.png` so you know the bar you are extending).
 5. `~/claude-projects/engineeration/docs/app-ui.md`: how each screen is built and what it must keep doing.
 6. `~/claude-projects/engineeration/docs/research/inspiration.md`, sections "Motion inventory" and "Direction B".
 7. `~/.claude/skills/building-client-websites/references/motion-and-3d.md` and `references/anti-generic.md`.

@@ -45,3 +45,4 @@ next-env.d.ts
 # local data and agent workspace
 .data/
 .superpowers/
+.preview-data-backup/

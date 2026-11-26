@@ -52,7 +52,7 @@ export function WidgetHost({ widgetId, params }: { widgetId: WidgetId; params: {
 
   if (!known) {
     return (
-      <p className="grid min-h-40 place-items-center rounded-2xl border border-dashed border-white/15 px-4 text-center text-sm text-ink/50">
+      <p className="grid min-h-40 place-items-center px-4 text-center text-sm text-mute">
         This widget isn&apos;t available
       </p>
     );
@@ -60,15 +60,13 @@ export function WidgetHost({ widgetId, params }: { widgetId: WidgetId; params: {
 
   const Widget = COMPONENTS[widgetId];
   return (
-    <div role="group" aria-labelledby={titleId} className="-mx-3 rounded-2xl bg-black/25 px-3 pt-3 pb-1 ring-1 ring-white/10">
-      <div className="mb-2 flex items-center gap-2 px-1">
-        <span aria-hidden="true" className="text-sm">
-          🎛️
-        </span>
-        <h3 id={titleId} className="font-display text-[14px] font-bold">
+    <div role="group" aria-labelledby={titleId} className="relative">
+      <div className="mb-1 flex items-center gap-2">
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_2px_var(--accent)]" />
+        <h2 id={titleId} className="text-[13px] font-medium text-ink">
           {WIDGETS[widgetId].title}
-        </h3>
-        <span className="accent-text ml-auto text-[10px] font-bold tracking-[0.16em] uppercase">Try it</span>
+        </h2>
+        <span className="ml-auto font-mono text-[11px] tracking-tight text-mute">Live · try it</span>
       </div>
       <Widget values={values} set={set} />
     </div>

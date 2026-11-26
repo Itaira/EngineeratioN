@@ -90,7 +90,8 @@ describe("WidgetHost", () => {
 
   it("samples the Fourier partial sum at 2000 points", () => {
     const { container } = render(<WidgetHost widgetId="fourier-series" params={[]} />);
-    const traces = [...container.querySelectorAll("polyline")].map((p) => p.getAttribute("points")!.trim().split(/\s+/).length);
+    // The partial sum is the lit trace (a path of points joined by lines); the threads are polylines.
+    const traces = [...container.querySelectorAll("path[data-trace]")].map((p) => p.getAttribute("d")!.match(/[ML]/g)!.length);
     expect(traces).toContain(2000);
   });
 

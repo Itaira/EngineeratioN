@@ -195,8 +195,9 @@ describe("CardPlayer", () => {
     const plotAt = lesson.cards.findIndex((c) => c.type === "visual" && c.visual.kind === "plot");
     await goTo(user, plotAt);
     const svg = within(current()).getByRole("img", { name: /f\(t\).*t \(radians\)/i });
-    const line = svg.querySelector("polyline")!;
-    expect(line.getAttribute("points")!.trim().split(/\s+/)).toHaveLength(60);
+    // The trace is a smooth curve through every stored point: a move to the first, then one segment per point after it.
+    const trace = svg.querySelector("path[data-trace]")!;
+    expect(trace.getAttribute("d")!.match(/[MC]/g)).toHaveLength(60);
     expect(within(svg).getByText("t (radians)")).toBeInTheDocument();
 
     await user.keyboard("{ArrowRight}");

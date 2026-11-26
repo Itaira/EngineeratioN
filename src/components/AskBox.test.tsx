@@ -43,6 +43,8 @@ describe("AskBox", () => {
     await user.click(screen.getByRole("button", { name: "Ask" }));
     expect(await screen.findByText("Odd harmonics only.")).toBeInTheDocument();
     expect(screen.getByText("29 left today")).toBeInTheDocument();
+    // Compliance A3: an answer the model wrote carries the AI-written label.
+    expect(screen.getByText("AI-written")).toBeInTheDocument();
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ date: "2026-11-26", section: "spark", question: "Why odd?", history: [] });
   });
 

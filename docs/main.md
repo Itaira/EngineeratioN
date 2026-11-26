@@ -26,15 +26,19 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 - [Curriculum sources](curriculum-sources.md): Itai's current courses with their topics in teaching order, and where the rest of the degree's course list comes from.
 - [Known issues and unverified behaviour](known-issues.md): what has never been checked on a real phone, model or deployment, and the small issues left open.
 
-### Redesign (in progress)
+### Redesign (built 2026-11-26, direction B · Keynote)
 
+- **State:** the whole app is rebuilt in the Keynote design on the `redesign` branch: true black, Geist at extreme sizes, light as the only colour, every screen and state, desktop layouts, new icons. Behaviour, data and everything under `src/lib/` are unchanged. It passes the test suite, an axe run with 0 violations on every screen, and Lighthouse accessibility 100. Not yet deployed and not yet tried on a real phone.
+- [Design system](design-system.md): the Keynote tokens, the light objects, Today as a launch, the formula step-through, the pill, widgets, the starfield Map and the other screens, with desktop layouts. [Fonts](fonts.md): Geist, Geist Mono and IBM Plex Sans Hebrew, self-hosted, with licences.
+- [Production-readiness review](review.md): screenshots at five widths, axe (28 violations to 0), contrast, controls, forms, motion, Lighthouse, compliance and a link crawl, then the polish pass, with fixes and known gaps.
+- [Fresh-eyes critique](review-fresh-eyes.md): what an outside reviewer found generic or inconsistent, and the decision on each point.
 - [Redesign brief](brief.md): what Itai asked for, in his words, and the setup choices.
 - [Legal and compliance](compliance.md): what applies to a private single-user app (nothing as a legal duty) and the good practice the redesign follows.
 - [Three design directions](directions/a.md): [A · Bench Instrument](directions/a.md), [B · Keynote](directions/b.md), [C · Playable Lab](directions/c.md).
 - [Redesign architecture](architecture.md): what every variation shares, and what a redesign may and may not change.
 - [Variation build instructions](variant-brief.md): how the three variations are built and verified. They live outside the repository, in `../engineeration-variants/`.
 - **Variations built (2026-11-26):** A, B and C exist in `../engineeration-variants/{a,b,c}/` with previews in each `preview/` folder and a side-by-side page at `../engineeration-variants/compare/index.html`. Itai picked **B · Keynote** on 2026-11-26.
-- [Full build instructions](full-build-brief.md): how the chosen design is extended to every screen. In progress in `../engineeration-variants/b/`; it is ported into this repository once built and reviewed.
+- [Full build instructions](full-build-brief.md): how the chosen design was extended to every screen. It was built in `../engineeration-variants/b/` and then moved into this repository.
 - [Inspiration research](research/inspiration.md): ten reference products (Apple, Nothing, Linear, Raycast, Brilliant, Duolingo, Imprint, Family, Opal, Teenage Engineering), conventions, clichés, the gap, a ranked motion inventory and three style directions (Bench Instrument, Keynote, Playable Lab). Screenshots in `research/shots/`.
 - [Storage and time](storage.md): the `Store` interface, key layout, file, memory and Redis stores (atomic update), the production guard, date helpers.
 - [Content engine](content-engine.md): card types and caps, lesson rules, the two lesson schemas, the widget catalog, curriculum, picker, news, and how lessons are generated and fact-checked.

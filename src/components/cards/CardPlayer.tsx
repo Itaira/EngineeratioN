@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion, useDragControls, useIsPresent, type PanInfo } from "motion/react";
+import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotion, type PanInfo } from "motion/react";
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { Lesson } from "@/lib/content/schema";
 import { AskBox, type AskGate } from "../AskBox";
+import { Luminous } from "../keynote/Luminous";
+import { AiLabel } from "../keynote/stage";
+import { rewardDrawing } from "../keynote/objects";
 import { SECTIONS, accentStyle } from "../sections";
 import { CardView } from "./CardView";
 
@@ -47,12 +50,18 @@ function encouragementFor(date: string): string {
   return ENCOURAGEMENT[n % ENCOURAGEMENT.length];
 }
 
+// The incoming card slides in from the side you are going to; the outgoing one drifts back into the
+// dark (a little smaller, fading), so a change reads as one slide replacing another on a stage.
 const slide = {
-  enter: (dir: number) => ({ x: dir >= 0 ? "105%" : "-105%", opacity: 0.6 }),
-  center: { x: 0, opacity: 1 },
-  exit: (dir: number) => ({ x: dir >= 0 ? "-105%" : "105%", opacity: 0.6 }),
+  enter: (dir: number) => ({ x: dir >= 0 ? "100%" : "-100%", opacity: 0.4, scale: 1 }),
+  center: { x: 0, opacity: 1, scale: 1 },
+  exit: (dir: number) => ({ x: dir >= 0 ? "-38%" : "38%", opacity: 0, scale: 0.94 }),
 };
-const slideTransition = { x: { type: "spring", stiffness: 420, damping: 40, mass: 0.9 }, opacity: { duration: 0.2 } } as const;
+const slideTransition = {
+  x: { type: "spring", stiffness: 380, damping: 40, mass: 0.9 },
+  scale: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
+  opacity: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
+} as const;
 
 /**
  * One card on the stage. It owns its drag controls, so a drag never moves the card sliding out, and
@@ -137,31 +146,9 @@ function SwipeCard({
   );
 }
 
-function Progress({ index, total }: { index: number; total: number }) {
-  return (
-    <div
-      role="progressbar"
-      aria-label="Lesson progress"
-      aria-valuemin={1}
-      aria-valuemax={total}
-      aria-valuenow={index + 1}
-      aria-valuetext={`Card ${index + 1} of ${total}`}
-      className="flex gap-1"
-    >
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/15">
-          <span
-            className={`block h-full rounded-full bg-[var(--accent)] transition-transform duration-300 ease-out motion-reduce:transition-none ${i <= index ? "translate-x-0" : "-translate-x-full"}`}
-          />
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function FlagIcon({ filled }: { filled: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round">
+    <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden="true" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
       <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
     </svg>
   );
@@ -172,14 +159,11 @@ type FlagState = "idle" | "thanks" | "flagged" | "error";
 function CardFooter({ flag, onFlag }: { flag: FlagState; onFlag: () => void }) {
   return (
     <>
-      <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.12em] text-ink/40 uppercase">
-        <span aria-hidden="true">✦</span>
-        AI-written
-      </span>
+      <AiLabel />
       <span role="status" className="flex items-center">
-        {flag === "thanks" && <span className="chip rounded-full px-3 py-1.5 text-xs font-semibold">Thanks, flagged</span>}
+        {flag === "thanks" && <span className="font-mono text-[11px] tracking-tight text-ink">Thanks, flagged</span>}
         {flag === "flagged" && (
-          <span className="flex items-center gap-1.5 text-xs font-semibold text-ink/45">
+          <span className="flex items-center gap-1.5 font-mono text-[11px] tracking-tight text-mute">
             <FlagIcon filled />
             Flagged
           </span>
@@ -189,7 +173,7 @@ function CardFooter({ flag, onFlag }: { flag: FlagState; onFlag: () => void }) {
             type="button"
             onClick={onFlag}
             aria-label="Flag this card"
-            className="press -mr-2 flex h-11 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-ink/50 transition-colors hover:bg-white/5 hover:text-ink/80"
+            className="press -mr-3 flex h-11 items-center gap-1.5 rounded-full px-3 font-mono text-[11px] tracking-tight text-mute transition-colors hover:text-ink"
           >
             <FlagIcon filled={false} />
             {flag === "error" ? "Couldn't flag. Retry" : "Flag"}
@@ -200,37 +184,132 @@ function CardFooter({ flag, onFlag }: { flag: FlagState; onFlag: () => void }) {
   );
 }
 
+/**
+ * Lesson done: the reward is a component from his own field, an LED, which turns to face him and
+ * lights up (Opal's precious object, in EE terms). Then one statement, the streak, one way back.
+ */
 function Celebration({ streak, date }: { streak: number | null; date: string }) {
   return (
     <motion.div
       role="status"
       aria-label="Lesson done"
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 320, damping: 28 }}
-      className="tile mt-3 p-5 text-center"
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      className="relative mt-2 flex items-center gap-4 overflow-hidden py-3"
+      style={accentStyle("var(--color-levelup)")}
     >
-      <motion.span
-        aria-hidden="true"
-        className="inline-block text-5xl"
-        initial={{ scale: 0.4, rotate: -12 }}
-        animate={{ scale: 1, rotate: 0 }}
-        transition={{ type: "spring", stiffness: 260, damping: 12, delay: 0.08 }}
-      >
-        🎉
-      </motion.span>
-      <p className="mt-2 font-display text-2xl font-bold tracking-tight">Lesson done!</p>
-      {streak !== null && streak > 0 && (
-        <p className="chip mx-auto mt-3 inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-display text-[15px] font-bold" style={accentStyle("var(--color-founder)")}>
-          <span aria-hidden="true">🔥</span>
-          {`${streak}-day streak`}
-        </p>
-      )}
-      <p className="mt-3 text-sm text-ink/70">{encouragementFor(date)}</p>
-      <Link href="/" className="press accent-solid mt-4 flex min-h-13 items-center justify-center rounded-full font-display text-[16px] font-bold">
-        Back to Today
-      </Link>
+      <div aria-hidden="true" className="relative size-[92px] shrink-0 [perspective:400px]">
+        <span className="glow-pool flare inset-[6%]" style={{ animationDelay: "380ms" }} />
+        <motion.div
+          className="size-full"
+          initial={{ rotateY: -80, scale: 0.7 }}
+          animate={{ rotateY: 0, scale: 1 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
+        >
+          <Luminous drawing={rewardDrawing()} className="size-full" litClassName="power-on" litStyle={{ animationDelay: "300ms" }} />
+        </motion.div>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-[28px] leading-none font-bold tracking-[-0.04em]">Lesson done.</p>
+        {streak !== null && streak > 0 && <p className="mt-2 font-mono text-[13px] tracking-tight text-founder">{`${streak}-day streak`}</p>}
+        <p className="mt-1.5 text-[13px] leading-snug text-mute">{encouragementFor(date)}</p>
+        <Link href="/" className="press mt-2 -ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] font-semibold text-ink">
+          Back to Today <span aria-hidden="true">→</span>
+        </Link>
+      </div>
     </motion.div>
+  );
+}
+
+/**
+ * The pill from Today, grown into the lesson's controls. It arrives still reading "Start · N min",
+ * then turns into the quiet "Next" key, and on the last card it turns solid again and reads "Done".
+ * Progress is a thin luminous rail just above the pill (never through its label): lit in the section
+ * light up to the current card, with a bright point where it has reached. The rail is the
+ * progressbar, a sibling of the button, so the button's name stays exactly its label.
+ */
+function Pill({
+  index,
+  total,
+  minutes,
+  intro,
+  disabled,
+  onClick,
+  label,
+  solid,
+  busy,
+  checked,
+}: {
+  index: number;
+  total: number;
+  minutes: number;
+  intro: boolean;
+  disabled: boolean;
+  onClick: () => void;
+  label: string;
+  solid: boolean;
+  busy: boolean;
+  checked: boolean;
+}) {
+  const white = intro || solid;
+  const shown = intro ? `Start · ${minutes} min` : label;
+  const share = (index + 1) / total;
+  return (
+    <div className="relative min-w-0 flex-1">
+      <div
+        role="progressbar"
+        aria-label="Lesson progress"
+        aria-valuemin={1}
+        aria-valuemax={total}
+        aria-valuenow={index + 1}
+        aria-valuetext={`Card ${index + 1} of ${total}`}
+        className="absolute inset-x-6 -top-[13px] h-[2px] rounded-full bg-white/[0.12] transition-opacity duration-500 motion-reduce:transition-none"
+        style={{ opacity: intro ? 0 : 1 }}
+      >
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 origin-left rounded-full bg-[var(--accent)] shadow-[0_0_8px_0_var(--accent)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+          style={{ transform: `scaleX(${share})` }}
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+          style={{ transform: `translateX(${share * 100}%)` }}
+        >
+          <span className="absolute top-1/2 left-0 size-[7px] -translate-1/2 rounded-full bg-white shadow-[0_0_8px_2px_var(--accent)]" />
+        </span>
+      </div>
+      <div className="relative h-[54px] overflow-hidden rounded-full bg-white/[0.09]">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-ink shadow-[0_0_40px_-6px_var(--accent)] transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+          style={{ opacity: white ? 1 : 0 }}
+        />
+        <button
+          type="button"
+          onClick={onClick}
+          disabled={disabled}
+          className="press relative flex size-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold tracking-[-0.01em] enabled:hover:bg-white/[0.07] disabled:cursor-default"
+        >
+          <span className="sr-only">{label}</span>
+          <span aria-hidden="true" className={`flex items-center gap-2 transition-opacity duration-300 ${white ? "text-black" : "text-ink"} ${disabled && !white ? "opacity-35" : ""}`}>
+            {busy && <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />}
+            {checked && (
+              <svg viewBox="0 0 16 16" className="size-4">
+                <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+            {shown}
+            {!white && !disabled && (
+              <svg viewBox="0 0 16 16" className="size-3.5 opacity-60">
+                <path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </span>
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -313,50 +392,50 @@ export function CardPlayer({ lesson, date, onComplete, onFlag, ask }: CardPlayer
 
   const section = SECTIONS[lesson.section];
   const done = finish.state === "done";
+  const reduce = useReducedMotion();
+  // The pill arrives reading "Start · N min" (as it did on Today) and becomes the progress bar.
+  const [intro, setIntro] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setIntro(false), reduce ? 0 : 650);
+    return () => window.clearTimeout(t);
+  }, [reduce]);
+  // Same on server and client (reduced motion only shortens the timer), so hydration matches.
+  const showIntro = intro && index === 0;
 
   return (
-    <div className="fixed inset-x-0 top-0 z-30 h-dvh overflow-hidden bg-bg" style={accentStyle(section.accent)}>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_24rem_at_100%_0%,color-mix(in_oklab,var(--accent)_14%,transparent),transparent_70%)]"
-      />
-      <div className="relative mx-auto flex h-full w-full max-w-[430px] flex-col px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-        <header className="shrink-0">
-          <Progress index={index} total={total} />
-          <div className="mt-2 flex items-center gap-2">
-            <Link
-              href="/"
-              aria-label="Close lesson"
-              className="press -ml-2 grid size-11 shrink-0 place-items-center rounded-full text-ink/70 transition-colors hover:bg-white/5 hover:text-ink"
-            >
-              <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </Link>
-            <div className="min-w-0 flex-1 text-center">
-              <p className="truncate text-[11px] leading-none">
-                <span className="accent-text font-bold tracking-[0.16em] uppercase">
-                  <span aria-hidden="true">{section.emoji} </span>
-                  {section.name}
-                </span>
-                <span className="text-ink/40"> · </span>
-                <span className="font-semibold tracking-[0.12em] text-ink/60 uppercase">{lesson.label}</span>
-              </p>
-              <h1 dir="auto" className="mt-1 truncate font-display text-[15px] leading-tight font-bold">
-                {lesson.title}
-              </h1>
-            </div>
-            <span className="w-11 shrink-0 text-right font-display text-xs font-bold text-ink/50 tabular-nums" aria-hidden="true">
-              {index + 1}/{total}
-            </span>
-          </div>
+    <div className="fixed inset-x-0 top-0 z-30 h-dvh overflow-hidden bg-black" style={accentStyle(section.accent)}>
+      {/* The same 16px margin as every other screen: 8px here and 8px inside each row, so a card's
+          own scroller still has room to show a focus ring at its edge. */}
+      <div className="relative mx-auto flex h-full w-full max-w-[430px] flex-col px-2 pt-[max(env(safe-area-inset-top),0.5rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        {/* The top row every screen has: the close control and one left-aligned eyebrow. */}
+        <header className="flex min-h-11 shrink-0 items-center gap-1 px-2">
+          <Link
+            href="/"
+            aria-label="Close lesson"
+            className="press -ml-3 grid size-11 shrink-0 place-items-center rounded-full text-mute transition-colors hover:text-ink"
+          >
+            <svg viewBox="0 0 24 24" className="size-[18px]" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </Link>
+          <p className="eyebrow min-w-0 flex-1 truncate">
+            <span className="text-ink">{section.name}</span> · {lesson.label}
+          </p>
+          <h1 dir="auto" className="sr-only">
+            {lesson.title}
+          </h1>
+          <span className="shrink-0 text-right font-mono text-[12px] tracking-tight text-mute tabular-nums" aria-hidden="true">
+            <span className="text-ink">{String(index + 1).padStart(2, "0")}</span>/{String(total).padStart(2, "0")}
+          </span>
         </header>
 
-        <div className="relative mt-3 min-h-0 flex-1">
+        <div className="relative mt-2 min-h-0 flex-1">
           <AnimatePresence initial={false} custom={dir}>
             <SwipeCard key={index} index={index} total={total} dir={dir} canBack={canBack} canNext={canNext} onStep={step}>
               <CardView
                 card={card}
+                lesson={lesson}
+                first={index === 0}
                 quizAnswer={answers[index] ?? null}
                 onAnswer={(option) => setAnswers((a) => (a[index] === undefined ? { ...a, [index]: option } : a))}
                 footer={<CardFooter flag={flags[index] ?? "idle"} onFlag={() => flag(index)} />}
@@ -365,49 +444,61 @@ export function CardPlayer({ lesson, date, onComplete, onFlag, ask }: CardPlayer
           </AnimatePresence>
         </div>
 
-        {ask && index === last && !done && <AskBox date={date} section={ask.section} gate={ask.gate} />}
+        {ask && index === last && !done && (
+          <div className="px-2">
+            <AskBox date={date} section={ask.section} gate={ask.gate} />
+          </div>
+        )}
 
-        {done && <Celebration streak={finish.streak} date={date} />}
+        {done && (
+          <div className="px-2">
+            <Celebration streak={finish.streak} date={date} />
+          </div>
+        )}
         {finish.state === "error" && (
-          <p role="alert" className="mt-3 text-center text-sm text-[var(--color-wrong)]">
+          <p role="alert" className="mt-3 px-2 text-center text-sm text-wrong">
             Couldn&apos;t save. Check your connection and press Done again.
           </p>
         )}
 
-        <nav aria-label="Lesson" className="mt-3 flex shrink-0 gap-3">
+        <nav aria-label="Lesson" className="mt-6 flex shrink-0 gap-3 px-2">
           <button
             type="button"
             aria-label="Back"
             onClick={() => step(-1)}
             disabled={!canBack}
-            className="press grid size-13 shrink-0 place-items-center rounded-full bg-white/[0.06] text-ink/80 ring-1 ring-white/10 transition-opacity disabled:opacity-35"
+            className="press frost grid size-[54px] shrink-0 place-items-center rounded-full text-ink transition-opacity enabled:hover:bg-white/[0.16] disabled:opacity-30"
           >
-            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
           {index < last ? (
-            <button
-              type="button"
-              onClick={() => step(1)}
+            <Pill
+              index={index}
+              total={total}
+              minutes={lesson.minutes}
+              intro={showIntro}
               disabled={!canNext}
-              className="press accent-solid flex min-h-13 flex-1 items-center justify-center gap-2 rounded-full font-display text-[16px] font-bold transition-opacity disabled:opacity-40 disabled:shadow-none"
-            >
-              Next
-            </button>
+              onClick={() => step(1)}
+              label="Next"
+              solid={false}
+              busy={false}
+              checked={false}
+            />
           ) : (
-            <button
-              type="button"
-              onClick={complete}
+            <Pill
+              index={index}
+              total={total}
+              minutes={lesson.minutes}
+              intro={false}
               disabled={finish.state === "saving" || done}
-              className="press accent-solid flex min-h-13 flex-1 items-center justify-center gap-2 rounded-full font-display text-[16px] font-bold transition-opacity disabled:opacity-70"
-            >
-              {finish.state === "saving" && (
-                <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />
-              )}
-              {done && <span aria-hidden="true">✓</span>}
-              Done
-            </button>
+              onClick={complete}
+              label="Done"
+              solid
+              busy={finish.state === "saving"}
+              checked={done}
+            />
           )}
         </nav>
       </div>

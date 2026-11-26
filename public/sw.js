@@ -3,19 +3,35 @@
  * Caching rules mirror src/lib/pwa/cache-rules.ts (shouldHandle, isCacheable, isWarmable). The constants
  * below are checked against that module's by src/lib/pwa/cache-rules.test.ts: change both together.
  */
-const CACHE_VERSION = "engineeration-v1";
+const CACHE_VERSION = "engineeration-v2";
 const CACHE_PREFIX = "engineeration-";
 const NEVER_CACHE = ["/api","/login"];
 const CACHEABLE_PREFIXES = ["/_next/static/","/icons/"];
 const MAX_ENTRIES = 60;
 const MAX_WARM = 8;
 
+// The offline page, in the app's voice: Signal's mast with its arcs dark on black, one statement, one way back.
+// Plain HTML with system fonts (the app's own fonts may not be cached), so it renders with nothing else.
 const OFFLINE_HTML =
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
-  "<title>Offline · Engineeration</title><style>" +
-  "body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B0F1A;color:#F4F6FB;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}" +
-  "h1{font-size:24px;margin:0 0 8px}p{margin:0 0 20px;opacity:.7}a{display:inline-block;background:#FFD60A;color:#0B0F1A;font-weight:700;padding:12px 24px;border-radius:999px;text-decoration:none}" +
-  '</style></head><body><main><h1>You\'re offline</h1><p>This page isn\'t saved on your phone yet. Open it once with a connection and it will be here next time.</p><a href="/">Try Today</a></main></body></html>';
+  '<meta name="theme-color" content="#000000"><meta name="robots" content="noindex,nofollow"><title>Offline · Engineeration</title><style>' +
+  "html{background:#000;color-scheme:dark}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;background:#000;color:#F5F5F7;" +
+  "font:17px/1.4 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;-webkit-font-smoothing:antialiased}" +
+  "main{margin:auto;width:100%;max-width:430px;padding:max(env(safe-area-inset-top),32px) 24px 48px;box-sizing:border-box}" +
+  "svg{display:block;width:150px;height:120px;margin:0 0 8px -12px}" +
+  "p.e{margin:0 0 14px;font-size:13px;font-weight:500;color:#86868B}p.e b{color:#F5F5F7;font-weight:500}" +
+  "h1{margin:0;font-size:52px;line-height:.95;font-weight:700;letter-spacing:-.05em}" +
+  "p.t{margin:16px 0 32px;max-width:28ch;font-size:18px;color:#86868B}p.t b{color:#F5F5F7;font-weight:400}" +
+  "a{display:inline-flex;align-items:center;height:54px;padding:0 26px;border-radius:999px;background:#F5F5F7;color:#000;font-weight:600;text-decoration:none;" +
+  "box-shadow:0 10px 40px -8px rgba(255,214,10,.45)}a:focus-visible{outline:2px solid #F5F5F7;outline-offset:3px}" +
+  '</style></head><body><main>' +
+  '<svg viewBox="0 0 200 160" aria-hidden="true" fill="none" stroke="#3A3A3C" stroke-width="2" stroke-linecap="round">' +
+  '<path d="M54 98L36 156M54 98l18 58M42 138h24"/><path d="M66 74a26 26 0 0 1 14 22M72 54a50 50 0 0 1 30 42M78 32a76 76 0 0 1 48 64M84 10a104 104 0 0 1 66 86"/>' +
+  '<circle cx="54" cy="98" r="4" fill="#3A3A3C" stroke="none"/></svg>' +
+  '<p class="e"><b>Offline</b> · Engineeration</p>' +
+  "<h1>You're offline.</h1>" +
+  "<p class=\"t\"><b>This page isn't saved on your phone yet.</b> Open it once with a connection and it will be here next time.</p>" +
+  '<a href="/">Try Today</a></main></body></html>';
 
 function underPath(pathname, base) {
   return pathname === base || pathname.startsWith(base + "/");

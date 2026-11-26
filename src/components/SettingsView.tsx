@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { RebuildResult } from "@/app/actions/settings";
 import type { PushSub } from "@/lib/push/service";
 import { clearOfflineCaches } from "@/lib/pwa/client";
 import type { SectionId } from "@/lib/content/schema";
 import type { SectionStatuses } from "@/lib/drop/read";
 import { shortDay } from "@/lib/time";
+import { IconCheck, IconLogout, Spinner } from "./keynote/icons";
+import { RollingNumber } from "./keynote/RollingNumber";
+import { FIELD, PILL_FROST, PILL_INK, Rail } from "./keynote/stage";
 import { MorningNotification } from "./MorningNotification";
 import { Panel } from "./Panel";
 import { SECTIONS, accentStyle } from "./sections";
@@ -72,28 +75,21 @@ function useSave(): [SaveState, (job: () => Promise<void>) => Promise<void>] {
 
 function SaveRow({ state, onSave, disabled = false }: { state: SaveState; onSave: () => void; disabled?: boolean }) {
   return (
-    <div className="mt-4 flex items-center gap-3">
-      <button
-        type="button"
-        onClick={onSave}
-        disabled={disabled || state === "saving"}
-        className="press accent-solid flex min-h-12 items-center gap-2 rounded-full px-6 font-display font-bold disabled:opacity-50 disabled:shadow-none"
-      >
-        {state === "saving" && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />}
+    <div className="mt-5 flex min-h-11 items-center gap-4">
+      <button type="button" onClick={onSave} disabled={disabled || state === "saving"} className={`${PILL_FROST} px-6`}>
+        {state === "saving" && <Spinner />}
         Save
       </button>
-      <span role="status" className="text-sm font-bold">
+      <span role="status" className="text-[14px]">
         {state === "saved" && (
-          <span className="accent-text flex items-center gap-1.5">
-            <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">
-              <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          <span className="flex items-center gap-1.5 text-[var(--accent)]">
+            <IconCheck className="size-4" strokeWidth={2} />
             Saved
           </span>
         )}
       </span>
       {state === "failed" && (
-        <span role="alert" className="text-sm font-semibold text-[var(--color-wrong)]">
+        <span role="alert" className="text-[14px] text-wrong">
           Couldn&apos;t save. Try again.
         </span>
       )}
@@ -116,19 +112,19 @@ function CoursesPanel({ courses, currentCourseIds, onSave }: { courses: Settings
   }
 
   return (
-    <Panel id="settings-courses" title="My courses" emoji="🎓" accent="var(--color-spark)">
-      <p className="text-sm text-ink/60">Tick what you&apos;re taking this semester. Spark draws half its lessons from these.</p>
+    <Panel id="settings-courses" title="My courses" accent="var(--color-spark)">
+      <p className="max-w-[40ch] text-[15px] leading-snug text-mute">Tick what you&apos;re taking this semester. Spark draws half its lessons from these.</p>
       {terms.map((term) => (
-        <fieldset key={term} className="mt-4">
-          <legend className="text-[11px] font-bold tracking-[0.14em] text-ink/50 uppercase">{TERM_NAMES[term] ?? "Other"}</legend>
-          <ul className="mt-1.5">
+        <fieldset key={term} className="mt-6">
+          <legend className="font-mono text-[12px] tracking-tight text-mute">{TERM_NAMES[term] ?? "Other"}</legend>
+          <ul className="mt-1">
             {courses
               .filter((c) => (c.term ?? 0) === term)
               .map((c) => (
                 <li key={c.id}>
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-1 text-[15px] hover:bg-white/[0.03]">
-                    <input type="checkbox" checked={ticked.has(c.id)} onChange={() => toggle(c.id)} className="size-5 shrink-0 accent-[var(--accent)]" />
-                    <span className={ticked.has(c.id) ? "font-semibold" : "text-ink/75"}>{c.name}</span>
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3.5 text-[16px] tracking-[-0.01em]">
+                    <input type="checkbox" checked={ticked.has(c.id)} onChange={() => toggle(c.id)} className="led-check" />
+                    <span className={ticked.has(c.id) ? "text-ink" : "text-mute"}>{c.name}</span>
                   </label>
                 </li>
               ))}
@@ -145,15 +141,17 @@ function MarkersPanel({
   markers,
   markerSetOn,
   onSave,
+  save: [state, run],
 }: {
   courses: SettingsCourse[];
   markers: Record<string, number>;
   markerSetOn: Record<string, string>;
   onSave: SettingsViewProps["onSaveMarkers"];
+  /** Owned by SettingsView: a save changes `markerSetOn`, which remounts this panel, and "Saved" must survive that. */
+  save: ReturnType<typeof useSave>;
 }) {
   const [values, setValues] = useState(markers);
   const [moved, setMoved] = useState<Set<string>>(new Set());
-  const [state, run] = useSave();
 
   function backToEstimate(id: string) {
     void run(async () => {
@@ -175,25 +173,25 @@ function MarkersPanel({
   }
 
   return (
-    <Panel id="settings-markers" title="Where I am" emoji="📍" accent="var(--color-wider)">
-      <p className="text-sm text-ink/60">Drag each course to where the lectures are. Spark reinforces what was just taught and never jumps ahead.</p>
+    <Panel id="settings-markers" title="Where I am" accent="var(--color-spark)">
+      <p className="max-w-[40ch] text-[15px] leading-snug text-mute">Drag each course to where the lectures are. Spark reinforces what was just taught and never jumps ahead.</p>
       {courses.length === 0 ? (
-        <p className="mt-4 text-sm text-ink/60">Tick a course above to place its marker.</p>
+        <p className="mt-4 text-[15px] text-mute">Tick a course below to place its marker.</p>
       ) : (
-        <div className="mt-2 flex flex-col divide-y divide-white/[0.06]">
+        <div className="mt-3 flex flex-col">
           {courses.map((c) => {
             const unit = values[c.id] ?? 1;
             const here = c.topics.filter((t) => t.unit === unit);
             const setOn = markerSetOn[c.id];
             return (
-              <div key={c.id} role="group" aria-label={c.name} className="py-4">
-                <div className="mb-2 flex items-start justify-between gap-3">
-                  <h3 className="font-display text-[16px] leading-tight font-bold">{c.name}</h3>
+              <div key={c.id} role="group" aria-label={c.name} className="py-5">
+                <div className="mb-3 flex items-baseline justify-between gap-3">
+                  <h3 className="text-[16px] leading-tight font-semibold tracking-[-0.015em]">{c.name}</h3>
                   {!moved.has(c.id) &&
                     (setOn ? (
-                      <span className="chip shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold">Set by you on {shortDay(setOn)}</span>
+                      <span className="shrink-0 font-mono text-[11px] tracking-tight text-[var(--accent)]">Set by you on {shortDay(setOn)}</span>
                     ) : (
-                      <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] font-semibold text-ink/55">Estimated</span>
+                      <span className="shrink-0 font-mono text-[11px] tracking-tight text-mute">Estimated</span>
                     ))}
                 </div>
                 <Slider
@@ -205,27 +203,20 @@ function MarkersPanel({
                     setMoved((s) => new Set(s).add(c.id));
                   }}
                 />
-                <ul className="mt-1 flex flex-col gap-1">
+                <ul className="mt-1.5 flex flex-col gap-1">
                   {here.length === 0 ? (
-                    <li className="text-sm text-ink/45">No lesson topic sits at this unit.</li>
+                    <li className="text-[14px] text-mute">No lesson topic sits at this unit.</li>
                   ) : (
                     here.map((t) => (
-                      <li key={t.title} className="flex items-start gap-2 text-sm text-ink/80">
-                        <span aria-hidden="true" className="accent-text mt-0.5 text-xs">
-                          ●
-                        </span>
+                      <li key={t.title} className="flex items-start gap-2.5 text-[14px] leading-snug text-ink/90">
+                        <span aria-hidden="true" className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-[var(--accent)] shadow-[0_0_6px_var(--accent)]" />
                         {t.title}
                       </li>
                     ))
                   )}
                 </ul>
                 {setOn && (
-                  <button
-                    type="button"
-                    onClick={() => backToEstimate(c.id)}
-                    disabled={state === "saving"}
-                    className="press mt-2 inline-flex min-h-11 items-center rounded-full bg-white/[0.05] px-4 text-sm font-semibold text-ink/80 ring-1 ring-white/10 hover:bg-white/[0.08] disabled:opacity-60"
-                  >
+                  <button type="button" onClick={() => backToEstimate(c.id)} disabled={state === "saving"} className={`${PILL_FROST} mt-3`}>
                     Use estimate
                   </button>
                 )}
@@ -243,45 +234,66 @@ function SemesterPanel({ semesterStart, onSave }: { semesterStart: string; onSav
   const [date, setDate] = useState(semesterStart);
   const [state, run] = useSave();
   return (
-    <Panel id="settings-semester" title="Semester start" emoji="🗓️" accent="var(--color-signal)">
+    <Panel id="settings-semester" title="Semester start" accent="var(--color-spark)">
       <label className="block">
-        <span className="mb-1.5 block text-sm text-ink/60">First day of the semester</span>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className="min-h-12 w-full rounded-2xl bg-white/[0.06] px-4 font-display text-[16px] font-bold text-ink ring-1 ring-white/10 [color-scheme:dark] focus:ring-[var(--accent)] focus:outline-none"
-        />
+        <span className="mb-2 block text-[15px] text-mute">First day of the semester</span>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${FIELD} min-h-12 font-mono text-[16px] tracking-tight [color-scheme:dark] sm:max-w-[260px]`} />
       </label>
-      <p className="mt-2 text-xs text-ink/50">Markers you haven&apos;t moved are estimated from this date.</p>
+      <p className="mt-2 text-[13px] text-mute">Markers you haven&apos;t moved are estimated from this date.</p>
       <SaveRow state={state} onSave={() => run(() => onSave(date))} disabled={!date} />
     </Panel>
   );
 }
 
-function Meter({ label, value, max, text }: { label: string; value: number; max: number; text: string }) {
-  const pct = Math.min(100, max > 0 ? (value / max) * 100 : 0);
+/** A big number that rolls into place, its limit in grey, and the luminous rail under it. */
+function Meter({ label, value, max, text, figure, small = false }: { label: string; value: number; max: number; text: string; figure: ReactNode; small?: boolean }) {
+  const pct = max > 0 ? (value / max) * 100 : 0;
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm text-ink/60">{label}</span>
-        <span className="font-display text-[22px] font-bold tabular-nums">{text}</span>
-      </div>
-      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Number(value.toFixed(2))} aria-valuetext={text} className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10">
-        <div className={`h-full rounded-full ${pct >= 90 ? "bg-[var(--color-wrong)]" : "accent-solid"}`} style={{ width: `${pct}%` }} />
-      </div>
+      <p className="text-[14px] text-mute">{label}</p>
+      <p className="mt-1 flex items-baseline gap-2">
+        <span aria-hidden="true" className={`leading-none font-medium tracking-[-0.05em] ${small ? "text-[36px]" : "text-[60px]"} ${value > 0 ? "text-ink" : "text-ink/45"}`}>
+          {figure}
+        </span>
+        <span aria-hidden="true" className="font-mono text-[13px] tracking-tight text-mute">
+          {text.slice(text.indexOf(" of ") + 1)}
+        </span>
+        <span className="sr-only">{text}</span>
+      </p>
+      <Rail label={label} value={value} max={max} text={text} warn={pct >= 90} className="mt-2" />
     </div>
   );
 }
 
 function SpendingPanel({ spend }: { spend: SettingsViewProps["spend"] }) {
+  const cents = Math.round(spend.costUsd * 100);
   return (
-    <Panel id="settings-spending" title="Spending" emoji="💸" accent="var(--color-levelup)">
-      <div className="flex flex-col gap-5">
-        <Meter label="This month" value={spend.costUsd} max={spend.ceilingUsd} text={`$${spend.costUsd.toFixed(2)} of $${spend.ceilingUsd}`} />
-        <Meter label="Questions and pushback today" value={spend.onDemandToday} max={spend.dailyCap} text={`${spend.onDemandToday} of ${spend.dailyCap}`} />
+    <Panel id="settings-spending" title="Spending" accent="var(--color-spark)">
+      <div className="mt-2 flex flex-col gap-7">
+        <Meter
+          label="This month"
+          value={spend.costUsd}
+          max={spend.ceilingUsd}
+          text={`$${spend.costUsd.toFixed(2)} of $${spend.ceilingUsd}`}
+          figure={
+            <span className="inline-flex items-baseline">
+              <span className="mr-0.5 text-[0.55em] text-mute">$</span>
+              <RollingNumber value={Math.floor(cents / 100)} />
+              <span>.</span>
+              <RollingNumber value={cents % 100} pad={2} delay={0.1} />
+            </span>
+          }
+        />
+        <Meter
+          small
+          label="Questions and pushback today"
+          value={spend.onDemandToday}
+          max={spend.dailyCap}
+          text={`${spend.onDemandToday} of ${spend.dailyCap}`}
+          figure={<RollingNumber value={spend.onDemandToday} />}
+        />
       </div>
-      <p className="mt-4 text-xs text-ink/50">The daily drop is never paused by questions; they stop first so the drop always has budget.</p>
+      <p className="mt-5 max-w-[42ch] text-[13px] leading-snug text-mute">The daily drop is never paused by questions; they stop first so the drop always has budget.</p>
     </Panel>
   );
 }
@@ -308,35 +320,37 @@ function DropPanel({ initial, onRebuild }: { initial: SectionStatuses | null; on
   }
 
   return (
-    <Panel id="settings-drop" title="Today's drop" emoji="🛰️" accent="var(--color-spark)">
-      <ul className="grid grid-cols-2 gap-2">
+    <Panel id="settings-drop" title="Today's drop" accent="var(--color-spark)">
+      <ul className="mt-1 flex flex-col">
         {DROP_ORDER.map((s) => {
           const status = sections?.[s];
           return (
-            <li key={s} className="flex items-center gap-2.5 rounded-2xl bg-black/20 p-3 ring-1 ring-white/[0.06]" style={accentStyle(SECTIONS[s].accent)}>
-              <span aria-hidden="true" className="text-lg">
-                {SECTIONS[s].emoji}
+            <li key={s} className="flex min-h-11 items-center justify-between gap-3" style={accentStyle(SECTIONS[s].accent)}>
+              <span className="flex items-center gap-3 text-[16px]">
+                <span
+                  aria-hidden="true"
+                  className={`size-2 rounded-full ${
+                    status === "ok"
+                      ? "bg-[var(--accent)] shadow-[0_0_10px_2px_var(--accent)]"
+                      : status === "failed"
+                        ? "bg-wrong shadow-[0_0_10px_2px_var(--color-wrong)]"
+                        : "shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.4)]"
+                  }`}
+                />
+                <span>{SECTIONS[s].name}</span>
               </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-bold">{SECTIONS[s].name}</span>
-                <span className={`block text-xs font-semibold ${status === "ok" ? "accent-text" : status === "failed" ? "text-[var(--color-wrong)]" : "text-ink/45"}`}>
-                  {status === "ok" ? "Ready" : status === "failed" ? "Failed" : "Not built yet"}
-                </span>
+              <span className={`font-mono text-[12px] tracking-tight ${status === "failed" ? "text-wrong" : status === "ok" ? "text-ink" : "text-mute"}`}>
+                {status === "ok" ? "Ready" : status === "failed" ? "Failed" : "Not built yet"}
               </span>
             </li>
           );
         })}
       </ul>
-      <button
-        type="button"
-        onClick={rebuild}
-        disabled={pending}
-        className="press accent-solid mt-4 flex min-h-13 w-full items-center justify-center gap-2 rounded-full font-display text-[16px] font-bold disabled:opacity-80"
-      >
-        {pending && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />}
+      <button type="button" onClick={rebuild} disabled={pending} className={`${PILL_INK} mt-5`}>
+        {pending && <Spinner />}
         {pending ? "Building your drop…" : failed > 0 ? "Repair today's drop" : "Generate today's drop"}
       </button>
-      <p role="status" className="mt-2 min-h-5 text-sm text-ink/80">
+      <p role="status" className="mt-3 min-h-5 text-[14px] text-mute">
         {pending ? "This takes a minute or two. Sections that are ready are kept." : message}
       </p>
     </Panel>
@@ -346,31 +360,35 @@ function DropPanel({ initial, onRebuild }: { initial: SectionStatuses | null; on
 /** Settings: current courses, lecture markers, semester start, spend, today's drop, the morning notification and log out. Each panel saves on its own button. */
 export function SettingsView(props: SettingsViewProps) {
   const current = props.currentCourseIds.map((id) => props.courses.find((c) => c.id === id)).filter((c): c is SettingsCourse => Boolean(c));
+  const markersSave = useSave();
   return (
-    <div className="flex flex-col gap-4">
-      <CoursesPanel courses={props.courses} currentCourseIds={props.currentCourseIds} onSave={props.onSaveCourses} />
-      {/* Remounts when the course list or a marker's origin changes, so the sliders show the server's
-          values (a newly ticked course, or the estimate after "Use estimate"). */}
-      <MarkersPanel
-        key={`${props.currentCourseIds.join(",")}|${JSON.stringify(props.markerSetOn)}`}
-        courses={current}
-        markers={props.markers}
-        markerSetOn={props.markerSetOn}
-        onSave={props.onSaveMarkers}
-      />
-      <SemesterPanel semesterStart={props.semesterStart} onSave={props.onSaveSemesterStart} />
-      <SpendingPanel spend={props.spend} />
-      <DropPanel initial={props.dropSections} onRebuild={props.onRebuild} />
-      <MorningNotification vapidPublicKey={props.vapidPublicKey} onSubscribe={props.onSubscribePush} onUnsubscribe={props.onUnsubscribePush} />
-      {/* Saved pages hold his data on this device: forget them before the session ends. */}
-      <form action={props.logout} onSubmit={() => void clearOfflineCaches()}>
-        <button type="submit" className="press flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-white/[0.05] font-display text-[16px] font-bold text-ink/80 ring-1 ring-white/10 hover:bg-white/[0.08]">
-          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
-          </svg>
-          Log out
-        </button>
-      </form>
+    <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-20">
+      <div>
+        {/* Remounts when the course list or a marker's origin changes, so the sliders show the server's
+            values (a newly ticked course, or the estimate after "Use estimate"). */}
+        <MarkersPanel
+          key={`${props.currentCourseIds.join(",")}|${JSON.stringify(props.markerSetOn)}`}
+          courses={current}
+          markers={props.markers}
+          markerSetOn={props.markerSetOn}
+          onSave={props.onSaveMarkers}
+          save={markersSave}
+        />
+        <CoursesPanel courses={props.courses} currentCourseIds={props.currentCourseIds} onSave={props.onSaveCourses} />
+      </div>
+      <div>
+        <SpendingPanel spend={props.spend} />
+        <DropPanel initial={props.dropSections} onRebuild={props.onRebuild} />
+        <SemesterPanel semesterStart={props.semesterStart} onSave={props.onSaveSemesterStart} />
+        <MorningNotification vapidPublicKey={props.vapidPublicKey} onSubscribe={props.onSubscribePush} onUnsubscribe={props.onUnsubscribePush} />
+        {/* Saved pages hold his data on this device: forget them before the session ends. */}
+        <form action={props.logout} onSubmit={() => void clearOfflineCaches()} className="py-8 shadow-[inset_0_1px_0_rgb(255_255_255/0.07)]">
+          <button type="submit" className={`${PILL_FROST} h-[54px] px-6`}>
+            <IconLogout className="size-[18px]" />
+            Log out
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { sig } from "@/lib/widgets/format";
 import { aliasHz } from "@/lib/widgets/math";
-import { Chart, Controls, ParamSlider, Readout, accentTrace, faintTrace, linspace, toPoints, type WidgetProps } from "./parts";
+import { Chart, Controls, ParamSlider, Readout, Trace, faintTrace, linspace, toPoints, type WidgetProps } from "./parts";
 
 const TS = linspace(0, 1, 600); // one second
 
@@ -46,7 +46,7 @@ export function SamplingAliasing(props: WidgetProps) {
         {(s) => (
           <>
             <polyline points={toPoints(truth, s)} {...faintTrace} strokeWidth="1.25" />
-            <polyline points={toPoints(traced, s)} {...accentTrace} />
+            <Trace points={toPoints(traced, s)} />
             {samples.map(([t, y], i) => (
               <g key={i}>
                 <line x1={s.sx(t)} y1={s.sy(0)} x2={s.sx(t)} y2={s.sy(y)} stroke="currentColor" strokeWidth="1.25" className="text-ink/60" />

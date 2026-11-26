@@ -24,6 +24,7 @@ export default async function TodayPage() {
       completed={Object.keys(progress.completed)}
       generate={generateNow}
       meanwhile={meanwhile}
+      lit={Object.values(progress.topics).filter((t) => t.done).length}
     />
   );
 }

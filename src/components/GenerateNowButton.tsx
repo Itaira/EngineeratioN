@@ -21,7 +21,7 @@ export function GenerateNowButton({
       <button
         type="submit"
         disabled={pending}
-        className="accent-solid inline-flex h-13 items-center justify-center gap-2 rounded-full px-6 font-display text-base font-bold transition-transform active:scale-[0.97] disabled:opacity-80 motion-reduce:transition-none"
+        className="press inline-flex h-[54px] items-center justify-center gap-2.5 self-start rounded-full bg-ink px-6 text-[16px] font-semibold tracking-[-0.01em] text-black shadow-[0_10px_40px_-8px_rgb(255_214_10/0.4)] disabled:opacity-80"
       >
         {pending ? (
           <>
@@ -30,14 +30,14 @@ export function GenerateNowButton({
           </>
         ) : (
           <>
-            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-              <path d="M13 2.5L4.5 13.5h6.5L10 21.5l8.5-11h-6.5z" fill="currentColor" />
+            <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true">
+              <path d="M4 2.5v11l9.5-5.5z" fill="currentColor" />
             </svg>
             {label}
           </>
         )}
       </button>
-      <p role="status" className="min-h-5 text-sm text-ink/80">
+      <p role="status" className="min-h-5 text-[14px] text-mute">
         {pending ? "This takes a minute or two." : result?.message}
       </p>
     </form>

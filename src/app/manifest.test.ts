@@ -8,7 +8,7 @@ describe("manifest", () => {
   const m = manifest();
 
   it("is a standalone app on the app's dark background", () => {
-    expect(m).toMatchObject({ name: "Engineeration", start_url: "/", display: "standalone", theme_color: "#0B0F1A", background_color: "#0B0F1A" });
+    expect(m).toMatchObject({ name: "Engineeration", start_url: "/", display: "standalone", theme_color: "#000000", background_color: "#000000" });
   });
 
   it("lists 192, 512 and a maskable 512 icon, each a file under public/", () => {

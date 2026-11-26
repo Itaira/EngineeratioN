@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from "react";
 import { si } from "@/lib/widgets/format";
 import { WIDGETS, type WidgetId } from "@/lib/widgets/registry";
+import { Filament } from "../keynote/Filament";
 import { Slider } from "./Slider";
 
 /** What every widget component receives from `WidgetHost`: every parameter's current value and a setter. */
@@ -15,10 +16,11 @@ export type WidgetProps = {
 const LOG_PARAMS = new Set(["r_ohm", "c_uf", "l_mh"]);
 
 /** The slider for one registry parameter: its label, range, step and unit come from `WIDGETS`. */
-export function ParamSlider({ widget, name, values, set }: WidgetProps & { widget: WidgetId; name: string }) {
+export function ParamSlider({ widget, name, values, set, big = false }: WidgetProps & { widget: WidgetId; name: string; big?: boolean }) {
   const spec = WIDGETS[widget].params[name];
   return (
     <Slider
+      big={big}
       spec={spec}
       value={values[name]}
       onChange={(v) => set(name, v)}
@@ -46,18 +48,22 @@ export function Segmented({
       role="radiogroup"
       aria-label={label}
       data-no-swipe
-      className="grid gap-1 rounded-full bg-white/[0.06] p-1 ring-1 ring-white/10"
+      className="grid gap-1"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((option, i) => (
         <label
           key={option}
-          className={`press flex min-h-11 cursor-pointer items-center justify-center rounded-full px-2 text-[13px] font-bold transition-colors has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)] ${
-            value === i ? "accent-solid" : "text-ink/65 hover:text-ink"
+          className={`press relative flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-full px-2 text-[15px] tracking-[-0.01em] transition-colors duration-300 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--color-ink)] ${
+            value === i ? "font-semibold text-ink" : "text-mute hover:text-ink"
           }`}
         >
           <input type="radio" name={name} value={i} checked={value === i} onChange={() => onChange(i)} className="sr-only" />
           {option}
+          <span
+            aria-hidden="true"
+            className={`absolute bottom-1 size-1 rounded-full bg-[var(--accent)] shadow-[0_0_8px_2px_var(--accent)] transition-opacity duration-300 ${value === i ? "opacity-100" : "opacity-0"}`}
+          />
         </label>
       ))}
     </div>
@@ -67,7 +73,7 @@ export function Segmented({
 /** The widget's one-line result, announced politely as it changes. */
 export function Readout({ children }: { children: ReactNode }) {
   return (
-    <output aria-live="polite" className="mt-2 block text-center font-display text-[14px] leading-snug font-bold text-ink tabular-nums">
+    <output aria-live="polite" className="mt-1 block font-mono text-[12px] leading-snug tracking-tight text-ink tabular-nums">
       {children}
     </output>
   );
@@ -76,14 +82,14 @@ export function Readout({ children }: { children: ReactNode }) {
 /** The block of sliders and switches under a widget's plot. A gap between them never swipes the card. */
 export function Controls({ children }: { children: ReactNode }) {
   return (
-    <div data-no-swipe className="mt-3 flex flex-col gap-2">
+    <div data-no-swipe className="mt-4 flex flex-col gap-3">
       {children}
     </div>
   );
 }
 
 export const CHART_W = 320;
-const PAD = { left: 40, right: 12, top: 10, bottom: 30 };
+const PAD = { left: 40, right: 12, top: 10, bottom: 33 };
 
 export type Scales = {
   sx: (x: number) => number;
@@ -114,10 +120,14 @@ type ChartProps = {
   annotations?: (s: Scales) => ReactNode;
 };
 
-/** An SVG chart in the style of `Plot`: faint grid at the ticks, light axes, labels, scales to the card width. */
+/**
+ * An SVG chart in the style of `Plot`: no frame, one hairline baseline, the ticks as dots of a faint
+ * graticule, and only the labels that carry information (values and units), at a readable size.
+ * Scales to the card width.
+ */
 export function Chart({ label, height = 180, x, y, xLog = false, xTicks, yTicks = [], xLabel, yLabel, children, annotations }: ChartProps) {
   const clip = useId();
-  const left = yLabel ? PAD.left : 28;
+  const left = yLabel ? PAD.left : 30;
   const right = CHART_W - PAD.right;
   const top = PAD.top;
   const bottom = height - PAD.bottom;
@@ -139,34 +149,27 @@ export function Chart({ label, height = 180, x, y, xLog = false, xTicks, yTicks 
           <rect x={left} y={top - 4} width={right - left} height={bottom - top + 8} />
         </clipPath>
       </defs>
-      <g stroke="currentColor" strokeWidth="1" className="text-ink/[0.07]">
-        {xTicks.map((t) => (
-          <line key={`x${t.at}`} x1={s.sx(t.at)} y1={top} x2={s.sx(t.at)} y2={bottom} />
-        ))}
-        {yTicks.map((t) => (
-          <line key={`y${t.at}`} x1={left} y1={s.sy(t.at)} x2={right} y2={s.sy(t.at)} />
-        ))}
+      {/* No frame: one hairline baseline, and the ticks as dots of a faint graticule. */}
+      <g fill="currentColor" className="text-ink/[0.16]">
+        {xTicks.flatMap((t) => yTicks.map((u) => <circle key={`${t.at}:${u.at}`} cx={s.sx(t.at)} cy={s.sy(u.at)} r="0.9" />))}
       </g>
-      <g stroke="currentColor" strokeWidth="1" className="text-ink/25">
-        <line x1={left} y1={top} x2={left} y2={bottom} />
-        <line x1={left} y1={bottom} x2={right} y2={bottom} />
-      </g>
+      <line x1={left} y1={bottom} x2={right} y2={bottom} stroke="currentColor" strokeWidth="1" className="text-ink/[0.14]" />
       <g clipPath={`url(#${clip})`}>{children(s)}</g>
       {annotations?.(s)}
-      <g fill="currentColor" className="text-ink/50" fontSize="10">
+      <g fill="currentColor" className="text-mute" fontSize="11" fontFamily="var(--font-mono)">
         {xTicks.map((t, i) => (
-          <text key={`x${t.at}`} x={s.sx(t.at)} y={bottom + 12} textAnchor={i === 0 && s.sx(t.at) <= left + 1 ? "start" : i === xTicks.length - 1 && s.sx(t.at) >= right - 1 ? "end" : "middle"}>
+          <text key={`x${t.at}`} x={s.sx(t.at)} y={bottom + 14} textAnchor={i === 0 && s.sx(t.at) <= left + 1 ? "start" : i === xTicks.length - 1 && s.sx(t.at) >= right - 1 ? "end" : "middle"}>
             {t.label}
           </text>
         ))}
         {yTicks.map((t) => (
-          <text key={`y${t.at}`} x={left - 5} y={s.sy(t.at) + 3.5} textAnchor="end">
+          <text key={`y${t.at}`} x={left - 6} y={s.sy(t.at) + 4} textAnchor="end">
             {t.label}
           </text>
         ))}
       </g>
-      <g fill="currentColor" className="text-ink/75" fontSize="11" fontWeight="600">
-        <text x={(left + right) / 2} y={height - 3} textAnchor="middle">
+      <g fill="currentColor" className="text-mute" fontSize="11">
+        <text x={(left + right) / 2} y={height - 2} textAnchor="middle">
           {xLabel}
         </text>
         {yLabel && (
@@ -196,21 +199,19 @@ export function logspace(a: number, b: number, count: number): number[] {
   return Array.from({ length: count + 1 }, (_, i) => 10 ** (la + ((lb - la) * i) / count));
 }
 
-/** The main trace: the section accent with a soft glow, as in `Plot`. */
-export const accentTrace = {
-  fill: "none",
-  stroke: "var(--accent)",
-  strokeWidth: 2.5,
-  strokeLinejoin: "round",
-  strokeLinecap: "round",
-  style: { filter: "drop-shadow(0 0 6px color-mix(in oklab, var(--accent) 55%, transparent))" },
-} as const;
+/**
+ * The main trace: a filament of the section's light, drawn with the same layers as Today's hero
+ * object and the lesson plots (`Filament`). `points` is a `toPoints` string.
+ */
+export function Trace({ points }: { points: string }) {
+  return <Filament d={`M${points.trim().split(/\s+/).join("L")}`} scale={0.85} />;
+}
 
 /** A faint reference trace (the target wave, the true signal). */
 export const faintTrace = {
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.75,
+  strokeWidth: 1.25,
   strokeLinejoin: "round",
-  className: "text-ink/30",
+  className: "text-ink/25",
 } as const;

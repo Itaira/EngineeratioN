@@ -15,6 +15,8 @@ type SliderProps = {
   log?: boolean;
   /** The value as shown and announced, unit included. Defaults to the value at the step's decimals plus the unit. */
   format?: (value: number) => string;
+  /** The one parameter of its widget: its value set at display size above the rail. */
+  big?: boolean;
 };
 
 /** Rounds to the step and into the range, without float noise (0.30000000000000004 → 0.3). */
@@ -39,7 +41,7 @@ function toLogPosition(value: number, spec: ParamSpec): number {
  * so dragging it never scrolls the card; its wrapper is `data-no-swipe`, so it never swipes the card.
  * Changes reach `onChange` synchronously on every input event.
  */
-export function Slider({ spec, value, onChange, log = false, format }: SliderProps) {
+export function Slider({ spec, value, onChange, log = false, format, big = false }: SliderProps) {
   const id = useId();
   // On a log slider several thumb positions snap to one value. Remember where the thumb actually is,
   // so it stays under the finger instead of jumping to the snapped value's position.
@@ -64,11 +66,15 @@ export function Slider({ spec, value, onChange, log = false, format }: SliderPro
 
   return (
     <div data-no-swipe className="block">
-      <div className="flex items-baseline justify-between gap-3 text-[13px]">
-        <label htmlFor={id} className="font-semibold text-ink/70">
+      {/* The value stands clear of the rail, so neither the thumb nor its focus halo ever touches it. */}
+      <div className="flex items-end justify-between gap-3">
+        <label htmlFor={id} className="pb-1 text-[13px] text-mute">
           {spec.label}
         </label>
-        <span aria-hidden="true" className="font-display font-bold text-ink tabular-nums">
+        <span
+          aria-hidden="true"
+          className={`leading-none tracking-[-0.04em] text-ink tabular-nums ${big ? "text-[52px] font-semibold" : "text-[22px] font-medium"}`}
+        >
           {shown}
         </span>
       </div>
@@ -81,7 +87,7 @@ export function Slider({ spec, value, onChange, log = false, format }: SliderPro
         value={position}
         aria-valuetext={shown}
         onChange={(e) => change(e.target.value)}
-        className="range h-11 w-full touch-none"
+        className={`range h-11 w-full touch-none ${big ? "mt-2" : "-mt-1"}`}
         style={{ "--fill": `${fill}%` } as CSSProperties}
       />
     </div>

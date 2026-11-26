@@ -5,7 +5,7 @@ import { fixed, sig } from "@/lib/widgets/format";
 import { rectConvolution } from "@/lib/widgets/math";
 import type { ParamSpec } from "@/lib/widgets/registry";
 import { Slider } from "./Slider";
-import { Chart, Controls, ParamSlider, Readout, accentTrace, faintTrace, linspace, toPoints, type Tick, type WidgetProps } from "./parts";
+import { Chart, Controls, ParamSlider, Readout, Trace, faintTrace, linspace, toPoints, type Tick, type WidgetProps } from "./parts";
 
 const X: [number, number] = [-4, 4];
 const X_TICKS: Tick[] = [-4, -2, 0, 2, 4].map((at) => ({ at, label: at < 0 ? `−${-at}` : String(at) }));
@@ -41,7 +41,7 @@ export function Convolution(props: WidgetProps) {
           <>
             {area > 0 && <rect x={s.sx(lo)} y={s.sy(1)} width={s.sx(lo + area) - s.sx(lo)} height={s.sy(0) - s.sy(1)} fill="var(--accent)" fillOpacity="0.35" />}
             <polyline points={toPoints(rect(0, a), s)} fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeWidth="2" className="text-ink/60" />
-            <polyline points={toPoints(rect(t, b), s)} {...accentTrace} />
+            <Trace points={toPoints(rect(t, b), s)} />
             <text x={s.sx(0)} y={s.sy(1) - 5} textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor" className="text-ink/60">
               A
             </text>
@@ -68,7 +68,7 @@ export function Convolution(props: WidgetProps) {
           {(s) => (
             <>
               <polyline points={toPoints(output, s)} {...faintTrace} strokeDasharray="3 4" />
-              <polyline points={toPoints(built, s)} {...accentTrace} />
+              <Trace points={toPoints(built, s)} />
               <line x1={s.sx(t)} y1={s.top} x2={s.sx(t)} y2={s.bottom} stroke="var(--accent)" strokeOpacity="0.4" strokeDasharray="2 3" />
               <circle cx={s.sx(t)} cy={s.sy(area)} r="4.5" fill="var(--accent)" />
             </>

@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { StressTestResult } from "@/app/actions/ideas";
 import type { Idea } from "@/lib/ideas/service";
 import { israelDate, shortDay } from "@/lib/time";
 import { Bidi } from "./cards/Bidi";
+import { opAmpDrawing } from "./keynote/geometry";
+import { IconEdit, IconGauge, IconPlus, Spinner } from "./keynote/icons";
+import { RollingNumber } from "./keynote/RollingNumber";
+import { Luminous } from "./keynote/Luminous";
+import { AiLabel, FIELD, PILL_FROST, PILL_INK, ScreenTop, TEXT_BUTTON } from "./keynote/stage";
+import { WordLight } from "./keynote/WordLight";
 import { PAUSE_MESSAGES } from "./pause-messages";
 import { SECTIONS, accentStyle } from "./sections";
 
@@ -29,9 +35,6 @@ const STRESS_FAILURE: Record<Extract<StressTestResult, { ok: false }>["reason"],
 
 const day = (iso: string) => shortDay(israelDate(new Date(iso)));
 
-const field =
-  "w-full rounded-2xl bg-white/[0.06] px-4 py-3 text-[16px] text-ink ring-1 ring-white/10 placeholder:text-ink/40 focus:ring-[var(--accent)] focus:outline-none";
-
 function IdeaFields({
   title,
   body,
@@ -48,29 +51,44 @@ function IdeaFields({
   return (
     <>
       <label className="block">
-        <span className="mb-1.5 block text-xs font-bold tracking-[0.12em] text-ink/55 uppercase">Title</span>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={MAX_TITLE} dir="auto" autoFocus={autoFocus} placeholder="A sensor that…" className={`${field} font-display font-bold`} />
+        <span className="mb-2 block text-[13px] text-mute">Title</span>
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={MAX_TITLE}
+          dir="auto"
+          autoFocus={autoFocus}
+          placeholder="A sensor that…"
+          className={`${FIELD} text-[19px] font-semibold tracking-[-0.02em]`}
+        />
       </label>
       <label className="block">
-        <span className="mb-1.5 block text-xs font-bold tracking-[0.12em] text-ink/55 uppercase">A few lines</span>
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={MAX_BODY} rows={4} dir="auto" placeholder="Who has the problem, and what would you build?" className={`${field} min-h-28 resize-none`} />
+        <span className="mb-2 block text-[13px] text-mute">A few lines</span>
+        <textarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          maxLength={MAX_BODY}
+          rows={4}
+          dir="auto"
+          placeholder="Who has the problem, and what would you build?"
+          className={`${FIELD} min-h-32 resize-none leading-snug`}
+        />
       </label>
     </>
   );
 }
 
-function Spinner() {
-  return <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />;
-}
-
 function IdeaCard({
   idea,
+  fresh,
   onUpdate,
   onDelete,
   onStressTest,
   onFeedback,
 }: {
   idea: Idea;
+  /** Pushback that arrived on this screen just now: it lights word by word. */
+  fresh: string | null;
   onUpdate: (title: string, body: string) => Promise<void>;
   onDelete: () => Promise<void>;
   onStressTest: () => Promise<StressTestResult>;
@@ -134,21 +152,25 @@ function IdeaCard({
   }
 
   return (
-    <article aria-label={idea.title} className="tile p-5">
-      <div className="flex items-center justify-between gap-3 text-xs font-semibold text-ink/50">
+    <article aria-label={idea.title} className="relative py-8 shadow-[inset_0_1px_0_rgb(255_255_255/0.07)]">
+      <p className="flex items-center gap-2 text-[13px] text-mute">
         {idea.source === "founder" ? (
-          <span className="chip rounded-full px-2.5 py-1 font-bold">🚀 From Founder Mode</span>
+          <span className="flex items-center gap-2 text-ink">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-founder shadow-[0_0_8px_1px_var(--color-founder)]" />
+            From Founder Mode
+          </span>
         ) : (
-          <span className="chip rounded-full px-2.5 py-1 font-bold">💡 Idea</span>
+          <span className="text-ink">Idea</span>
         )}
-        <span>{day(idea.createdAt)}</span>
-      </div>
+        <span aria-hidden="true">·</span>
+        <span className="font-mono text-[12px] tracking-tight">{day(idea.createdAt)}</span>
+      </p>
 
       {editing ? (
-        <form onSubmit={save} className="mt-4 flex flex-col gap-3">
+        <form onSubmit={save} className="mt-5 flex flex-col gap-4">
           <IdeaFields title={title} body={body} setTitle={setTitle} setBody={setBody} autoFocus />
-          <div className="flex gap-2">
-            <button type="submit" disabled={!title.trim() || busy !== null} className="press accent-solid flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full font-display font-bold disabled:opacity-50 disabled:shadow-none">
+          <div className="flex items-center gap-2">
+            <button type="submit" disabled={!title.trim() || busy !== null} className={PILL_INK}>
               {busy === "save" && <Spinner />}
               Save
             </button>
@@ -159,7 +181,7 @@ function IdeaCard({
                 setTitle(idea.title);
                 setBody(idea.body);
               }}
-              className="press min-h-12 rounded-full bg-white/[0.06] px-5 font-display font-bold ring-1 ring-white/10"
+              className={`${TEXT_BUTTON} px-4`}
             >
               Cancel
             </button>
@@ -167,11 +189,11 @@ function IdeaCard({
         </form>
       ) : (
         <>
-          <h2 dir="auto" className="mt-3 font-display text-[22px] leading-tight font-bold tracking-tight">
+          <h2 dir="auto" className="mt-2.5 text-[clamp(24px,7vw,30px)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance">
             <Bidi text={idea.title} />
           </h2>
           {idea.body && (
-            <p dir="auto" className="mt-2 text-[15px] leading-snug whitespace-pre-wrap text-ink/80">
+            <p dir="auto" className="mt-3 text-[17px] leading-snug whitespace-pre-wrap text-mute">
               <Bidi text={idea.body} />
             </p>
           )}
@@ -179,14 +201,17 @@ function IdeaCard({
       )}
 
       {idea.feedback.length > 0 && (
-        <ul aria-label="Pushback" className="mt-4 flex flex-col gap-2">
+        <ul aria-label="Pushback" className="mt-6 flex flex-col gap-6">
           {idea.feedback.map((f, i) => (
-            <li key={i} className="rounded-2xl bg-black/25 p-3.5 ring-1 ring-white/10">
-              <p className="accent-text text-[11px] font-bold tracking-[0.14em] uppercase">
-                <span aria-hidden="true">🔥 </span>Pushback · {day(f.at)}
+            <li key={i} className="relative pl-5">
+              {/* The ember filament: pushback is the arc that jumps the gap. */}
+              <span aria-hidden="true" className="absolute top-1 bottom-1 left-0 w-px bg-founder shadow-[0_0_10px_1px_var(--color-founder)]" />
+              <p className="flex items-center gap-3 font-mono text-[12px] tracking-tight text-founder">
+                <span>Pushback · {day(f.at)}</span>
+                <AiLabel />
               </p>
-              <p dir="auto" className="mt-1.5 text-[15px] leading-snug whitespace-pre-wrap">
-                <Bidi text={f.text} />
+              <p dir="auto" className="mt-2 text-[17px] leading-[1.45] whitespace-pre-wrap">
+                {fresh !== null && f.text === fresh && i === idea.feedback.length - 1 ? <WordLight text={f.text} step={32} /> : <Bidi text={f.text} />}
               </p>
             </li>
           ))}
@@ -194,15 +219,15 @@ function IdeaCard({
       )}
 
       {problem && (
-        <p role="alert" className="mt-3 text-sm font-semibold text-ink/90">
+        <p role="alert" className="mt-4 text-[15px] text-ink">
           {problem}
         </p>
       )}
 
       {!editing && (
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={stress} disabled={busy !== null} className="press accent-solid flex min-h-11 items-center gap-2 rounded-full px-4 font-display text-sm font-bold disabled:opacity-60">
-            {busy === "stress" ? <Spinner /> : <span aria-hidden="true">🔥</span>}
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={stress} disabled={busy !== null} className={PILL_FROST}>
+            {busy === "stress" ? <Spinner /> : <IconGauge className="size-[18px] text-founder" />}
             {busy === "stress" ? "Thinking…" : "Stress-test"}
           </button>
           <button
@@ -212,15 +237,18 @@ function IdeaCard({
               setBody(idea.body);
               setEditing(true);
             }}
-            disabled={busy !== null} className="press min-h-11 rounded-full bg-white/[0.06] px-4 font-display text-sm font-bold ring-1 ring-white/10 hover:bg-white/10">
+            disabled={busy !== null}
+            className={`${TEXT_BUTTON} px-3`}
+          >
+            <IconEdit className="size-4" />
             Edit
           </button>
           <button
             type="button"
             onClick={remove}
             disabled={busy !== null}
-            className={`press ml-auto min-h-11 rounded-full px-4 font-display text-sm font-bold ${
-              confirming ? "bg-[var(--color-wrong)] text-bg" : "text-ink/55 hover:text-ink"
+            className={`press ml-auto min-h-11 rounded-full px-4 text-[15px] transition-colors ${
+              confirming ? "bg-wrong font-semibold text-black shadow-[0_0_24px_-4px_var(--color-wrong)]" : "text-mute hover:text-ink"
             }`}
           >
             {busy === "delete" ? "Deleting…" : confirming ? "Tap again to delete" : "Delete"}
@@ -232,8 +260,10 @@ function IdeaCard({
 }
 
 /**
- * Ideas: the founder notebook. Newest first, each idea with its pushback beneath it; add, edit, delete
- * (a second tap on the same button confirms) and "Stress-test", which asks the model for pushback.
+ * Ideas: the founder notebook, in ember light. An op-amp that is lit once there is an idea in it, the
+ * count, New idea; then each idea newest first with its pushback beneath it on an ember filament.
+ * Add, edit, delete (a second tap on the same button confirms) and "Stress-test", whose answer lights
+ * up word by word when it arrives.
  */
 export function IdeaEditor({ ideas, onCreate, onUpdate, onDelete, onStressTest }: IdeaEditorProps) {
   const [list, setList] = useState(ideas);
@@ -248,6 +278,9 @@ export function IdeaEditor({ ideas, onCreate, onUpdate, onDelete, onStressTest }
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [fresh, setFresh] = useState<Record<string, string>>({});
+  const amp = useMemo(() => opAmpDrawing(), []);
+  const empty = list.length === 0;
 
   async function create(e: FormEvent) {
     e.preventDefault();
@@ -266,74 +299,96 @@ export function IdeaEditor({ ideas, onCreate, onUpdate, onDelete, onStressTest }
     }
   }
 
-  const addFeedback = (id: string, text: string) =>
+  function addFeedback(id: string, text: string) {
     setList((l) => l.map((i) => (i.id === id ? { ...i, feedback: [...i.feedback, { at: new Date().toISOString(), text }] } : i)));
+    setFresh((f) => ({ ...f, [id]: text }));
+  }
 
   return (
-    <div className="flex flex-col gap-4" style={accentStyle(SECTIONS.founder.accent)}>
-      <header className="tile p-5">
-        <p className="accent-text text-[11px] font-bold tracking-[0.16em] uppercase">Founder notebook</p>
-        <div className="mt-1 flex items-end justify-between gap-3">
-          <h1 className="font-display text-[40px] leading-none font-bold tracking-tight">Ideas</h1>
-          <span aria-hidden="true" className="accent-badge grid size-14 place-items-center rounded-2xl text-3xl">
-            💡
-          </span>
+    // On a wide screen the notebook sits beside its stage; an empty one is a single, centred launch slide.
+    <div
+      className={empty && !composing ? "lg:mx-auto lg:max-w-[620px] lg:pt-12" : "lg:grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start lg:gap-x-24"}
+      style={accentStyle(SECTIONS.founder.accent)}
+    >
+      <header className="lg:sticky lg:top-10">
+        <ScreenTop>
+          <span className="text-ink">Ideas</span> · Founder notebook
+        </ScreenTop>
+        {/* An op-amp with its feedback loop: a small wave in, a large one out, part of it fed back.
+            The notebook amplifies an idea; the stress-test is the feedback. Unlit while it is empty. */}
+        <div aria-hidden="true" className="relative -mx-2 mt-3 h-[150px] lg:h-[190px]">
+          {!empty && <span className="glow-pool breathe inset-x-[20%] inset-y-[14%] opacity-70" />}
+          <Luminous drawing={amp} className="size-full" litClassName={empty ? "" : "power-on"} litStyle={empty ? { opacity: 0 } : undefined} />
         </div>
-        <p className="mt-3 text-sm text-ink/65">
-          {list.length === 0 ? "Every startup starts as a line in a notebook." : `${list.length} ${list.length === 1 ? "idea" : "ideas"}. Stress-test the one you like most.`}
+        <h1 className="sr-only">Ideas</h1>
+        <div className="mt-4 flex items-end gap-4">
+          <p aria-hidden="true" className="text-[72px] leading-[0.8] font-medium tracking-[-0.05em] text-ink lg:text-[88px]">
+            {empty ? <span className="font-mono tabular-nums">0</span> : <RollingNumber value={list.length} pad={1} delay={0.2} />}
+          </p>
+          <p aria-hidden="true" className="pb-1 text-[20px] leading-[1.05] font-semibold tracking-[-0.03em]">
+            {list.length === 1 ? "idea" : "ideas"}
+            <br />
+            <span className="text-mute">in the notebook</span>
+          </p>
+          <p className="sr-only">{`${list.length} ${list.length === 1 ? "idea" : "ideas"} in the notebook`}</p>
+        </div>
+        <p className="mt-5 max-w-[32ch] text-[17px] leading-snug text-mute">
+          {empty ? (
+            <>
+              <span className="text-ink">No ideas yet.</span> Every startup starts as a line in a notebook. Jot one down, then stress-test it.
+            </>
+          ) : (
+            <>
+              <span className="text-ink">Stress-test the one you like most.</span> The pushback lands under it.
+            </>
+          )}
         </p>
+        {!composing && (
+          <button type="button" onClick={() => setComposing(true)} className={`${PILL_INK} mt-7`}>
+            <IconPlus className="size-[18px]" strokeWidth={2} />
+            New idea
+          </button>
+        )}
       </header>
 
-      {composing ? (
-        <form onSubmit={create} aria-label="New idea" className="tile flex flex-col gap-3 p-5">
-          <IdeaFields title={title} body={body} setTitle={setTitle} setBody={setBody} autoFocus />
-          {failed && (
-            <p role="alert" className="text-sm font-semibold text-[var(--color-wrong)]">
-              Couldn&apos;t save. Try again.
-            </p>
-          )}
-          <div className="flex gap-2">
-            <button type="submit" disabled={!title.trim() || saving} className="press accent-solid flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full font-display font-bold disabled:opacity-50 disabled:shadow-none">
-              {saving && <Spinner />}
-              Save idea
-            </button>
-            <button type="button" onClick={() => setComposing(false)} className="press min-h-12 rounded-full bg-white/[0.06] px-5 font-display font-bold ring-1 ring-white/10">
-              Cancel
-            </button>
-          </div>
-        </form>
-      ) : (
-        <button type="button" onClick={() => setComposing(true)} className="press accent-solid flex min-h-13 items-center justify-center gap-2 rounded-full font-display text-[16px] font-bold">
-          <span aria-hidden="true" className="text-xl leading-none">
-            +
-          </span>
-          New idea
-        </button>
-      )}
+      <div className="mt-8 lg:mt-0">
+        {composing && (
+          <form onSubmit={create} aria-label="New idea" className="rise flex flex-col gap-4 pb-8">
+            <IdeaFields title={title} body={body} setTitle={setTitle} setBody={setBody} autoFocus />
+            {failed && (
+              <p role="alert" className="text-[14px] text-wrong">
+                Couldn&apos;t save. Try again.
+              </p>
+            )}
+            <div className="flex items-center gap-2">
+              <button type="submit" disabled={!title.trim() || saving} className={PILL_INK}>
+                {saving && <Spinner />}
+                Save idea
+              </button>
+              <button type="button" onClick={() => setComposing(false)} className={`${TEXT_BUTTON} px-4`}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
 
-      {list.length === 0 && !composing ? (
-        <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-          <span aria-hidden="true" className="text-4xl">
-            📓
-          </span>
-          <p className="font-display text-xl font-bold">No ideas yet</p>
-          <p className="text-sm text-ink/60">Jot one down, even a half-baked one. Then stress-test it.</p>
-        </div>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {list.map((idea) => (
-            <li key={idea.id}>
-              <IdeaCard
-                idea={idea}
-                onUpdate={async (t, b) => setList(await onUpdate(idea.id, t, b))}
-                onDelete={async () => setList(await onDelete(idea.id))}
-                onStressTest={() => onStressTest(idea.id)}
-                onFeedback={(text) => addFeedback(idea.id, text)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+        {!empty && (
+          <ul className="flex flex-col">
+            {list.map((idea) => (
+              <li key={idea.id}>
+                <IdeaCard
+                  idea={idea}
+                  fresh={fresh[idea.id] ?? null}
+                  onUpdate={async (t, b) => setList(await onUpdate(idea.id, t, b))}
+                  onDelete={async () => setList(await onDelete(idea.id))}
+                  onStressTest={() => onStressTest(idea.id)}
+                  onFeedback={(text) => addFeedback(idea.id, text)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useCallback, useEffect, useState } from "react";
+import { UNLOCK_KEY } from "@/components/today/UnlockFlood";
 import { login } from "./actions";
 
 const KEYS: { digit: string; letters: string }[] = [
@@ -15,8 +16,9 @@ const KEYS: { digit: string; letters: string }[] = [
   { digit: "9", letters: "WXYZ" },
 ];
 
+// Frosted round keys, as on the iPhone lock screen. A press lights the key at once (no delay) and lets go softly.
 const KEY_CLASS =
-  "grid size-[76px] place-items-center rounded-full bg-white/10 text-ink backdrop-blur-sm transition-colors duration-150 select-none active:bg-white/35 active:duration-0 disabled:opacity-50";
+  "frost grid size-[78px] place-items-center rounded-full text-ink transition-[background-color,transform] duration-300 ease-out select-none hover:bg-white/[0.16] active:scale-[0.96] active:bg-white/40 active:duration-0 disabled:opacity-50 motion-reduce:transition-none";
 
 /** A phone lock-screen style passcode pad: tap the digits and it submits by itself on the last one. */
 export function PasscodePad({ length }: { length: number }) {
@@ -46,7 +48,15 @@ export function PasscodePad({ length }: { length: number }) {
       if (pending || digits.length >= length) return;
       const next = digits + digit;
       setDigits(next);
-      if (next.length === length) submit(next);
+      if (next.length === length) {
+        // Today plays the glow flood once if this code opens it (see UnlockFlood).
+        try {
+          sessionStorage.setItem(UNLOCK_KEY, String(Date.now()));
+        } catch {
+          // storage blocked: no flood, nothing else changes
+        }
+        submit(next);
+      }
     },
     [digits, length, pending, submit],
   );
@@ -71,50 +81,64 @@ export function PasscodePad({ length }: { length: number }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [press, erase]);
 
+  const charging = pending || digits.length === length;
   return (
-    <div className="flex w-full flex-col items-center gap-7">
-      <p className="font-display text-xl font-medium">Enter Passcode</p>
+    <div className="flex w-full flex-col items-center gap-6">
+      <p className="text-[20px] font-normal tracking-[-0.01em]">Enter Passcode</p>
 
-      <div
-        key={wrong}
-        role="status"
-        aria-label={`${digits.length} of ${length} digits entered`}
-        className={`flex gap-5 ${wrong > 0 && digits.length === 0 ? "passcode-shake" : ""}`}
-      >
-        {Array.from({ length }, (_, i) => (
-          <span
-            key={i}
-            aria-hidden="true"
-            data-filled={i < digits.length}
-            className="size-3.5 rounded-full border border-ink/80 transition-colors duration-100 data-[filled=true]:bg-ink"
-          />
-        ))}
+      <div className="relative">
+        {/* The light the dots sit in: it breathes while waiting and swells while the code is checked. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 size-[240px] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+          style={{ transform: `translate(-50%, -50%) scale(${charging ? 1.9 : 1})` }}
+        >
+          <span className="breathe block size-full rounded-full bg-[radial-gradient(closest-side,rgb(255_226_120/0.32),rgb(255_214_10/0.1)_55%,transparent)]" />
+          {/* A wrong code: the light flickers red once, then settles back to gold. */}
+          {wrong > 0 && <span key={wrong} className="wrong-flash absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgb(255_107_107/0.42),rgb(255_107_107/0.12)_55%,transparent)]" />}
+        </span>
+        <div
+          key={wrong}
+          role="status"
+          aria-label={`${digits.length} of ${length} digits entered`}
+          className={`relative flex gap-5 py-3 ${wrong > 0 && digits.length === 0 ? "passcode-shake" : ""}`}
+        >
+          {Array.from({ length }, (_, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              data-filled={i < digits.length}
+              className="size-3.5 rounded-full border border-ink/90 transition-[background-color,box-shadow] duration-100 data-[filled=true]:bg-ink data-[filled=true]:shadow-[0_0_10px_1px_rgb(255_236_160/0.7)]"
+            />
+          ))}
+        </div>
       </div>
 
-      <p role="alert" className="min-h-6 text-center text-base text-red-300">
+      <p role="alert" className="min-h-6 text-center text-[15px] text-wrong">
         {digits.length === 0 ? state?.error : ""}
       </p>
 
       <div className="grid grid-cols-3 gap-x-6 gap-y-4">
+        {/* No aria-label: the name comes from the digit itself (the letters are hidden), so the name is the visible label. */}
         {KEYS.map(({ digit, letters }) => (
-          <button key={digit} type="button" aria-label={digit} disabled={pending} onClick={() => press(digit)} className={KEY_CLASS}>
+          <button key={digit} type="button" disabled={pending} onClick={() => press(digit)} className={KEY_CLASS}>
             <span className="flex flex-col items-center leading-none">
-              <span className="text-[32px] font-light">{digit}</span>
-              <span aria-hidden="true" className="mt-0.5 h-3 text-[10px] font-semibold tracking-[0.2em] text-ink/80">
+              <span className="text-[36px] font-light tracking-[-0.02em]">{digit}</span>
+              <span aria-hidden="true" className="mt-0.5 h-3 text-[10px] font-semibold tracking-[0.22em] text-ink/85">
                 {letters}
               </span>
             </span>
           </button>
         ))}
         <span aria-hidden="true" />
-        <button type="button" aria-label="0" disabled={pending} onClick={() => press("0")} className={KEY_CLASS}>
-          <span className="text-[32px] font-light leading-none">0</span>
+        <button type="button" disabled={pending} onClick={() => press("0")} className={KEY_CLASS}>
+          <span className="text-[36px] leading-none font-light tracking-[-0.02em]">0</span>
         </button>
         <button
           type="button"
           disabled={pending || digits.length === 0}
           onClick={erase}
-          className="grid size-[76px] place-items-center rounded-full text-base text-ink transition-opacity select-none active:opacity-50 disabled:opacity-0"
+          className="grid size-[78px] place-items-center rounded-full text-[17px] text-ink transition-opacity select-none active:opacity-50 disabled:opacity-0"
         >
           Delete
         </button>

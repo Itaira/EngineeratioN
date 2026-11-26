@@ -1,17 +1,17 @@
 import type { CSSProperties } from "react";
 
-/** Each Today section's name, emoji and accent token. Plain data, so server and client code can share it. */
+/** Each Today section's name and its light (accent token). Plain data, so server and client code can share it. */
 export const SECTIONS = {
-  spark: { name: "Spark", emoji: "⚡", accent: "var(--color-spark)" },
-  wider: { name: "Wider World", emoji: "🌍", accent: "var(--color-wider)" },
-  signal: { name: "Signal", emoji: "📡", accent: "var(--color-signal)" },
-  founder: { name: "Founder", emoji: "🚀", accent: "var(--color-founder)" },
-  levelup: { name: "Level Up", emoji: "🛠️", accent: "var(--color-levelup)" },
+  spark: { name: "Spark", accent: "var(--color-spark)" },
+  wider: { name: "Wider World", accent: "var(--color-wider)" },
+  signal: { name: "Signal", accent: "var(--color-signal)" },
+  founder: { name: "Founder", accent: "var(--color-founder)" },
+  levelup: { name: "Level Up", accent: "var(--color-levelup)" },
 } as const;
 
 export type SectionKey = keyof typeof SECTIONS;
 
-/** Sets `--accent`, which `.tile`, `.accent-*` and `.chip` in globals.css read. */
+/** Sets `--accent`: the section light that glow pools, rails, LEDs and pills read. */
 export function accentStyle(accent: string): CSSProperties {
   return { "--accent": accent } as CSSProperties;
 }

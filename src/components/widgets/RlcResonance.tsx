@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { sig, si } from "@/lib/widgets/format";
 import { rlcGain, rlcQ, rlcResonanceHz } from "@/lib/widgets/math";
-import { Chart, Controls, ParamSlider, Readout, accentTrace, linspace, logspace, toPoints, type WidgetProps } from "./parts";
+import { Chart, Controls, ParamSlider, Readout, Trace, linspace, logspace, toPoints, type WidgetProps } from "./parts";
 
 // Fixed axis, so the peak visibly moves. Every resonance the sliders allow (50 Hz to 159 kHz) fits.
 const F_RANGE: [number, number] = [10, 1e6];
@@ -51,7 +51,7 @@ export function RlcResonance(props: WidgetProps) {
             <line x1={s.left} y1={s.sy(Math.SQRT1_2)} x2={s.right} y2={s.sy(Math.SQRT1_2)} stroke="currentColor" strokeDasharray="2 4" className="text-ink/25" />
             <line x1={s.sx(f0)} y1={s.top + 6} x2={s.sx(f0)} y2={s.bottom} stroke="var(--accent)" strokeOpacity="0.6" strokeDasharray="3 3" />
             <polygon points={toPoints([[F_RANGE[0], 0], ...curve, [F_RANGE[1], 0]], s)} fill="var(--accent)" fillOpacity="0.12" />
-            <polyline points={toPoints(curve, s)} {...accentTrace} />
+            <Trace points={toPoints(curve, s)} />
             <circle cx={s.sx(f0)} cy={s.sy(1)} r="4" fill="var(--color-bg)" stroke="var(--accent)" strokeWidth="2" />
           </>
         )}

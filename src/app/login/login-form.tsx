@@ -21,16 +21,16 @@ function PasscodeField() {
         placeholder="Passcode"
         required
         autoFocus
-        className="h-14 w-full rounded-2xl border border-white/10 bg-surface px-5 text-lg text-ink placeholder:text-ink/40 focus:border-spark/70 focus:outline-none"
+        className="frost h-14 w-full rounded-2xl px-5 text-lg text-ink placeholder:text-mute focus:outline-2 focus:outline-ink/60"
       />
       <button
         type="submit"
         disabled={pending}
-        className="h-14 w-full rounded-full bg-spark font-display text-lg font-bold text-bg shadow-[0_0_28px_-6px_var(--color-spark)] transition-transform active:scale-[0.97] disabled:opacity-60 motion-reduce:transition-none"
+        className="press h-14 w-full rounded-full bg-ink text-lg font-semibold text-black shadow-[0_10px_40px_-8px_rgb(255_214_10/0.45)] disabled:opacity-60"
       >
         {pending ? "Checking..." : "Enter"}
       </button>
-      <p role="alert" className="min-h-6 text-center text-base text-red-300">
+      <p role="alert" className="min-h-6 text-center text-base text-wrong">
         {state?.error}
       </p>
     </form>

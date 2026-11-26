@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { accentStyle } from "@/components/sections";
+import { Luminous } from "@/components/keynote/Luminous";
+import { sectionDrawing } from "@/components/keynote/objects";
 import { keypadLength } from "@/lib/auth/keypad";
 import { LoginForm } from "./login-form";
 
@@ -11,18 +13,12 @@ export const dynamic = "force-dynamic";
 export default function LoginPage() {
   const pad = keypadLength(process.env.APP_PASSCODE);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col items-center justify-center gap-8 px-4 py-[max(env(safe-area-inset-top),2rem)]">
-      <div className="flex flex-col items-center gap-4 text-center" style={accentStyle("var(--color-spark)")}>
-        <span
-          aria-hidden="true"
-          className={`accent-badge grid place-items-center ${pad ? "size-14 rounded-[20px] text-2xl" : "size-20 rounded-[28px] text-4xl"}`}
-        >
-          ⚡
-        </span>
-        <div>
-          <h1 className={`font-display font-bold tracking-tight ${pad ? "text-2xl" : "text-4xl"}`}>Engineeration</h1>
-          {pad ? null : <p className="mt-2 text-sm text-ink/60">Your daily drop of engineering.</p>}
-        </div>
+    <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col items-center justify-center gap-10 px-4 py-[max(env(safe-area-inset-top),2rem)]">
+      <div className="flex flex-col items-center gap-3 text-center" style={accentStyle("var(--color-spark)")}>
+        {/* A small filament of light as the mark: the same summed wave Today opens with. */}
+        <Luminous drawing={sectionDrawing("spark")} className="h-7 w-14" />
+        <h1 className={`font-semibold tracking-[-0.03em] ${pad ? "text-[15px] text-mute" : "text-4xl"}`}>Engineeration</h1>
+        {pad ? null : <p className="text-sm text-mute">Your daily drop of engineering.</p>}
       </div>
       <div className="w-full max-w-sm">
         <LoginForm keypadLength={pad} />

@@ -98,11 +98,11 @@ export function MorningNotification({ vapidPublicKey, onSubscribe, onUnsubscribe
 
   const canToggle = state === "on" || state === "off";
   return (
-    <Panel id="settings-morning" title="Morning notification" emoji="🔔" accent="var(--color-signal)">
-      <p className="text-sm text-ink/60">A notification each morning when your drop is ready.</p>
+    <Panel id="settings-morning" title="Morning notification" accent="var(--color-spark)">
+      <p className="max-w-[40ch] text-[15px] leading-snug text-mute">A notification each morning when your drop is ready.</p>
       {state !== "loading" && (
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <span role="status" className={`text-sm font-bold ${state === "on" ? "accent-text" : "text-ink/70"}`}>
+        <div className="mt-4 flex min-h-11 items-center justify-between gap-4">
+          <span role="status" className={`text-[15px] leading-snug ${state === "on" ? "text-[var(--accent)]" : canToggle ? "text-ink" : "text-mute"}`}>
             {canToggle ? (state === "on" ? "On" : "Off") : NOTES[state]}
           </span>
           {canToggle && (
@@ -113,15 +113,20 @@ export function MorningNotification({ vapidPublicKey, onSubscribe, onUnsubscribe
               aria-label="Morning notification"
               disabled={busy}
               onClick={toggle}
-              className={`press relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-60 ${state === "on" ? "accent-solid" : "bg-white/15"}`}
+              className="press relative grid h-11 w-[64px] shrink-0 place-items-center rounded-full disabled:opacity-60"
             >
-              <span aria-hidden="true" className={`absolute top-1 left-1 size-6 rounded-full bg-white shadow transition-transform motion-reduce:transition-none ${state === "on" ? "translate-x-6" : ""}`} />
+              {/* A luminous switch: the rail lights up and the knob throws the section's light. */}
+              <span aria-hidden="true" className={`absolute inset-x-1 top-1/2 h-8 -translate-y-1/2 rounded-full transition-colors duration-300 motion-reduce:transition-none ${state === "on" ? "bg-[color-mix(in_oklab,var(--accent)_38%,black)] shadow-[0_0_18px_-4px_var(--accent)]" : "bg-white/[0.14]"}`} />
+              <span
+                aria-hidden="true"
+                className={`absolute top-1/2 left-2 size-6 -translate-y-1/2 rounded-full bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${state === "on" ? "translate-x-6 shadow-[0_0_12px_2px_var(--accent)]" : ""}`}
+              />
             </button>
           )}
         </div>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-sm font-semibold text-[var(--color-wrong)]">
+        <p role="alert" className="mt-2 text-[14px] text-wrong">
           {error}
         </p>
       )}
