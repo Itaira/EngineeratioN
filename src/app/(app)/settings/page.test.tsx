@@ -10,6 +10,7 @@ vi.mock("@/app/actions/settings", () => ({
   saveMarkersAction: vi.fn(),
   saveSemesterStartAction: vi.fn(),
   rebuildTodayAction: vi.fn(),
+  rewriteTodayAction: vi.fn(),
 }));
 vi.mock("@/app/actions/push", () => ({ subscribePushAction: vi.fn(), unsubscribePushAction: vi.fn() }));
 vi.mock("@/app/login/actions", () => ({ logout: vi.fn() }));
@@ -27,22 +28,22 @@ beforeEach(() => {
 describe("settings page", () => {
   it("shows the mandatory courses only, with the current ones ticked", async () => {
     render(await SettingsPage());
-    const courses = screen.getByRole("region", { name: "My courses" });
+    const courses = screen.getByRole("region", { name: "הקורסים שלי" });
     expect(within(courses).getAllByRole("checkbox")).toHaveLength(25);
-    expect(within(courses).getByRole("checkbox", { name: "Harmonic Analysis" })).toBeChecked();
-    expect(within(courses).getByRole("checkbox", { name: "Physics Laboratory" })).not.toBeChecked();
-    expect(within(courses).queryByRole("checkbox", { name: "Communications" })).toBeNull();
+    expect(within(courses).getByRole("checkbox", { name: "אנליזה הרמונית" })).toBeChecked();
+    expect(within(courses).getByRole("checkbox", { name: "מעבדה בפיזיקה" })).not.toBeChecked();
+    expect(within(courses).queryByRole("checkbox", { name: "תקשורת" })).toBeNull();
   });
 
   it("prefills each marker from markerFor, and a saved one as saved, with the day he set it", async () => {
     await updateSettings(store, { markers: { "quantum-solid-state": 7 } });
     render(await SettingsPage());
-    const where = screen.getByRole("region", { name: "Where I am" });
-    const quantum = within(where).getByRole("group", { name: "Quantum Physics of Atoms and Solid State" });
+    const where = screen.getByRole("region", { name: "איפה אני בחומר" });
+    const quantum = within(where).getByRole("group", { name: "פיסיקה קוונטית של אטומים ומצב מוצק" });
     expect(within(quantum).getByRole("slider")).toHaveValue("7");
-    expect(quantum).toHaveTextContent(`Set by you on ${shortDay(israelDate())}`);
+    expect(quantum).toHaveTextContent(`קבעת ב${shortDay(israelDate())}`);
     expect(within(where).getAllByRole("slider")).toHaveLength(5);
-    expect(within(where).getAllByText("Estimated")).toHaveLength(4);
+    expect(within(where).getAllByText("הערכה")).toHaveLength(4);
   });
 
   it("shows this month's spend, today's count and today's drop sections", async () => {
@@ -50,22 +51,22 @@ describe("settings page", () => {
     await recordUsage(store, today, "ask", { input_tokens: 1_000_000, output_tokens: 0 });
     await store.set(KEYS.drop(today), { ...sampleDrop, date: today, wider: { status: "failed", error: "x" } });
     render(await SettingsPage());
-    expect(screen.getByRole("region", { name: "Spending" })).toHaveTextContent("$2.00 of $15");
-    expect(screen.getByRole("region", { name: "Spending" })).toHaveTextContent("1 of 30");
-    const drop = screen.getByRole("region", { name: "Today's drop" });
-    expect(within(drop).getByText("Wider World").closest("li")).toHaveTextContent("Failed");
-    expect(within(drop).getByRole("button", { name: "Repair today's drop" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "הוצאות" })).toHaveTextContent("$2.00 מתוך $15");
+    expect(screen.getByRole("region", { name: "הוצאות" })).toHaveTextContent("1 מתוך 30");
+    const drop = screen.getByRole("region", { name: "החבילה של היום" });
+    expect(within(drop).getByText("אופקים").closest("li")).toHaveTextContent("לא נבנה");
+    expect(within(drop).getByRole("button", { name: "תיקון החבילה של היום" })).toBeInTheDocument();
   });
 
   it("links back to Today", async () => {
     render(await SettingsPage());
-    expect(screen.getByRole("link", { name: "Back to Today" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "חזרה להיום" })).toHaveAttribute("href", "/");
   });
 
   it("passes the server's VAPID public key to the notification section, and says not configured without one", async () => {
     vi.stubEnv("VAPID_PUBLIC_KEY", "");
     render(await SettingsPage());
-    expect(await screen.findByText(/not configured yet/i)).toBeInTheDocument();
+    expect(await screen.findByText(/עוד לא הוגדרו/)).toBeInTheDocument();
     vi.unstubAllEnvs();
   });
 });

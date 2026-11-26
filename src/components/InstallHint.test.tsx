@@ -17,7 +17,7 @@ describe("InstallHint", () => {
   it("shows an Add to Home Screen line on iOS Safari outside standalone mode", () => {
     env(IPHONE_SAFARI, false);
     render(<InstallHint />);
-    expect(screen.getByRole("note")).toHaveTextContent(/add to home screen/i);
+    expect(screen.getByRole("note")).toHaveTextContent(/הוספה למסך הבית/);
   });
 
   it("shows nothing when already installed, or on other browsers", () => {
@@ -33,7 +33,7 @@ describe("InstallHint", () => {
     env(IPHONE_SAFARI, false);
     const user = userEvent.setup();
     const first = render(<InstallHint />);
-    await user.click(screen.getByRole("button", { name: /dismiss/i }));
+    await user.click(screen.getByRole("button", { name: "סגירה" }));
     expect(first.container).toBeEmptyDOMElement();
     expect(localStorage.getItem("engineeration:install-hint-dismissed")).toBe("1");
     first.unmount();

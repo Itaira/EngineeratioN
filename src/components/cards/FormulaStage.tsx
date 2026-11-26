@@ -3,6 +3,7 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { he } from "@/i18n/he";
 import { Bidi } from "./Bidi";
 import { Formula } from "./Formula";
 import { planSteps, splitFormula, splitPieces, type Step } from "./formula-steps";
@@ -40,7 +41,6 @@ function Caption({ step }: { step: Step }) {
 function CaptionLine({ step, on }: { step: Step; on: boolean }) {
   return (
     <p
-      dir="auto"
       className={`col-start-1 row-start-1 text-[19px] leading-snug tracking-[-0.01em] text-balance text-mute transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${on ? "" : "translate-y-2"}`}
       style={{ opacity: on ? 1 : 0 }}
     >
@@ -184,7 +184,7 @@ export function FormulaStage({ tex, text, title, gloss }: { tex: string; text: s
 
   return (
     <div className="flex min-h-full flex-col">
-      <p className="eyebrow">The idea</p>
+      <p className="eyebrow">{he.lesson.eyebrow.idea}</p>
 
       <div
         ref={stageRef}
@@ -259,10 +259,10 @@ export function FormulaStage({ tex, text, title, gloss }: { tex: string; text: s
         <button
           type="button"
           onClick={advance}
-          className="press -mx-2 -my-3.5 min-h-11 rounded-full px-2 text-left font-mono text-[11px] tracking-tight text-mute transition-colors hover:text-ink"
+          className="press -mx-2 -my-3.5 min-h-11 rounded-full px-2 text-start text-[12px] text-mute transition-colors hover:text-ink"
         >
-          {step === 0 ? "Tap the formula" : final ? "Tap to replay" : `${step} of ${total}`}
-          <span className="sr-only">{final ? ": replay it part by part" : step === 0 ? ": light its first part" : " parts lit: light the next part"}</span>
+          {step === 0 ? he.lesson.formula.tap : final ? he.lesson.formula.replay : he.lesson.formula.step(step, total)}
+          <span className="sr-only">{final ? he.lesson.formula.srReplay : step === 0 ? he.lesson.formula.srFirst : he.lesson.formula.srNext}</span>
         </button>
         <span aria-hidden="true" className="flex gap-1.5">
           {steps.map((_, k) => (

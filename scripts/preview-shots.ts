@@ -14,6 +14,10 @@
  * and put back at the end (also on failure), so every change the run makes (a completed section, a
  * quest marked done, a sample idea, a failed section) is undone. Sample values shown are listed in
  * REPORT-full.md.
+ *
+ * The app is Hebrew and right to left, so the lesson's cards run right to left: the Left arrow key goes
+ * forward and the Right arrow back. The captures use the Hebrew sample drop (`npm run seed`), and one
+ * capture plays the English fixture as a drop stored before the app went Hebrew.
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -23,7 +27,8 @@ import { createSessionToken, SESSION_COOKIE } from "../src/lib/auth/session";
 import { COURSES } from "../src/lib/curriculum";
 import { DEFAULT_COURSE_IDS } from "../src/lib/progress/types";
 import { israelDate } from "../src/lib/time";
-import { sampleDrop } from "../src/test/fixtures/sample-drop";
+import { sampleDrop as englishDrop } from "../src/test/fixtures/sample-drop";
+import { sampleDropHe as sampleDrop } from "../src/test/fixtures/sample-drop-he";
 
 // @next/env is CommonJS, so its named export is reached through the default import.
 nextEnv.loadEnvConfig(process.cwd(), true);
@@ -52,6 +57,10 @@ const dataFile = (key: string) => path.join(DATA, `${encodeURIComponent(key)}.js
 const DROP_FILE = dataFile(`drop:${date}`);
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The lesson's keys: the next card waits on the left. */
+const NEXT_KEY = "ArrowLeft";
+const BACK_KEY = "ArrowRight";
+const cardLabel = (i: number, n: number) => `כרטיס ${i} מתוך ${n}`;
 const problems: string[] = [];
 const notes: string[] = [];
 
@@ -225,7 +234,7 @@ async function todayAndLesson(browser: Browser) {
     await go(page, "/", 1500);
     const cdp = await page.createCDPSession();
     if (latency) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput: -1, uploadThroughput: -1 });
-    await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>("a")].find((a) => (a.textContent ?? "").startsWith("Start"))?.click());
+    await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>("a")].find((a) => (a.textContent ?? "").includes("מתחילים"))?.click());
     await frames(page, `09-launch${label}`, latency ? [120, 900, 1600, 2300, 3000] : [60, 220, 420, 700, 1100]);
     const landed = await page.evaluate(() => {
       const el = document.querySelector<HTMLElement>("[data-hook-object]");
@@ -268,13 +277,13 @@ async function todayAndLesson(browser: Browser) {
     if (card.type === "idea") {
       // The signature moment: each tap on the formula lights one term with its caption. Frame 0 is the
       // formula as it first paints (it is sized before paint, so it must not move).
-      const before = await page.evaluate(() => document.querySelector('section[aria-roledescription="card"]:not([aria-hidden]) .katex')?.getBoundingClientRect().width ?? 0);
+      const before = await page.evaluate(() => document.querySelector('section[aria-roledescription="כרטיס"]:not([aria-hidden]) .katex')?.getBoundingClientRect().width ?? 0);
       await wait(400);
-      const after = await page.evaluate(() => document.querySelector('section[aria-roledescription="card"]:not([aria-hidden]) .katex')?.getBoundingClientRect().width ?? 0);
+      const after = await page.evaluate(() => document.querySelector('section[aria-roledescription="כרטיס"]:not([aria-hidden]) .katex')?.getBoundingClientRect().width ?? 0);
       if (Math.abs(before - after) > 0.5) problems.push(`idea formula changed size after paint (${before} → ${after})`);
       for (let k = 1; k <= 5; k++) {
         const tapped = await page.evaluate(() => {
-          const stage = document.querySelector<HTMLElement>('section[aria-roledescription="card"]:not([aria-hidden]) [data-formula-stage]');
+          const stage = document.querySelector<HTMLElement>('section[aria-roledescription="כרטיס"]:not([aria-hidden]) [data-formula-stage]');
           stage?.click();
           return Boolean(stage);
         });
@@ -294,15 +303,31 @@ async function todayAndLesson(browser: Browser) {
       await frames(page, `10-lesson-${n}-quiz-answered`, [120, 500, 1100]);
     }
     if (i < spark.cards.length - 1) {
-      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press(NEXT_KEY);
       if (i === 0) await frames(page, "11-card-transition", [40, 110, 200, 380]);
       await wait(900);
     }
   }
   // The last card: Ask about this, opened.
-  await clickByText(page, "Ask about this", "button");
+  await clickByText(page, "לשאול על זה", "button");
   await wait(500);
   await shot(page, "10-lesson-09-ask-open");
+
+  // A drop stored before the app went Hebrew: its English lesson plays left to right inside the Hebrew
+  // player. Written under yesterday's date for the capture (`.data` is restored at the end).
+  const yesterday = new Date(Date.parse(`${date}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
+  put(`drop:${yesterday}`, { ...englishDrop, date: yesterday });
+  await go(page, `/lesson/${yesterday}/spark`, 900);
+  await shot(page, "15-legacy-english-hook");
+  await page.keyboard.press(NEXT_KEY);
+  await wait(900);
+  await shot(page, "15-legacy-english-idea");
+  for (let k = 0; k < 2; k++) await page.keyboard.press(NEXT_KEY);
+  await wait(900);
+  await shot(page, "15-legacy-english-plot");
+  const legacyDir = await page.evaluate(() => document.querySelector('section[aria-roledescription="כרטיס"]:not([aria-hidden])')?.closest("[dir]")?.getAttribute("dir"));
+  if (legacyDir !== "ltr") problems.push(`legacy English lesson is not left to right (dir=${legacyDir})`);
+  rmSync(dataFile(`drop:${yesterday}`), { force: true });
 
   await go(page, "/dev/widgets", 800);
   await shot(page, "20-widgets-full", true);
@@ -312,7 +337,7 @@ async function todayAndLesson(browser: Browser) {
   await go(page, "/", 500);
   await shot(page, "30-today-reduced-motion");
   await go(page, `/lesson/${date}/spark`, 300);
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press(NEXT_KEY);
   await wait(300);
   await shot(page, "31-lesson-reduced-motion");
   await page.browserContext().close();
@@ -338,8 +363,8 @@ async function screens(browser: Browser) {
   await wait(600);
   await shot(page, "52-founder");
   await shot(page, "52-founder-full", true);
-  await page.type("#founder-answer", "Soil-moisture probes in two greenhouses first.");
-  await clickByText(page, "Get pushback", "button");
+  await page.type("#founder-answer", "קודם חיישני לחות בשתי חממות, ואז ברזים לפי הנתונים.");
+  await clickByText(page, "לקבל ביקורת", "button");
   await wait(1200);
   await shot(page, "52b-founder-no-key");
 
@@ -357,7 +382,7 @@ async function screens(browser: Browser) {
   await page.evaluate(() => document.querySelector<HTMLElement>('button[data-state="dim"]')?.click());
   await wait(600);
   await shot(page, "56-map-sheet");
-  await clickByText(page, "Teach me this tomorrow", "button");
+  await clickByText(page, "ללמוד את זה מחר", "button");
   await wait(900);
   await shot(page, "56b-map-sheet-requested");
   await page.keyboard.press("Escape");
@@ -373,7 +398,7 @@ async function screens(browser: Browser) {
   await page.evaluate(() => document.querySelector("article")?.scrollIntoView({ block: "start" }));
   await wait(300);
   await shot(page, "58-quest-steps");
-  const status = async () => page.evaluate(() => document.querySelector<HTMLElement>('article button[aria-label^="Status"]')?.click());
+  const status = async () => page.evaluate(() => document.querySelector<HTMLElement>('article button[aria-label^="סטטוס"]')?.click());
   await status();
   await wait(500);
   await status();
@@ -385,30 +410,30 @@ async function screens(browser: Browser) {
   // Ideas: empty, composing, then sample ideas with pushback (preview only), delete confirm, stress-test.
   await go(page, "/ideas");
   await shot(page, "60-ideas-empty");
-  await clickByText(page, "New idea", "button");
-  await page.keyboard.type("Soil-moisture sensor kit for small greenhouses", { delay: 10 });
+  await clickByText(page, "רעיון חדש", "button");
+  await page.keyboard.type("ערכת חיישני לחות לחממות קטנות", { delay: 10 });
   await wait(300);
   await shot(page, "61-ideas-compose");
   put("ideas", [
     {
       id: "preview-2",
-      title: "The thirsty greenhouse",
-      body: "Moisture probes in two greenhouses first, valves on a timer as a fallback.\n(Sample answer, preview only.)",
+      title: "החממה הצמאה",
+      body: "קודם חיישני לחות בשתי חממות, וברזים עם טיימר כגיבוי.\n(תשובה לדוגמה, רק לתצוגה המקדימה.)",
       createdAt: `${date}T07:40:00.000Z`,
       source: "founder",
-      feedback: [{ at: `${date}T07:41:00.000Z`, text: "Sample pushback for the preview: who pays for the probes, the farmer or her co-op? Test that before you build anything." }],
+      feedback: [{ at: `${date}T07:41:00.000Z`, text: "ביקורת לדוגמה לתצוגה המקדימה: מי משלם על החיישנים, החקלאית או הקואופרטיב שלה? כדאי לבדוק את זה לפני שבונים משהו." }],
     },
-    { id: "preview-1", title: "Lab bench power meter", body: "Sample idea, preview only.", createdAt: `${date}T06:00:00.000Z`, source: "manual", feedback: [] },
+    { id: "preview-1", title: "מד הספק לשולחן המעבדה", body: "רעיון לדוגמה, רק לתצוגה המקדימה.", createdAt: `${date}T06:00:00.000Z`, source: "manual", feedback: [] },
   ]);
   await go(page, "/ideas");
   await shot(page, "62-ideas");
   await shot(page, "62-ideas-full", true);
-  await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("article button")].find((b) => b.textContent === "Delete")?.click());
+  await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("article button")].find((b) => b.textContent === "מחיקה")?.click());
   await wait(200);
   await page.evaluate(() => document.querySelectorAll("article")[1]?.scrollIntoView({ block: "center" }));
   await wait(400);
   await shot(page, "62b-ideas-delete-confirm");
-  await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("article button")].find((b) => (b.textContent ?? "").includes("Stress-test"))?.click());
+  await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("article button")].find((b) => (b.textContent ?? "").includes("מבחן לחץ"))?.click());
   await wait(1200);
   await shot(page, "62c-ideas-stress-no-key");
 
@@ -416,6 +441,12 @@ async function screens(browser: Browser) {
   await go(page, "/settings");
   await shot(page, "63-settings");
   await shot(page, "63-settings-full", true);
+  // "Rewrite today's drop" asks for a second tap: the first one turns it into the confirm.
+  await clickByText(page, "כתיבה מחדש של החבילה", "button");
+  await wait(250);
+  await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => (b.textContent ?? "").includes("הקישו שוב"))?.scrollIntoView({ block: "center" }));
+  await wait(300);
+  await shot(page, "63b-settings-rewrite-confirm");
   await go(page, "/archive");
   await shot(page, "64-archive");
   await go(page, `/archive/${date}`);
@@ -517,7 +548,7 @@ async function widths(browser: Browser) {
       await overflow(page, `${name} at ${label}`);
     }
     await go(page, `/lesson/${date}/spark`, 600);
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press(NEXT_KEY);
     await wait(900);
     await shot(page, `80-lesson-${label}`);
     await page.browserContext().close();
@@ -553,17 +584,18 @@ async function narrowAndReduced(browser: Browser) {
   if (!(await reduced.$('[role="dialog"]'))) problems.push("reduced motion: map sheet did not open");
   await shot(reduced, "90-reduced-map-sheet");
   await go(reduced, `/lesson/${date}/spark`, 300);
-  await reduced.keyboard.press("ArrowRight");
+  await reduced.keyboard.press(NEXT_KEY);
   await wait(200);
-  const card = await reduced.evaluate(() => document.querySelector('section[aria-roledescription="card"]:not([aria-hidden])')?.getAttribute("aria-label"));
-  if (card !== "Card 2 of 8") problems.push(`reduced motion: arrow key left the lesson on ${card}`);
+  const card = await reduced.evaluate(() => document.querySelector('section[aria-roledescription="כרטיס"]:not([aria-hidden])')?.getAttribute("aria-label"));
+  if (card !== cardLabel(2, 8)) problems.push(`reduced motion: the Left arrow left the lesson on ${card}`);
   await reduced.browserContext().close();
 }
 
 /**
- * 7. Keyboard only: passcode → Today → start the lesson → every card (the widget by its slider, the
- * quiz by its option) → Done → Map → a topic's sheet. At each stop it records whether the focused
- * element shows a visible focus ring, and flags anything that holds focus.
+ * 7. Keyboard only: passcode → Today → start the lesson → the reversed arrow keys (Left forward, Right
+ * back) → every card (the widget by its slider, the quiz by its option) → Done → Map → a topic's sheet.
+ * At each stop it records whether the focused element shows a visible focus ring, and flags anything
+ * that holds focus.
  */
 async function keyboard(browser: Browser) {
   const page = await newPage(browser, DESKTOP, false);
@@ -604,26 +636,43 @@ async function keyboard(browser: Browser) {
   await step("passcode typed on the keyboard opens Today", new URL(page.url()).pathname === "/");
   await shot(page, "95-keyboard-today");
 
-  await step("Tab reaches Start", await tabTo((n) => n.startsWith("Start")));
+  await step("Tab reaches Start (מתחילים)", await tabTo((n) => n.startsWith("מתחילים")));
   await shot(page, "95-keyboard-start-focused");
   await page.keyboard.press("Enter");
-  await page.waitForSelector('section[aria-roledescription="card"]');
+  await page.waitForSelector('section[aria-roledescription="כרטיס"]');
   await wait(1500);
   await step("Enter on Start opens the lesson", page.url().includes("/lesson/"));
+
+  // The cards run right to left: the Left arrow goes forward, the Right arrow back, and the Right
+  // arrow on the first card stays there.
+  const cardNow = () => page.evaluate(() => document.querySelector('section[aria-roledescription="כרטיס"]:not([aria-hidden])')?.getAttribute("aria-label"));
+  await page.keyboard.press(BACK_KEY);
+  await wait(500);
+  const stayed = (await cardNow()) === cardLabel(1, 8);
+  await page.keyboard.press(NEXT_KEY);
+  await wait(700);
+  const forward = (await cardNow()) === cardLabel(2, 8);
+  await page.keyboard.press(BACK_KEY);
+  await wait(700);
+  const backAgain = (await cardNow()) === cardLabel(1, 8);
+  await step("Left arrow goes to the next card, Right arrow back, and Right on the first card stays", stayed && forward && backAgain);
 
   const spark = sampleDrop.spark.status === "ok" ? sampleDrop.spark.data : null;
   for (const [i, card] of (spark?.cards ?? []).entries()) {
     if (card.type === "visual" && card.visual.kind === "widget") {
       const ok = await tabTo((n) => n === "RANGE", 20);
+      const before = await page.evaluate(() => (document.activeElement as HTMLInputElement).value);
       await page.keyboard.press("ArrowRight");
       await page.keyboard.press("ArrowRight");
+      const after = await page.evaluate(() => (document.activeElement as HTMLInputElement).value);
+      const stays = (await cardNow()) === cardLabel(i + 1, 8);
       await shot(page, "95-keyboard-widget");
-      await step("Tab reaches the widget's slider and arrows move it (the card stays)", ok);
+      await step("Tab reaches the widget's slider; Right raises it (an LTR island) and the card stays", ok && Number(after) > Number(before) && stays);
       await page.keyboard.press("Escape");
     }
     if (card.type === "idea") {
-      // The formula's keyboard control is the hint under it ("Tap the formula").
-      const ok = await tabTo((n) => n.startsWith("Tap the formula"), 20);
+      // The formula's keyboard control is the hint under it ("הקישו על הנוסחה").
+      const ok = await tabTo((n) => n.startsWith("הקישו על הנוסחה"), 20);
       await page.keyboard.press("Enter");
       await wait(300);
       await shot(page, "95-keyboard-formula");
@@ -639,33 +688,33 @@ async function keyboard(browser: Browser) {
     }
     if (i < (spark?.cards.length ?? 0) - 1) {
       // Focus may sit on a control (where arrows belong to it): move it to the Next pill and press it.
-      const ok = await tabTo((n) => n.startsWith("Next"), 30);
+      const ok = await tabTo((n) => n.startsWith("הבא"), 30);
       await page.keyboard.press("Enter");
       await wait(700);
       if (!ok) await step(`Tab reaches Next on card ${i + 1}`, ok);
     }
   }
-  const atLast = await page.evaluate(() => document.querySelector('section[aria-roledescription="card"]:not([aria-hidden])')?.getAttribute("aria-label"));
-  await step("Next walks through every card", atLast === `Card ${spark?.cards.length} of ${spark?.cards.length}`);
-  const done = await tabTo((n) => n.startsWith("Done"), 30);
+  const atLast = await page.evaluate(() => document.querySelector('section[aria-roledescription="כרטיס"]:not([aria-hidden])')?.getAttribute("aria-label"));
+  await step("Next (הבא) walks through every card", atLast === cardLabel(spark?.cards.length ?? 0, spark?.cards.length ?? 0));
+  const done = await tabTo((n) => n.startsWith("סיימתי"), 30);
   await page.keyboard.press("Enter");
   await wait(1500);
   await shot(page, "95-keyboard-done");
-  await step("Tab reaches Done and Enter completes the lesson", done && Boolean(await page.$('[aria-label="Lesson done"]')));
+  await step("Tab reaches Done (סיימתי) and Enter completes the lesson", done && Boolean(await page.$('[aria-label="השיעור הושלם"]')));
 
-  const back = await tabTo((n) => n.startsWith("Back to Today"), 30);
+  const back = await tabTo((n) => n.startsWith("חזרה להיום"), 30);
   await page.keyboard.press("Enter");
   await wait(1500);
   await step("Back to Today from the celebration", back && new URL(page.url()).pathname === "/");
-  const map = await tabTo((n) => n === "Map", 60);
+  const map = await tabTo((n) => n === "מפה", 60);
   await page.keyboard.press("Enter");
   await wait(1800);
   await step("Tab reaches the Map tab", map && page.url().includes("/map"));
-  const star = await tabTo((n) => n.includes("not lit yet"), 60);
+  const star = await tabTo((n) => n.includes("עוד לא נדלק"), 60);
   await page.keyboard.press("Enter");
   await wait(600);
   const dialog = await page.$('[role="dialog"]');
-  const closeFocused = (await focusInfo()).name === "Close";
+  const closeFocused = (await focusInfo()).name === "סגירה";
   await shot(page, "95-keyboard-map-sheet");
   await step("Tab reaches a dim star; Enter opens its sheet with focus on Close", star && Boolean(dialog) && closeFocused);
   const inside: boolean[] = [];
@@ -676,7 +725,7 @@ async function keyboard(browser: Browser) {
   await step("Tab stays inside the open sheet", inside.every(Boolean));
   await page.keyboard.press("Escape");
   await wait(300);
-  const returned = (await focusInfo()).name.includes("not lit yet");
+  const returned = (await focusInfo()).name.includes("עוד לא נדלק");
   await step("Escape closes the sheet and focus returns to the star", !(await page.$('[role="dialog"]')) && returned);
   notes.push(unseen.size === 0 ? "every focus stop showed a visible ring" : `no visible ring on: ${[...unseen].join(" | ")}`);
   await page.browserContext().close();

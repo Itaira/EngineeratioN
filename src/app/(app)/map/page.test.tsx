@@ -19,10 +19,10 @@ describe("map page", () => {
     await completeLesson(store, { date: "2026-11-20", section: "spark", today: "2026-11-20" });
     await requestTopic(store, "circuits-linear-systems/stability");
     render(await MapPage());
-    expect(screen.getByText(/of 395 topics lit/)).toHaveTextContent("1 of 395 topics lit");
-    const circuits = screen.getByRole("region", { name: "Circuits and Linear Systems" });
+    expect(screen.getByText(/מתוך 395 נושאים נדלקו/)).toHaveTextContent("1 מתוך 395 נושאים נדלקו");
+    const circuits = screen.getByRole("region", { name: "מעגלים ומערכות ליניאריות" });
     expect(within(circuits).getByText("1 / 12")).toBeInTheDocument();
-    expect(within(circuits).getByRole("link", { name: /Ohm and Kirchhoff/ })).toHaveAttribute("href", "/lesson/2026-11-20/spark");
-    expect(within(circuits).getByRole("button", { name: /Stability and Bode synthesis/ })).toHaveAttribute("data-state", "requested");
+    expect(within(circuits).getByRole("link", { name: /חוק אוהם וחוקי קירכהוף/ })).toHaveAttribute("href", "/lesson/2026-11-20/spark");
+    expect(within(circuits).getByRole("button", { name: /יציבות ותכנון לפי בודה/ })).toHaveAttribute("data-state", "requested");
   });
 });

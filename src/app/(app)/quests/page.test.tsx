@@ -18,8 +18,8 @@ describe("quests page", () => {
   it("lists the quests with their stored status and the done quest's resume line", async () => {
     await setQuestStatus(store, "seed/git-basics", "done");
     render(await QuestsPage());
-    expect(screen.getByRole("button", { name: /Done 1/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: new RegExp(`To do ${SEED_QUESTS.length - 1}`) })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /הושלם 1/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: new RegExp(`לביצוע ${SEED_QUESTS.length - 1}`) })).toBeInTheDocument();
     expect(screen.getByText(SEED_QUESTS[0].resumeBullet)).toBeInTheDocument();
   });
 });

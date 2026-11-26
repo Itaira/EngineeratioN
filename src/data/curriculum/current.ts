@@ -15,6 +15,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/inner-product-spaces",
         title: "Inner product and normed spaces",
+        titleHe: "מרחבי מכפלה פנימית ומרחבים נורמיים",
         unit: 1,
         brief: "Show that functions can be treated as vectors with lengths and angles, so geometry carries over to signals.",
         hebrewTerms: [
@@ -27,6 +28,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/orthogonal-projection",
         title: "Orthogonal systems and best approximation",
+        titleHe: "מערכות אורתוגונליות, היטל ניצב וקירוב טוב ביותר",
         unit: 1,
         brief: "Teach orthogonal projection as the closest-point rule, the idea behind every Fourier approximation.",
         hebrewTerms: [
@@ -39,6 +41,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/bessel-parseval",
         title: "Bessel, Riemann-Lebesgue and Parseval",
+        titleHe: "אי-שוויון בסל, הלמה של רימן-לבג ושוויון פרסבל",
         unit: 1,
         brief: "Explain closed orthogonal systems through Parseval's identity as energy conservation between a signal and its coefficients.",
         hebrewTerms: [
@@ -51,6 +54,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/fourier-series-basics",
         title: "Fourier series, real and complex forms",
+        titleHe: "טורי פורייה: הצורה הממשית והמרוכבת",
         unit: 2,
         brief: "Build a periodic signal out of sines and cosines, then show the same series in the compact complex-exponential form.",
         hebrewTerms: [
@@ -63,6 +67,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/dirichlet-convergence",
         title: "Dirichlet kernel and pointwise convergence",
+        titleHe: "גרעין דיריכלה והתכנסות נקודתית",
         unit: 2,
         brief: "Show how the partial sums become a convolution with the Dirichlet kernel, and why jumps leave the series at the midpoint.",
         hebrewTerms: [
@@ -75,6 +80,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/uniform-convergence-calculus",
         title: "Uniform convergence and term-by-term calculus",
+        titleHe: "התכנסות במידה שווה וגזירה ואינטגרציה איבר-איבר",
         unit: 2,
         brief: "Explain when you may differentiate or integrate a Fourier series term by term, and how smoothness decides how fast coefficients decay.",
         hebrewTerms: [
@@ -87,6 +93,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/series-convolution-variants",
         title: "Convolution theorem, sine and cosine series, other intervals",
+        titleHe: "משפט הקונבולוציה, טורי סינוסים וקוסינוסים וקטעים אחרים",
         unit: 2,
         brief: "Show that convolution turns into plain multiplication of coefficients, then adapt the series to even, odd and arbitrary-length intervals.",
         hebrewTerms: [
@@ -99,6 +106,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/fourier-transform-definition",
         title: "The Fourier transform and its function spaces",
+        titleHe: "התמרת פורייה ומרחבי הפונקציות שלה",
         unit: 3,
         brief: "Motivate the Fourier transform as the series of a signal whose period grows without limit, and say which function spaces it lives on.",
         hebrewTerms: [
@@ -110,6 +118,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/transform-properties",
         title: "Shift, scaling, modulation and derivatives",
+        titleHe: "הזזה, מתיחה, מודולציה וגזירה",
         unit: 3,
         brief: "Collect the transform's rules (shift, scale, modulate, differentiate) and show each one as a clear picture rather than a formula.",
         hebrewTerms: [
@@ -122,6 +131,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/inversion-plancherel",
         title: "Inversion formula and Plancherel",
+        titleHe: "נוסחת ההיפוך ונוסחת פלנשרל",
         unit: 3,
         brief: "Show that the transform can be undone and preserves energy, so the time and frequency views carry the same information.",
         hebrewTerms: [
@@ -133,6 +143,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "harmonic-analysis/transform-convolution-decay",
         title: "Convolution theorem and smoothness versus decay",
+        titleHe: "משפט הקונבולוציה והקשר בין חלקות לקצב דעיכה",
         unit: 3,
         brief: "Show convolution becoming multiplication in frequency, and how a smoother signal has a faster-decaying transform.",
         hebrewTerms: [
@@ -155,6 +166,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "complex-functions/complex-numbers",
         title: "The complex number field",
+        titleHe: "שדה המספרים המרוכבים",
         unit: 1,
         brief: "Show complex numbers as points in the plane where multiplying means rotating and scaling.",
         hebrewTerms: [
@@ -167,6 +179,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "complex-functions/sequences-topology",
         title: "Sequences and topology of the plane",
+        titleHe: "סדרות וטופולוגיה במישור המרוכב",
         unit: 2,
         brief: "Extend limits to the plane by measuring closeness with discs, and name the regions that later theorems need.",
         hebrewTerms: [
@@ -179,6 +192,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "complex-functions/analytic-functions",
         title: "Derivatives, analytic functions and Cauchy-Riemann",
+        titleHe: "נגזרת, פונקציות אנליטיות ומשוואות קושי-רימן",
         unit: 3,
         brief: "Explain why complex differentiability is far stricter than the real kind, and how the Cauchy-Riemann equations capture it.",
         hebrewTerms: [
@@ -191,6 +205,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "complex-functions/elementary-functions",
         title: "Elementary functions, logarithms and branches",
+        titleHe: "פונקציות אלמנטריות, לוגריתמים וענפים",
         unit: 4,
         brief: "Show the exponential as a spiral map and see why the logarithm has many values that must be cut into branches.",
         hebrewTerms: [
@@ -203,6 +218,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "complex-functions/contour-integration",
         title: "Complex integration and Cauchy's theorem",
+        titleHe: "אינטגרציה מרוכבת ומשפט קושי",
         unit: 5,
         brief: "Teach integrals along paths and why analytic functions give zero around a closed loop.",
         hebrewTerms: [
@@ -215,6 +231,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "complex-functions/cauchy-integral-formula",
         title: "Cauchy's integral formula and its consequences",
+        titleHe: "נוסחת האינטגרל של קושי ותוצאותיה",
         unit: 6,
         brief: "Show that boundary values fix everything inside, which yields Liouville's theorem and the fundamental theorem of algebra.",
         hebrewTerms: [
@@ -227,6 +244,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "complex-functions/power-series",
         title: "Power series and uniqueness",
+        titleHe: "טורי חזקות ויחידות",
         unit: 7,
         brief: "Explain radius of convergence and why analytic functions are exactly those equal to their power series.",
         hebrewTerms: [
@@ -239,6 +257,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "complex-functions/singularities",
         title: "Isolated singularities",
+        titleHe: "סינגולריות מבודדות",
         unit: 8,
         brief: "Sort the trouble spots of a function into removable, pole and essential, by how the function behaves near them.",
         hebrewTerms: [
@@ -251,6 +270,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "complex-functions/residue-theorem",
         title: "The residue theorem and real integrals",
+        titleHe: "משפט השאריות ואינטגרלים ממשיים",
         unit: 9,
         brief: "Show how a hard real integral becomes a sum of residues by closing the path in the complex plane.",
         hebrewTerms: [
@@ -274,6 +294,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/probability-space",
         title: "Probability spaces and Kolmogorov's axioms",
+        titleHe: "מרחבי הסתברות ואקסיומות קולמוגורוב",
         unit: 1,
         brief: "Build probability from sample space, events and three axioms, and see that every rule follows from them.",
         hebrewTerms: [
@@ -286,6 +307,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/combinatorics",
         title: "Counting and symmetric spaces",
+        titleHe: "קומבינטוריקה ומרחבי הסתברות סימטריים",
         unit: 1,
         brief: "Teach permutations, combinations and partitions as the counting tools behind equally likely outcomes.",
         hebrewTerms: [
@@ -297,6 +319,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/conditional-probability",
         title: "Conditional probability and Bayes' rule",
+        titleHe: "הסתברות מותנית וחוק בייס",
         unit: 2,
         brief: "Show how new information reshapes probabilities, using Bayes' rule on a test-result puzzle that surprises most people.",
         hebrewTerms: [
@@ -309,6 +332,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/discrete-distributions",
         title: "Discrete random variables",
+        titleHe: "משתנים מקריים בדידים",
         unit: 3,
         brief: "Tour the binomial, geometric and Poisson families as answers to different counting questions, and show Poisson approximating the binomial.",
         hebrewTerms: [
@@ -321,6 +345,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/continuous-variables",
         title: "Continuous variables, CDF and density",
+        titleHe: "משתנים מקריים רציפים: פונקציית התפלגות מצטברת וצפיפות",
         unit: 4,
         brief: "Explain why a continuous variable needs a density instead of point probabilities, and how the cumulative function ties both views together.",
         hebrewTerms: [
@@ -333,6 +358,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/exponential-normal",
         title: "Exponential, Poisson process and normal",
+        titleHe: "ההתפלגות המעריכית, תהליך פואסון וההתפלגות הנורמלית",
         unit: 5,
         brief: "Show the exponential as waiting time in a Poisson process, then meet the bell curve that appears everywhere.",
         hebrewTerms: [
@@ -345,6 +371,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/expectation-variance",
         title: "Expectation, variance and moments",
+        titleHe: "תוחלת, שונות ומומנטים",
         unit: 6,
         brief: "Summarise a distribution with its center and spread, and use Markov and Chebyshev to bound surprises without knowing the distribution.",
         hebrewTerms: [
@@ -357,6 +384,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/joint-covariance",
         title: "Joint distributions and covariance",
+        titleHe: "התפלגות משותפת ושונות משותפת",
         unit: 7,
         brief: "Describe two variables at once and measure how they move together with covariance and correlation.",
         hebrewTerms: [
@@ -369,6 +397,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/conditional-expectation",
         title: "Conditional expectation",
+        titleHe: "תוחלת מותנית",
         unit: 8,
         brief: "Show conditional expectation as the best guess given partial information, and use the law of total expectation to compute hard averages in steps.",
         hebrewTerms: [
@@ -380,6 +409,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/sums-of-variables",
         title: "Functions and sums of random variables",
+        titleHe: "פונקציות וסכומים של משתנים מקריים",
         unit: 9,
         brief: "Find the distribution of a transformed variable or a sum, and see how indicator variables turn hard counting into easy addition.",
         hebrewTerms: [
@@ -392,6 +422,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/limit-theorems",
         title: "Laws of large numbers and the central limit theorem",
+        titleHe: "חוקי המספרים הגדולים ומשפט הגבול המרכזי",
         unit: 10,
         brief: "Show why averages settle down and why sums of many small effects become a bell curve, whatever the starting distribution.",
         hebrewTerms: [
@@ -404,6 +435,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/sample-estimation",
         title: "Sample statistics and maximum likelihood",
+        titleHe: "סטטיסטיקות מדגם ושערוך נראות מרבית",
         unit: 11,
         brief: "Teach estimating unknown parameters from data, with maximum likelihood as picking the parameter that makes the data least surprising.",
         hebrewTerms: [
@@ -416,6 +448,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "probability-statistics/hypothesis-testing",
         title: "Introduction to hypothesis testing",
+        titleHe: "מבוא לבדיקת השערות",
         unit: 12,
         brief: "Explain testing a claim by asking how unlikely the data would be if the claim were true.",
         hebrewTerms: [
@@ -439,6 +472,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/photoelectric-qubit",
         title: "Photoelectric effect, qubits and the postulates",
+        titleHe: "האפקט הפוטואלקטרי, קיוביט והנחות היסוד",
         unit: 1,
         brief: "Start from light behaving as particles, then introduce the qubit as the smallest quantum system and the postulates built on it.",
         hebrewTerms: [
@@ -451,6 +485,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/schrodinger-bloch",
         title: "Schrödinger equation, unitary evolution and the Bloch sphere",
+        titleHe: "משוואת שרדינגר, התפתחות אוניטרית וכדור בלוך",
         unit: 2,
         brief: "Show time evolution as a rotation that keeps probabilities summing to one, visualised on the Bloch sphere.",
         hebrewTerms: [
@@ -463,6 +498,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/momentum-uncertainty",
         title: "Position, momentum and the uncertainty principle",
+        titleHe: "מקום, תנע ועקרון אי-הוודאות",
         unit: 3,
         brief: "Move from two levels to a continuum and show uncertainty as a property of waves, not of bad instruments.",
         hebrewTerms: [
@@ -475,6 +511,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/free-particle",
         title: "Free particle and wave packets",
+        titleHe: "חלקיק חופשי וחבילות גלים",
         unit: 4,
         brief: "Build a localized particle from plane waves and show why the packet moves at the group velocity.",
         hebrewTerms: [
@@ -487,6 +524,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/particle-in-box",
         title: "Particle in a box",
+        titleHe: "חלקיק בקופסה",
         unit: 5,
         brief: "Trap a particle between walls and watch quantised energy levels appear as standing waves.",
         hebrewTerms: [
@@ -499,6 +537,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/harmonic-oscillator",
         title: "Harmonic oscillator",
+        titleHe: "מתנד הרמוני",
         unit: 6,
         brief: "Solve the quantum spring with raising and lowering operators, which yields evenly spaced levels without solving a differential equation.",
         hebrewTerms: [
@@ -511,6 +550,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/angular-momentum",
         title: "Angular momentum",
+        titleHe: "תנע זוויתי",
         unit: 7,
         brief: "Show that angular momentum comes in discrete steps, and why only its size and one component can be known together.",
         hebrewTerms: [
@@ -522,6 +562,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/hydrogen-atom",
         title: "Central potential and the hydrogen atom",
+        titleHe: "פוטנציאל מרכזי ואטום המימן",
         unit: 8,
         brief: "Combine angular momentum with the Coulomb force to get the hydrogen spectrum that launched quantum theory.",
         hebrewTerms: [
@@ -534,6 +575,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/spin",
         title: "Spin and magnetic moment",
+        titleHe: "ספין ומומנט מגנטי",
         unit: 9,
         brief: "Treat spin as a qubit living on the Bloch sphere, tied to a magnetic moment you can actually measure.",
         hebrewTerms: [
@@ -545,6 +587,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/identical-particles",
         title: "Identical particles and the periodic table",
+        titleHe: "חלקיקים זהים והטבלה המחזורית",
         unit: 10,
         brief: "Show how fermions and bosons differ and how the Pauli exclusion principle explains the structure of the periodic table.",
         hebrewTerms: [
@@ -557,6 +600,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/bloch-kronig-penney",
         title: "Bloch's theorem and the Kronig-Penney model",
+        titleHe: "משפט בלוך ומודל קרונינג-פני",
         unit: 11,
         brief: "Show how a periodic potential forces wave functions into a repeating shape and opens gaps in the allowed energies.",
         hebrewTerms: [
@@ -569,6 +613,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/energy-bands",
         title: "Energy bands, effective mass and density of states",
+        titleHe: "פסי אנרגיה, מסה אפקטיבית וצפיפות מצבים",
         unit: 12,
         brief: "Explain how bands arise in a crystal and how effective mass lets electrons behave like free particles with a different mass.",
         hebrewTerms: [
@@ -581,6 +626,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "quantum-solid-state/fermi-dirac-bb84",
         title: "Fermi-Dirac statistics and quantum cryptography",
+        titleHe: "התפלגות פרמי-דירק והצפנה קוונטית",
         unit: 13,
         brief: "Fill the bands with the Fermi-Dirac distribution to count carriers, then end with BB84 and entanglement as quantum information in practice.",
         hebrewTerms: [
@@ -604,6 +650,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/circuit-laws",
         title: "What a circuit is: Ohm and Kirchhoff",
+        titleHe: "מהו מעגל: חוק אוהם וחוקי קירכהוף",
         unit: 1,
         brief: "Define a circuit as components joined by two conservation laws, voltage around loops and current at nodes.",
         hebrewTerms: [
@@ -616,6 +663,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/dc-analysis",
         title: "DC analysis: nodes, meshes and equivalents",
+        titleHe: "ניתוח במתח ישר: צמתים, לולאות ומעגלים שקולים",
         unit: 2,
         brief: "Teach node voltages, mesh currents and Thévenin equivalents as three ways to shrink a big circuit into a small one.",
         hebrewTerms: [
@@ -628,6 +676,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/ac-phasors-resonance",
         title: "AC steady state, impedance and resonance",
+        titleHe: "מצב מתמיד סינוסי, עכבה ותהודה",
         unit: 3,
         brief: "Use phasors to turn sinusoidal circuits into algebra, then see an RLC circuit ring at resonance.",
         hebrewTerms: [
@@ -640,6 +689,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/time-domain-circuits",
         title: "Time-domain response of first- and second-order circuits",
+        titleHe: "תגובה בזמן של מעגלים מסדר ראשון ושני",
         unit: 4,
         brief: "Show how a capacitor or inductor gives a circuit memory, producing exponential charging and, with two elements, oscillation.",
         hebrewTerms: [
@@ -652,6 +702,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/impulse-convolution",
         title: "Impulse response and convolution",
+        titleHe: "תגובה להלם וקונבולוציה",
         unit: 5,
         brief: "Show that knowing a system's response to one impulse tells you its response to any input, by convolution.",
         hebrewTerms: [
@@ -664,6 +715,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/laplace-transfer-function",
         title: "Laplace transform and the transfer function",
+        titleHe: "התמרת לפלס ופונקציית תמסורת",
         unit: 6,
         brief: "Use the Laplace transform to turn differential equations into algebra and read a circuit's behaviour from the poles and zeros of its transfer function.",
         hebrewTerms: [
@@ -677,6 +729,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/lti-systems",
         title: "Linear time-invariant systems",
+        titleHe: "מערכות לינאריות קבועות בזמן",
         unit: 7,
         brief: "Define linearity, time invariance and causality and show why together they let one function, the impulse response, describe a whole system.",
         hebrewTerms: [
@@ -689,6 +742,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/bode-frequency-response",
         title: "Frequency response and Bode diagrams",
+        titleHe: "תגובת תדר ודיאגרמות בודה",
         unit: 8,
         brief: "Read a system's gain and phase against frequency on a log scale, using the RC filter as the first worked example.",
         hebrewTerms: [
@@ -701,6 +755,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/stability",
         title: "Stability and Bode synthesis",
+        titleHe: "יציבות ותכנון לפי בודה",
         unit: 10,
         brief: "Show how pole locations decide whether a system settles or blows up, and how to design a response from a Bode plot.",
         hebrewTerms: [
@@ -713,6 +768,7 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/state-space",
         title: "State-space representation",
+        titleHe: "ייצוג במרחב המצב",
         unit: 11,
         brief: "Describe a system by the minimum memory it carries, turning any high-order equation into first-order matrix form.",
         hebrewTerms: [
@@ -725,18 +781,20 @@ export const CURRENT_COURSES: Course[] = [
       {
         id: "circuits-linear-systems/state-equations-solution",
         title: "Solving state equations and the Jordan case",
+        titleHe: "פתרון משוואות מצב וצורת ז׳ורדן",
         unit: 12,
         brief: "Solve the state equations in time with the matrix exponential and in frequency with Laplace, and see what repeated eigenvalues change.",
         hebrewTerms: [
           { en: "eigenvalue", he: "ערך עצמי" },
           { en: "matrix exponential", he: "אקספוננט של מטריצה" },
-          { en: "Jordan form", he: "צורת ג'ורדן" },
+          { en: "Jordan form", he: "צורת ז׳ורדן" },
         ],
         widgets: [],
       },
       {
         id: "circuits-linear-systems/mimo-systems",
         title: "Multi-input multi-output systems",
+        titleHe: "מערכות מרובות כניסות ויציאות",
         unit: 13,
         brief: "Extend transfer functions to matrices for several inputs and outputs, and show how to move between the different representations.",
         hebrewTerms: [

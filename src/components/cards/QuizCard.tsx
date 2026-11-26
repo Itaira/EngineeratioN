@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { he } from "@/i18n/he";
 import type { Card } from "@/lib/content/schema";
 import { TwoTone } from "../keynote/stage";
 import { Bidi } from "./Bidi";
@@ -16,7 +17,7 @@ const LINE: Record<OptionState, string> = {
 };
 
 function Mark({ state, letter }: { state: OptionState; letter: string }) {
-  const base = "relative grid size-8 shrink-0 place-items-center font-mono text-[14px]";
+  const base = "relative grid size-8 shrink-0 place-items-center text-[15px] font-medium";
   if (state === "correct")
     return (
       <span aria-hidden="true" className={`${base} text-correct`}>
@@ -63,12 +64,11 @@ export function QuizCard({
 
   return (
     <div className="flex min-h-full flex-col justify-center pb-2" style={answered ? ({ "--verdict": right ? "var(--color-correct)" : "var(--color-wrong)" } as CSSProperties) : undefined}>
-      <p className="eyebrow">Quick check</p>
+      <p className="eyebrow">{he.lesson.eyebrow.quiz}</p>
       {/* The question and the verdict share one place: answering swaps one for the other. */}
       <div className="relative mt-3 grid">
         <h2
-          dir="auto"
-          className={`col-start-1 row-start-1 text-[clamp(25px,7vw,29px)] leading-[1.12] font-semibold tracking-[-0.03em] text-balance transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${answered ? "-translate-y-2" : ""}`}
+          className={`col-start-1 row-start-1 text-[clamp(25px,7.2vw,30px)] leading-[1.18] font-bold tracking-[-0.012em] text-balance transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${answered ? "-translate-y-2" : ""}`}
           style={{ opacity: answered ? 0 : 1 }}
           aria-hidden={answered ? true : undefined}
         >
@@ -77,10 +77,10 @@ export function QuizCard({
         <div role="status" className="col-start-1 row-start-1 self-center">
           {answered && (
             <>
-              <span aria-hidden="true" className="glow-pool flare -top-10 -left-10 h-40 w-64" style={{ "--accent": "var(--verdict)" } as CSSProperties} />
-              <p className="rise relative text-[52px] leading-none font-bold tracking-[-0.05em]">
-                {right ? "Correct." : "Not quite."}
-                {!right && <span className="sr-only"> The answer is: {card.options[card.answerIndex]}</span>}
+              <span aria-hidden="true" className="glow-pool flare -top-10 -start-10 h-40 w-64" style={{ "--accent": "var(--verdict)" } as CSSProperties} />
+              <p className="rise relative text-[56px] leading-none font-extrabold tracking-[-0.025em]">
+                {right ? he.lesson.quiz.correct : he.lesson.quiz.wrong}
+                {!right && <span className="sr-only"> {he.lesson.quiz.answerIs} {card.options[card.answerIndex]}</span>}
               </p>
             </>
           )}
@@ -97,10 +97,10 @@ export function QuizCard({
               data-state={state}
               disabled={answered}
               onClick={() => onAnswer(i)}
-              className={`press flex min-h-[60px] w-full items-center gap-3 py-3 pr-2 text-left text-[17px] leading-snug tracking-[-0.01em] shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)] transition-[color,background-color] duration-500 disabled:cursor-default ${LINE[state]}`}
+              className={`press flex min-h-[60px] w-full items-center gap-3 py-3 pe-2 text-start text-[17px] leading-snug tracking-[-0.01em] shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)] transition-[color,background-color] duration-500 disabled:cursor-default ${LINE[state]}`}
             >
-              <Mark state={state} letter={String.fromCharCode(65 + i)} />
-              <span dir="auto" className="min-w-0 flex-1">
+              <Mark state={state} letter={he.lesson.quiz.letters[i] ?? String(i + 1)} />
+              <span className="min-w-0 flex-1">
                 <Bidi text={option} />
               </span>
             </button>
@@ -113,15 +113,15 @@ export function QuizCard({
           <div className="rise" style={{ animationDelay: "120ms" }}>
             {/* The teaching, never folded away: its first sentence in white, the rest in grey, at reading
                 size. Read once, as written, from the plain copy; the two-tone one is what is seen. */}
-            <p dir="auto" className="sr-only">
+            <p className="sr-only">
               {card.explanation}
             </p>
-            <p dir="auto" aria-hidden="true" className="text-[18px] leading-[1.42] tracking-[-0.01em] text-pretty">
+            <p aria-hidden="true" className="text-[18px] leading-[1.42] tracking-[-0.01em] text-pretty">
               <TwoTone text={card.explanation} />
             </p>
           </div>
         ) : (
-          <p className="font-mono text-[11px] tracking-tight text-mute">Pick an answer to continue.</p>
+          <p className="text-[13px] text-mute">{he.lesson.quiz.pick}</p>
         )}
       </div>
     </div>

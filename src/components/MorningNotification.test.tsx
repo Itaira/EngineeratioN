@@ -30,7 +30,7 @@ function view(vapidPublicKey: string | null = KEY) {
   return { onSubscribe, onUnsubscribe, user: userEvent.setup() };
 }
 
-const region = () => screen.getByRole("region", { name: "Morning notification" });
+const region = () => screen.getByRole("region", { name: "התראת בוקר" });
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -41,54 +41,54 @@ describe("MorningNotification", () => {
   it("explains itself in a line and says Off when not subscribed", async () => {
     browser();
     view();
-    expect(await screen.findByText("Off")).toBeInTheDocument();
-    expect(region()).toHaveTextContent(/each morning/i);
+    expect(await screen.findByText("כבויה")).toBeInTheDocument();
+    expect(region()).toHaveTextContent(/בכל בוקר/);
   });
 
   it("says it is not configured when there is no VAPID public key", async () => {
     browser();
     view(null);
-    expect(await screen.findByText(/not configured yet/i)).toBeInTheDocument();
+    expect(await screen.findByText(/עוד לא הוגדרו/)).toBeInTheDocument();
     expect(screen.queryByRole("switch")).toBeNull();
   });
 
   it("on iOS Safari outside standalone mode, says to add the app to the home screen first", async () => {
     browser({ ua: IPHONE_SAFARI, push: false });
     view();
-    expect(await screen.findByText(/add (the app|engineeration) to your home screen first/i)).toBeInTheDocument();
+    expect(await screen.findByText(/להוסיף את האפליקציה למסך הבית/)).toBeInTheDocument();
     expect(screen.queryByRole("switch")).toBeNull();
   });
 
   it("says not supported when the browser has no push", async () => {
     browser({ push: false });
     view();
-    expect(await screen.findByText(/not supported in this browser/i)).toBeInTheDocument();
+    expect(await screen.findByText(/לא תומך בהתראות/)).toBeInTheDocument();
   });
 
   it("says blocked when the permission is denied", async () => {
     browser({ permission: "denied" });
     view();
-    expect(await screen.findByText(/blocked in browser settings/i)).toBeInTheDocument();
+    expect(await screen.findByText(/חסומות בהגדרות הדפדפן/)).toBeInTheDocument();
     expect(screen.queryByRole("switch")).toBeNull();
   });
 
   it("turning on asks permission, subscribes with the key and saves the subscription", async () => {
     const { pushManager, Notification } = browser();
     const { onSubscribe, user } = view();
-    await user.click(await screen.findByRole("switch", { name: /morning notification/i }));
+    await user.click(await screen.findByRole("switch", { name: "התראת בוקר" }));
     await waitFor(() => expect(onSubscribe).toHaveBeenCalledWith({ endpoint: "https://push.example/1", keys: { p256dh: "p", auth: "a" } }));
     expect(Notification.requestPermission).toHaveBeenCalled();
     const arg = pushManager.subscribe.mock.calls[0][0];
     expect(arg.userVisibleOnly).toBe(true);
     expect(arg.applicationServerKey).toBeInstanceOf(Uint8Array);
-    expect(await screen.findByText("On")).toBeInTheDocument();
+    expect(await screen.findByText("פועלת")).toBeInTheDocument();
   });
 
   it("stays off and subscribes nothing when permission is refused", async () => {
     const { pushManager } = browser({ request: "denied" });
     const { onSubscribe, user } = view();
     await user.click(await screen.findByRole("switch"));
-    expect(await screen.findByText(/blocked in browser settings/i)).toBeInTheDocument();
+    expect(await screen.findByText(/חסומות בהגדרות הדפדפן/)).toBeInTheDocument();
     expect(pushManager.subscribe).not.toHaveBeenCalled();
     expect(onSubscribe).not.toHaveBeenCalled();
   });
@@ -96,11 +96,11 @@ describe("MorningNotification", () => {
   it("unsubscribes the browser and removes the saved endpoint when turned off", async () => {
     const { sub } = browser({ permission: "granted", existing: true });
     const { onUnsubscribe, user } = view();
-    expect(await screen.findByText("On")).toBeInTheDocument();
+    expect(await screen.findByText("פועלת")).toBeInTheDocument();
     await user.click(screen.getByRole("switch"));
     await waitFor(() => expect(onUnsubscribe).toHaveBeenCalledWith("https://push.example/1"));
     expect(sub.unsubscribe).toHaveBeenCalled();
-    expect(await screen.findByText("Off")).toBeInTheDocument();
+    expect(await screen.findByText("כבויה")).toBeInTheDocument();
   });
 
   it("undoes the browser subscription and shows an error when saving fails", async () => {
@@ -108,9 +108,9 @@ describe("MorningNotification", () => {
     const { onSubscribe, user } = view();
     onSubscribe.mockRejectedValue(new Error("nope"));
     await user.click(await screen.findByRole("switch"));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't turn on/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/לא הצלחנו להפעיל/);
     expect(sub.unsubscribe).toHaveBeenCalled();
-    expect(screen.getByText("Off")).toBeInTheDocument();
+    expect(screen.getByText("כבויה")).toBeInTheDocument();
   });
 
   it("removes an existing browser subscription before subscribing, so a changed key cannot leave it stuck", async () => {
@@ -124,11 +124,11 @@ describe("MorningNotification", () => {
       return fresh;
     });
     const { onSubscribe, onUnsubscribe, user } = view();
-    expect(await screen.findByText("Off")).toBeInTheDocument();
+    expect(await screen.findByText("כבויה")).toBeInTheDocument();
     await user.click(screen.getByRole("switch"));
     await waitFor(() => expect(onSubscribe).toHaveBeenCalledWith({ endpoint: "https://push.example/new", keys: { p256dh: "p2", auth: "a2" } }));
     expect(old.unsubscribe).toHaveBeenCalled();
     expect(onUnsubscribe).toHaveBeenCalledWith("https://push.example/old");
-    expect(await screen.findByText("On")).toBeInTheDocument();
+    expect(await screen.findByText("פועלת")).toBeInTheDocument();
   });
 });

@@ -39,67 +39,67 @@ describe("IdeaEditor", () => {
     view();
     expect(screen.getAllByRole("article").map((a) => a.getAttribute("aria-label"))).toEqual(["Solar bench", "Smart pot"]);
     expect(within(card("Solar bench")).getByText("Who maintains it?")).toBeInTheDocument();
-    expect(within(card("Smart pot")).getByText(/Founder Mode/)).toBeInTheDocument();
+    expect(within(card("Smart pot")).getByText(/ממצב יזם/)).toBeInTheDocument();
   });
 
   it("creates an idea and shows the returned list", async () => {
     const { onCreate, user } = view();
-    await user.click(screen.getByRole("button", { name: "New idea" }));
-    await user.type(screen.getByRole("textbox", { name: "Title" }), "Desk fan");
-    await user.type(screen.getByRole("textbox", { name: "A few lines" }), "Quiet");
-    await user.click(screen.getByRole("button", { name: "Save idea" }));
+    await user.click(screen.getByRole("button", { name: "רעיון חדש" }));
+    await user.type(screen.getByRole("textbox", { name: "כותרת" }), "Desk fan");
+    await user.type(screen.getByRole("textbox", { name: "כמה שורות" }), "Quiet");
+    await user.click(screen.getByRole("button", { name: "שמירת הרעיון" }));
     expect(onCreate).toHaveBeenCalledWith("Desk fan", "Quiet");
     expect(await screen.findByRole("article", { name: "Desk fan" })).toBeInTheDocument();
   });
 
   it("does not save an idea without a title", async () => {
     const { onCreate, user } = view();
-    await user.click(screen.getByRole("button", { name: "New idea" }));
-    await user.type(screen.getByRole("textbox", { name: "Title" }), "   ");
-    expect(screen.getByRole("button", { name: "Save idea" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "רעיון חדש" }));
+    await user.type(screen.getByRole("textbox", { name: "כותרת" }), "   ");
+    expect(screen.getByRole("button", { name: "שמירת הרעיון" })).toBeDisabled();
     expect(onCreate).not.toHaveBeenCalled();
   });
 
   it("edits an idea in place", async () => {
     const { onUpdate, user } = view();
-    await user.click(within(card("Solar bench")).getByRole("button", { name: "Edit" }));
-    const title = within(card("Solar bench")).getByRole("textbox", { name: "Title" });
+    await user.click(within(card("Solar bench")).getByRole("button", { name: "עריכה" }));
+    const title = within(card("Solar bench")).getByRole("textbox", { name: "כותרת" });
     await user.clear(title);
     await user.type(title, "Solar bench v2");
-    await user.click(within(card("Solar bench")).getByRole("button", { name: "Save" }));
+    await user.click(within(card("Solar bench")).getByRole("button", { name: "שמירה" }));
     expect(onUpdate).toHaveBeenCalledWith("b", "Solar bench v2", "Solar bench body");
     expect(await screen.findByRole("article", { name: "Solar bench v2" })).toBeInTheDocument();
   });
 
   it("deletes only on a second tap of the same button", async () => {
     const { onDelete, user } = view();
-    await user.click(within(card("Solar bench")).getByRole("button", { name: "Delete" }));
+    await user.click(within(card("Solar bench")).getByRole("button", { name: "מחיקה" }));
     expect(onDelete).not.toHaveBeenCalled();
-    await user.click(within(card("Solar bench")).getByRole("button", { name: "Tap again to delete" }));
+    await user.click(within(card("Solar bench")).getByRole("button", { name: "הקישו שוב למחיקה" }));
     expect(onDelete).toHaveBeenCalledWith("b");
     expect(await screen.findAllByRole("article")).toHaveLength(1);
   });
 
   it("stress-tests an idea and shows the pushback under it", async () => {
     const { onStressTest, user } = view();
-    await user.click(within(card("Smart pot")).getByRole("button", { name: "Stress-test" }));
+    await user.click(within(card("Smart pot")).getByRole("button", { name: "מבחן לחץ" }));
     expect(onStressTest).toHaveBeenCalledWith("a");
     expect(await within(card("Smart pot")).findByText("Test the price first.")).toBeInTheDocument();
   });
 
   it.each([
-    ["daily-cap", "You've used today's 30 questions"],
-    ["monthly-ceiling", "Paused to stay under your $15 monthly limit"],
-    ["no-api-key", "No API key is set yet"],
-    ["error", /Couldn't stress-test/],
+    ["daily-cap", "השתמשת בכל 30 השאלות של היום"],
+    ["monthly-ceiling", "מושהה כדי לא לעבור את המגבלה החודשית של 15 דולר"],
+    ["no-api-key", "עדיין לא הוגדר מפתח API"],
+    ["error", /מבחן הלחץ לא הצליח/],
   ] as const)("explains a %s refusal", async (reason, text) => {
     const { user } = view({ onStressTest: vi.fn().mockResolvedValue({ ok: false, reason }) });
-    await user.click(within(card("Smart pot")).getByRole("button", { name: "Stress-test" }));
+    await user.click(within(card("Smart pot")).getByRole("button", { name: "מבחן לחץ" }));
     expect(await within(card("Smart pot")).findByRole("alert")).toHaveTextContent(text);
   });
 
   it("shows an empty state with no ideas", () => {
     view({ ideas: [] });
-    expect(screen.getByText(/No ideas yet/)).toBeInTheDocument();
+    expect(screen.getByText(/עוד אין רעיונות/)).toBeInTheDocument();
   });
 });

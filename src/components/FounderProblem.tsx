@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import type { FounderResult } from "@/app/actions/founder";
-import { Bidi } from "./cards/Bidi";
+import { he } from "@/i18n/he";
+import { Bidi, dirOf } from "./cards/Bidi";
 import { IconArrowRight, Spinner } from "./keynote/icons";
 import { Luminous } from "./keynote/Luminous";
 import { sectionDrawing } from "./keynote/objects";
@@ -26,14 +27,14 @@ type Props = {
 
 const FAILURE: Record<Extract<FounderResult, { ok: false }>["reason"], string> = {
   ...PAUSE_MESSAGES,
-  error: "Couldn't get pushback just now. Your answer is still here, try again.",
-  "already-answered": "You already answered this one. Your answer and its pushback are in Ideas.",
+  error: he.founder.error,
+  "already-answered": he.founder.alreadyAnswered,
 };
 
 function IdeasLink() {
   return (
     <Link href="/ideas" className={`${PILL_INK} mt-7`}>
-      See it in Ideas
+      {he.founder.seeInIdeas}
       <IconArrowRight className="size-[18px]" />
     </Link>
   );
@@ -41,26 +42,26 @@ function IdeasLink() {
 
 /**
  * The problem as a launch: the spark-gap object over an ember glow, its name as a statement, the
- * situation in two tones, and the question set apart as the thing to answer. Kept in the left column
- * on a wide screen, beside the answer.
+ * situation in two tones, and the question set apart as the thing to answer. Kept in the start (right)
+ * column on a wide screen, beside the answer.
  */
 export function ProblemStage({ title, scenario, question }: Pick<Props, "title" | "scenario" | "question">) {
   return (
     <section className="relative">
-      <div aria-hidden="true" className="relative -ml-8 h-[130px] w-[230px] lg:h-[170px] lg:w-[300px]">
+      <div aria-hidden="true" className="relative -ms-8 h-[130px] w-[230px] lg:h-[170px] lg:w-[300px]">
         <span className="glow-pool breathe inset-x-[22%] inset-y-[18%] opacity-90" />
         <Luminous drawing={sectionDrawing("founder")} className="size-full" litClassName="power-on" />
       </div>
-      <h1 dir="auto" className="mt-1 text-[clamp(42px,12.4vw,56px)] leading-[0.96] font-bold tracking-[-0.048em] text-balance lg:text-[68px]">
+      <h1 dir={dirOf(title)} className="mt-1 text-[clamp(44px,13vw,58px)] leading-[1.02] font-extrabold tracking-[-0.022em] text-balance lg:text-[72px]">
         <Stated text={title} />
       </h1>
-      <p dir="auto" className="mt-5 max-w-[34ch] text-[17px] leading-[1.45] tracking-[-0.01em]">
+      <p dir={dirOf(scenario)} className="mt-5 max-w-[34ch] text-[17px] leading-[1.5]">
         <TwoTone text={scenario} />
       </p>
       <div className="mt-9">
         {/* The arc of the spark gap, as a rule: the question is the gap to jump. */}
         <span aria-hidden="true" className="block h-[2px] w-14 rounded-full bg-founder shadow-[0_0_14px_2px_var(--color-founder)]" />
-        <p dir="auto" className="mt-5 text-[clamp(28px,8.2vw,34px)] leading-[1.08] font-bold tracking-[-0.04em] text-balance">
+        <p dir={dirOf(question)} className="mt-5 text-[clamp(28px,8.4vw,35px)] leading-[1.14] font-extrabold tracking-[-0.015em] text-balance">
           <Bidi text={question} />
         </p>
       </div>
@@ -97,13 +98,13 @@ export function FounderProblem({ title, scenario, question, answered, submit }: 
 
       <div className="mt-10 lg:sticky lg:top-24 lg:mt-[170px]">
         {pushback !== null ? (
-          <section aria-label="Pushback" className="relative">
-            <span aria-hidden="true" className="glow-pool flare -top-10 -left-10 h-40 w-56 opacity-70" />
-            <p className="relative flex items-center gap-3 font-mono text-[12px] tracking-tight text-founder">
-              <span>Pushback</span>
+          <section aria-label={he.founder.pushback} className="relative">
+            <span aria-hidden="true" className="glow-pool flare -top-10 -start-10 h-40 w-56 opacity-70" />
+            <p className="relative flex items-center gap-3 text-[13px] font-medium text-founder">
+              <span>{he.founder.pushback}</span>
               <AiLabel />
             </p>
-            <div dir="auto" className="relative mt-3 flex flex-col gap-4 text-[20px] leading-[1.4] tracking-[-0.015em]">
+            <div dir={dirOf(pushback)} className="relative mt-3 flex flex-col gap-4 text-[20px] leading-[1.5]">
               {pushback
                 .split(/\n\s*\n/)
                 .filter((p) => p.trim())
@@ -117,15 +118,15 @@ export function FounderProblem({ title, scenario, question, answered, submit }: 
           </section>
         ) : answered ? (
           <section>
-            <p className="text-[26px] leading-[1.1] font-semibold tracking-[-0.03em]">
-              You already answered this one. <span className="tone-quiet">Your answer and the pushback are saved in Ideas.</span>
+            <p className="text-[27px] leading-[1.15] font-bold tracking-[-0.012em]">
+              {he.founder.answeredLead} <span className="tone-quiet">{he.founder.answeredQuiet}</span>
             </p>
             <IdeasLink />
           </section>
         ) : (
           <form onSubmit={send} className="flex flex-col gap-3">
             <label htmlFor="founder-answer" className="text-[15px] text-mute">
-              Your answer
+              {he.founder.answerLabel}
             </label>
             <textarea
               id="founder-answer"
@@ -134,7 +135,7 @@ export function FounderProblem({ title, scenario, question, answered, submit }: 
               maxLength={MAX_ANSWER}
               rows={6}
               dir="auto"
-              placeholder="Two lines is plenty. What would you do first?"
+              placeholder={he.founder.placeholder}
               className={`${FIELD} min-h-40 resize-none rounded-3xl p-5 leading-snug`}
             />
             <div className="flex min-h-5 items-start justify-between gap-3">
@@ -145,13 +146,13 @@ export function FounderProblem({ title, scenario, question, answered, submit }: 
                   </span>
                 )}
               </span>
-              <span className="shrink-0 font-mono text-[12px] tracking-tight text-mute tabular-nums">
+              <span dir="ltr" className="shrink-0 font-mono text-[12px] tracking-tight text-mute tabular-nums">
                 {answer.length}/{MAX_ANSWER}
               </span>
             </div>
             <button type="submit" disabled={sending || !answer.trim()} className={`${PILL_INK} mt-2 self-start`}>
               {sending && <Spinner />}
-              {sending ? "Thinking…" : "Get pushback"}
+              {sending ? he.common.thinking : he.founder.send}
             </button>
           </form>
         )}

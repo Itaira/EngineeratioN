@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { Bidi } from "./cards/Bidi";
+import { he } from "@/i18n/he";
+import { Bidi, dirOf } from "./cards/Bidi";
 import { IconAsk, IconClose } from "./keynote/icons";
 import { AiLabel, FIELD } from "./keynote/stage";
 import { PAUSE_MESSAGES } from "./pause-messages";
@@ -25,7 +26,7 @@ const MAX_HISTORY_CONTENT = 2000;
 
 const PROBLEM_TEXT: Record<Problem, string> = {
   ...PAUSE_MESSAGES,
-  error: "Couldn't get an answer. Try again in a moment.",
+  error: he.ask.error,
 };
 
 /**
@@ -93,22 +94,22 @@ export function AskBox({ date, section, gate }: AskBoxProps) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="press -ml-2 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[15px] font-medium tracking-[-0.01em] text-mute transition-colors hover:text-ink"
+          className="press -ms-2 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[15px] font-medium text-mute transition-colors hover:text-ink"
         >
           <IconAsk className="size-[18px] text-[var(--accent)]" />
-          Ask about this
+          {he.ask.open}
         </button>
       ) : (
-        <section aria-label="Ask about this" className="flex max-h-[45dvh] flex-col gap-3 rounded-[26px] bg-[#0b0b0c] p-4 pt-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]">
+        <section aria-label={he.ask.title} className="flex max-h-[45dvh] flex-col gap-3 rounded-[26px] bg-[#0b0b0c] p-4 pt-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[13px] font-medium text-ink">Ask about this</h2>
+            <h2 className="text-[13px] font-medium text-ink">{he.ask.title}</h2>
             <span className="flex items-center gap-2">
-              {remaining !== null && !paused && <span className="font-mono text-[11px] tracking-tight text-mute">{remaining} left today</span>}
+              {remaining !== null && !paused && <span className="text-[12px] text-mute">{he.ask.left(remaining)}</span>}
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close questions"
-                className="press -mr-2 grid size-11 place-items-center rounded-full text-mute hover:text-ink"
+                aria-label={he.ask.close}
+                className="press -me-2 grid size-11 place-items-center rounded-full text-mute hover:text-ink"
               >
                 <IconClose className="size-4" strokeWidth={1.8} />
               </button>
@@ -119,12 +120,12 @@ export function AskBox({ date, section, gate }: AskBoxProps) {
             <div className="min-h-0 flex-1 space-y-3 overflow-y-auto select-text" aria-live="polite">
               {messages.map((m, i) =>
                 m.role === "user" ? (
-                  <p key={i} dir="auto" className="text-[14px] text-mute">
+                  <p key={i} dir={dirOf(m.content)} className="text-[14px] text-mute">
                     <Bidi text={m.content} />
                   </p>
                 ) : (
                   <div key={i}>
-                    <p dir="auto" className="text-[16px] leading-snug whitespace-pre-wrap text-ink">
+                    <p dir={dirOf(m.content)} className="text-[16px] leading-snug whitespace-pre-wrap text-ink">
                       <Bidi text={m.content} />
                     </p>
                     <AiLabel className="mt-1.5" />
@@ -133,11 +134,11 @@ export function AskBox({ date, section, gate }: AskBoxProps) {
               )}
               {pending && (
                 <>
-                  <p dir="auto" className="text-[14px] text-mute">
+                  <p dir={dirOf(pending.question)} className="text-[14px] text-mute">
                     <Bidi text={pending.question} />
                   </p>
-                  <p dir="auto" className="text-[16px] leading-snug whitespace-pre-wrap text-ink">
-                    {pending.answer ? <Bidi text={pending.answer} /> : <span className="text-mute">Thinking…</span>}
+                  <p dir={dirOf(pending.answer)} className="text-[16px] leading-snug whitespace-pre-wrap text-ink">
+                    {pending.answer ? <Bidi text={pending.answer} /> : <span className="text-mute">{he.common.thinking}</span>}
                   </p>
                   {pending.answer && <AiLabel className="-mt-1.5" />}
                 </>
@@ -164,8 +165,8 @@ export function AskBox({ date, section, gate }: AskBoxProps) {
                 maxLength={MAX_QUESTION}
                 rows={2}
                 dir="auto"
-                aria-label="Your question"
-                placeholder="What are you wondering?"
+                aria-label={he.ask.label}
+                placeholder={he.ask.placeholder}
                 className={`${FIELD} min-h-12 min-w-0 flex-1 resize-none px-3 py-2.5 text-[16px]`}
               />
               <button
@@ -173,7 +174,7 @@ export function AskBox({ date, section, gate }: AskBoxProps) {
                 disabled={!question.trim() || pending !== null}
                 className="press h-12 shrink-0 rounded-full bg-ink px-5 text-[15px] font-semibold text-black disabled:opacity-40"
               >
-                Ask
+                {he.ask.send}
               </button>
             </form>
           )}

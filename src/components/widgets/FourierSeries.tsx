@@ -2,10 +2,11 @@
 
 import { useMemo } from "react";
 import { fourierPartial, type Wave } from "@/lib/widgets/math";
+import { he } from "@/i18n/he";
 import { WIDGETS } from "@/lib/widgets/registry";
-import { Chart, Controls, ParamSlider, Readout, Segmented, Trace, faintTrace, linspace, toPoints, type WidgetProps } from "./parts";
+import { Chart, Controls, Ltr, ParamSlider, Readout, Segmented, Trace, faintTrace, linspace, toPoints, type WidgetProps } from "./parts";
 
-const WAVES = ["Square", "Sawtooth", "Triangle"] as const;
+const WAVES = he.widgets.waves;
 const PI = Math.PI;
 const T_END = 4 * PI; // two periods
 const MAX_TERMS = WIDGETS["fourier-series"].params.harmonics.max;
@@ -44,7 +45,7 @@ function Spectrum({ wave, harmonics }: { wave: Wave; harmonics: number }) {
   const lastN = line(wave, MAX_TERMS).n;
   const x = (n: number) => 30 + ((n - 1) / (lastN - 1)) * (W - 44);
   return (
-    <svg viewBox={`0 0 ${W} 68`} role="img" aria-label={`Spectrum: ${harmonics} harmonic${harmonics === 1 ? "" : "s"} added`} className="mt-1 block h-auto w-full overflow-visible">
+    <svg viewBox={`0 0 ${W} 68`} role="img" aria-label={he.widgets.spectrum(he.widgets.harmonics(harmonics))} className="mt-1 block h-auto w-full overflow-visible">
       <line x1={30} y1={base} x2={W - 14} y2={base} stroke="currentColor" className="text-ink/[0.14]" />
       {Array.from({ length: MAX_TERMS }, (_, i) => {
         const { n, height } = line(wave, i + 1);
@@ -72,7 +73,7 @@ function Spectrum({ wave, harmonics }: { wave: Wave; harmonics: number }) {
           {lastN}
         </text>
         <text x={(30 + W - 14) / 2} y={base + 14} textAnchor="middle">
-          harmonic
+          {he.widgets.harmonic}
         </text>
       </g>
     </svg>
@@ -93,12 +94,12 @@ export function FourierSeries(props: WidgetProps) {
     [wave, harmonics],
   );
   const name = WAVES[wave];
-  const count = `${harmonics} harmonic${harmonics === 1 ? "" : "s"}`;
+  const count = he.widgets.harmonics(harmonics);
 
   return (
     <>
       <Chart
-        label={`${name} wave and the sum of its first ${count}`}
+        label={he.widgets.fourierChart(name, count)}
         x={[0, T_END]}
         y={[-1.45, 1.45]}
         xTicks={[
@@ -125,10 +126,10 @@ export function FourierSeries(props: WidgetProps) {
       </Chart>
       <Spectrum wave={wave} harmonics={harmonics} />
       <Readout>
-        {count} · {name} wave
+        <Ltr>{harmonics}</Ltr> {he.widgets.harmonicWord(harmonics)} · {he.widgets.waveName(name)}
       </Readout>
       <Controls>
-        <Segmented label="Wave" options={WAVES} value={wave} onChange={(v) => props.set("wave", v)} />
+        <Segmented label={he.widgets.wave} options={WAVES} value={wave} onChange={(v) => props.set("wave", v)} />
         <ParamSlider widget="fourier-series" name="harmonics" big {...props} />
       </Controls>
     </>

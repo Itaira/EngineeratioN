@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import { sig } from "@/lib/widgets/format";
 import { aliasHz } from "@/lib/widgets/math";
-import { Chart, Controls, ParamSlider, Readout, Trace, faintTrace, linspace, toPoints, type WidgetProps } from "./parts";
+import { he } from "@/i18n/he";
+import { Chart, Controls, Ltr, ParamSlider, Readout, Trace, faintTrace, linspace, toPoints, type WidgetProps } from "./parts";
 
 const TS = linspace(0, 1, 600); // one second
 
@@ -21,12 +22,12 @@ export function SamplingAliasing(props: WidgetProps) {
   const traced = useMemo(() => TS.map((t): [number, number] => [t, sign * Math.sin(2 * Math.PI * apparent * t)]), [sign, apparent]);
   const samples = Array.from({ length: Math.floor(fs) + 1 }, (_, n): [number, number] => [n / fs, Math.sin((2 * Math.PI * f * n) / fs)]);
 
-  const verdict = f > fs / 2 ? "aliased (f > fs/2)" : f === fs / 2 ? "at the Nyquist limit" : "not aliased";
+  const verdict = f > fs / 2 ? he.widgets.aliased : f === fs / 2 ? he.widgets.nyquist : he.widgets.notAliased;
 
   return (
     <>
       <Chart
-        label={`A ${sig(f)} Hz sine sampled at ${sig(fs)} Hz appears as ${sig(apparent)} Hz`}
+        label={he.widgets.samplingChart(sig(f), sig(fs), sig(apparent))}
         height={170}
         x={[0, 1]}
         y={[-1.3, 1.3]}
@@ -40,8 +41,8 @@ export function SamplingAliasing(props: WidgetProps) {
           { at: 0, label: "0" },
           { at: 1, label: "1" },
         ]}
-        xLabel="time (s)"
-        yLabel="signal"
+        xLabel={he.widgets.timeAxis}
+        yLabel={he.widgets.signalAxis}
       >
         {(s) => (
           <>
@@ -57,7 +58,7 @@ export function SamplingAliasing(props: WidgetProps) {
         )}
       </Chart>
       <Readout>
-        Appears as {sig(apparent)} Hz · {verdict}
+        {he.widgets.appearsAs} <Ltr>{`${sig(apparent)} Hz`}</Ltr> · {verdict}
       </Readout>
       <Controls>
         <ParamSlider widget="sampling-aliasing" name="signal_hz" {...props} />

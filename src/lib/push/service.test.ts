@@ -86,7 +86,7 @@ describe("notifyDropReady", () => {
     await notifyDropReady(store, sampleDrop, send);
     if (sampleDrop.spark.status !== "ok") throw new Error("fixture");
     expect(send).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(send.mock.calls[0][1])).toEqual({ title: "Today's drop is ready", body: sampleDrop.spark.data.title, url: "/" });
+    expect(JSON.parse(send.mock.calls[0][1])).toEqual({ title: "החבילה של היום מוכנה", body: sampleDrop.spark.data.title, url: "/" });
   });
 
   it("uses the generic body when Spark did not build", async () => {
@@ -94,7 +94,7 @@ describe("notifyDropReady", () => {
     await saveSubscription(store, sub(1));
     const send = vi.fn<PushSender>(async () => {});
     await notifyDropReady(store, { ...sampleDrop, spark: { status: "failed", error: "x" } }, send);
-    expect(JSON.parse(send.mock.calls[0][1]).body).toBe("Your daily drop is here");
+    expect(JSON.parse(send.mock.calls[0][1]).body).toBe("יש לך חומר חדש ללמוד");
   });
 
   it("returns 0 without subscriptions", async () => {

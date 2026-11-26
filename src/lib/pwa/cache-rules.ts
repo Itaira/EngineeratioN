@@ -5,7 +5,7 @@
  */
 
 /** Bump to retire every older cache: `activate` deletes caches that start with CACHE_PREFIX but are not this one. */
-export const CACHE_VERSION = "engineeration-v2";
+export const CACHE_VERSION = "engineeration-v3";
 export const CACHE_PREFIX = "engineeration-";
 /** Paths (and everything under them) the worker never touches. */
 export const NEVER_CACHE = ["/api", "/login"] as const;

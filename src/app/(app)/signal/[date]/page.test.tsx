@@ -24,10 +24,10 @@ describe("signal page", () => {
     render(await open("2026-11-26"));
     expect(screen.getAllByRole("article")).toHaveLength(5);
     expect(screen.getByText("New AI accelerator doubles efficiency per watt")).toBeInTheDocument();
-    expect(screen.getByText("Chips")).toBeInTheDocument();
+    expect(screen.getByText("שבבים")).toBeInTheDocument();
     expect(screen.getByText(/does about twice the work/)).toBeInTheDocument();
     expect(screen.getByText(/decide how fast AI can grow/)).toBeInTheDocument();
-    const link = screen.getAllByRole("link", { name: /Read at Sample Wire/ })[0];
+    const link = screen.getAllByRole("link", { name: /לקריאה ב-Sample Wire/ })[0];
     expect(link).toHaveAttribute("href", "https://example.com/news/ai-accelerator-efficiency");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
     expect(link).toHaveAttribute("target", "_blank");

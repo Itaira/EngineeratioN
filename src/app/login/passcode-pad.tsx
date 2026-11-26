@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useCallback, useEffect, useState } from "react";
 import { UNLOCK_KEY } from "@/components/today/UnlockFlood";
+import { he } from "@/i18n/he";
 import { login } from "./actions";
 
 const KEYS: { digit: string; letters: string }[] = [
@@ -84,7 +85,7 @@ export function PasscodePad({ length }: { length: number }) {
   const charging = pending || digits.length === length;
   return (
     <div className="flex w-full flex-col items-center gap-6">
-      <p className="text-[20px] font-normal tracking-[-0.01em]">Enter Passcode</p>
+      <p className="text-[20px] font-normal">{he.login.enter}</p>
 
       <div className="relative">
         {/* The light the dots sit in: it breathes while waiting and swells while the code is checked. */}
@@ -100,7 +101,8 @@ export function PasscodePad({ length }: { length: number }) {
         <div
           key={wrong}
           role="status"
-          aria-label={`${digits.length} of ${length} digits entered`}
+          aria-label={he.login.digits(digits.length, length)}
+          dir="ltr"
           className={`relative flex gap-5 py-3 ${wrong > 0 && digits.length === 0 ? "passcode-shake" : ""}`}
         >
           {Array.from({ length }, (_, i) => (
@@ -118,7 +120,8 @@ export function PasscodePad({ length }: { length: number }) {
         {digits.length === 0 ? state?.error : ""}
       </p>
 
-      <div className="grid grid-cols-3 gap-x-6 gap-y-4">
+      {/* A keypad is not mirrored: 1 2 3 run left to right on every phone, in every language. */}
+      <div dir="ltr" className="grid grid-cols-3 gap-x-6 gap-y-4">
         {/* No aria-label: the name comes from the digit itself (the letters are hidden), so the name is the visible label. */}
         {KEYS.map(({ digit, letters }) => (
           <button key={digit} type="button" disabled={pending} onClick={() => press(digit)} className={KEY_CLASS}>
@@ -140,7 +143,7 @@ export function PasscodePad({ length }: { length: number }) {
           onClick={erase}
           className="grid size-[78px] place-items-center rounded-full text-[17px] text-ink transition-opacity select-none active:opacity-50 disabled:opacity-0"
         >
-          Delete
+          {he.login.delete}
         </button>
       </div>
     </div>

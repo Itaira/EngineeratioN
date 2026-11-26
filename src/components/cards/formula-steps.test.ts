@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { sampleDrop } from "@/test/fixtures/sample-drop";
+import { sampleDropHe } from "@/test/fixtures/sample-drop-he";
 import { planSteps, splitFormula, splitPieces } from "./formula-steps";
 
 if (sampleDrop.spark.status !== "ok") throw new Error("fixture");
 const idea = sampleDrop.spark.data.cards.find((c) => c.type === "idea")!;
 if (idea.type !== "idea" || !idea.formula) throw new Error("fixture");
+if (sampleDropHe.spark.status !== "ok") throw new Error("fixture");
+const ideaHe = sampleDropHe.spark.data.cards.find((c) => c.type === "idea")!;
+if (ideaHe.type !== "idea" || !ideaHe.formula) throw new Error("fixture");
 
 describe("formula steps", () => {
   it("splits the sample formula into its terms at the top level", () => {
@@ -45,5 +49,41 @@ describe("formula steps", () => {
   it("lights nothing in particular when a piece names no term", () => {
     const steps = planSteps(splitFormula("V=IR"), ["Ohm was patient.", "It ends here."]);
     expect(steps[0].lit).toEqual([]);
+  });
+
+  describe("in Hebrew", () => {
+    it("cuts a Hebrew sentence into pieces, verbatim and in order", () => {
+      const pieces = splitPieces(ideaHe.text);
+      expect(pieces.join(" ")).toBe(ideaHe.text);
+      expect(pieces).toEqual([
+        "כל אות מחזורי",
+        "הוא סכום של סינוסים,",
+        "בכפולות של התדר הבסיסי שלו.",
+        "לכל הרמוניה יש גובה משלה.",
+        "מחברים מספיק מהן ובונים את האות מחדש.",
+      ]);
+    });
+
+    it("lights the same terms from Hebrew cue words, prefixes included", () => {
+      const steps = planSteps(splitFormula(ideaHe.formula!), splitPieces(ideaHe.text));
+      expect(steps.map((s) => s.lit)).toEqual([[0], [3], [4], [2, 4], []]);
+      expect(steps.map((s) => s.cue)).toEqual(["אות", "סכום", "בכפולות", "גובה", null]);
+    });
+
+    it("does not take a word that merely contains a cue (מאות is not a signal, גלגל is not a wave)", () => {
+      const parts = splitFormula("f(t)=\\sum_{k}\\sin(kt)");
+      const steps = planSteps(parts, ["יש מאות גלגלים כאן.", "וזה הסוף."]);
+      expect(steps[0]).toEqual({ caption: "יש מאות גלגלים כאן.", lit: [], cue: null });
+    });
+
+    it("still steps through a Hebrew sentence that names no term, in pieces", () => {
+      const text = "הנוסחה הזאת מתארת משהו שקורה כל יום במעבדה ובכל מקום אחר שבו עובדים מהנדסים עם ציוד מדידה";
+      const pieces = splitPieces(text);
+      expect(pieces.length).toBeGreaterThan(1);
+      expect(pieces.join(" ")).toBe(text);
+      const steps = planSteps(splitFormula("V=IR"), pieces);
+      expect(steps).toHaveLength(pieces.length);
+      expect(steps.every((s) => s.lit.length === 0)).toBe(true);
+    });
   });
 });

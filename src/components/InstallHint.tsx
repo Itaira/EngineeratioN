@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { he } from "@/i18n/he";
 import { isIosSafari, isStandalone } from "@/lib/pwa/client";
 import { IconClose, IconShare } from "./keynote/icons";
 
@@ -33,11 +34,11 @@ export function InstallHint() {
     <div role="note" className="flex items-center gap-3 py-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.07)]">
       <IconShare className="size-5 shrink-0 text-spark" />
       <p className="flex-1 text-[14px] leading-snug text-mute">
-        <span className="text-ink">Add to Home Screen:</span> tap Share, then Add to Home Screen, for the app and morning notifications.
+        <span className="text-ink">{he.system.installInk}</span> {he.system.installQuiet}
       </p>
       <button
         type="button"
-        aria-label="Dismiss"
+        aria-label={he.system.dismiss}
         onClick={() => {
           setDismissed(true);
           try {
@@ -46,7 +47,7 @@ export function InstallHint() {
             // best effort
           }
         }}
-        className="press -mr-3 grid size-11 shrink-0 place-items-center rounded-full text-mute hover:text-ink"
+        className="press -me-3 grid size-11 shrink-0 place-items-center rounded-full text-mute hover:text-ink"
       >
         <IconClose className="size-4" strokeWidth={1.8} />
       </button>

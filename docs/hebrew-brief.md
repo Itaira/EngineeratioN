@@ -2,6 +2,8 @@
 
 On 2026-11-26, after seeing the redesign live, Itai said: "its nice but it must be in hebrew", "or i wont understand", "please change it all". Asked what should be in Hebrew, he chose **everything**: the interface and all AI-written content. This file is the instruction set for that change. Back to [main](main.md).
 
+**Status:** Part 1 and Part 2 are done (2026-11-26); see [main](main.md) and [review](review.md#hebrew-interface-pass-2026-11-26).
+
 This reverses an earlier decision. The [original design](superpowers/specs/2026-11-26-engineeration-design.md) listed "English only in version 1" as a non-goal Claude chose; the owner has now decided otherwise.
 
 ## Decisions (Claude's calls, told to Itai; he can reverse any)

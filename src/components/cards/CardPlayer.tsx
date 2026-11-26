@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotion, type PanInfo } from "motion/react";
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { he } from "@/i18n/he";
 import type { Lesson } from "@/lib/content/schema";
 import { AskBox, type AskGate } from "../AskBox";
 import { Luminous } from "../keynote/Luminous";
@@ -10,6 +11,7 @@ import { AiLabel } from "../keynote/stage";
 import { rewardDrawing } from "../keynote/objects";
 import { SECTIONS, accentStyle } from "../sections";
 import { CardView } from "./CardView";
+import { lessonIsHebrew } from "./direction";
 
 type CardPlayerProps = {
   lesson: Lesson;
@@ -29,33 +31,44 @@ const SWIPE_DISTANCE = 80;
 const SWIPE_FLICK_DISTANCE = 24;
 const SWIPE_FLICK_SPEED = 500;
 
-/** A finished horizontal drag as a step: 1 next, -1 back, 0 stay. A short fast flick counts too. */
+/**
+ * A finished horizontal drag as a step: 1 next, -1 back, 0 stay. A short fast flick counts too.
+ * Cards run right to left, as pages of a Hebrew book do: the next card waits on the left, so the
+ * finger moving left to right (a positive offset) pulls it in and goes forward.
+ */
 export function swipeStep(offsetX: number, velocityX: number): -1 | 0 | 1 {
   const far = Math.abs(offsetX) >= SWIPE_DISTANCE;
   const flick = Math.abs(offsetX) >= SWIPE_FLICK_DISTANCE && Math.abs(velocityX) >= SWIPE_FLICK_SPEED && Math.sign(velocityX) === Math.sign(offsetX);
   if (!far && !flick) return 0;
-  return offsetX < 0 ? 1 : -1;
+  return offsetX > 0 ? 1 : -1;
 }
 
-const ENCOURAGEMENT = [
-  "One more idea you could now explain to a friend.",
-  "Small daily sparks make a big engineer.",
-  "That's how intuition gets built: one card at a time.",
-  "Your future self in the lab says thanks.",
-  "Tomorrow's drop builds on this one.",
-];
+/** A tap at `at` (0 the left edge, 1 the right) as a step: the left third goes forward, the right third back. */
+export function tapStep(at: number): -1 | 0 | 1 {
+  if (at < 1 / 3) return 1;
+  if (at > 2 / 3) return -1;
+  return 0;
+}
+
+/** An arrow key as a step: Left goes forward (the next card is on the left), Right goes back. */
+export function keyStep(key: string): -1 | 0 | 1 {
+  return key === "ArrowLeft" ? 1 : key === "ArrowRight" ? -1 : 0;
+}
+
+const ENCOURAGEMENT = he.lesson.encouragement;
 
 function encouragementFor(date: string): string {
   const n = [...date].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
   return ENCOURAGEMENT[n % ENCOURAGEMENT.length];
 }
 
-// The incoming card slides in from the side you are going to; the outgoing one drifts back into the
-// dark (a little smaller, fading), so a change reads as one slide replacing another on a stage.
+// The incoming card slides in from the side you are going to (going forward, from the left: the flow
+// runs right to left); the outgoing one drifts back into the dark (a little smaller, fading), so a
+// change reads as one slide replacing another on a stage.
 const slide = {
-  enter: (dir: number) => ({ x: dir >= 0 ? "100%" : "-100%", opacity: 0.4, scale: 1 }),
+  enter: (dir: number) => ({ x: dir >= 0 ? "-100%" : "100%", opacity: 0.4, scale: 1 }),
   center: { x: 0, opacity: 1, scale: 1 },
-  exit: (dir: number) => ({ x: dir >= 0 ? "-38%" : "38%", opacity: 0, scale: 0.94 }),
+  exit: (dir: number) => ({ x: dir >= 0 ? "38%" : "-38%", opacity: 0, scale: 0.94 }),
 };
 const slideTransition = {
   x: { type: "spring", stiffness: 380, damping: 40, mass: 0.9 },
@@ -101,7 +114,7 @@ function SwipeCard({
     if (step === -1 && canBack) onStep(-1);
   }
 
-  // Tap zones: the left third goes back, the right third goes on, the middle does nothing.
+  // Tap zones: the left third goes on, the right third goes back, the middle does nothing.
   function onClick(e: MouseEvent<HTMLElement>) {
     if (dragged.current) {
       dragged.current = false;
@@ -111,15 +124,15 @@ function SwipeCard({
     if (window.getSelection()?.toString()) return;
     const box = e.currentTarget.getBoundingClientRect();
     if (box.width <= 0) return;
-    const at = (e.clientX - box.left) / box.width;
-    if (at < 1 / 3 && canBack) onStep(-1);
-    else if (at > 2 / 3 && canNext) onStep(1);
+    const by = tapStep((e.clientX - box.left) / box.width);
+    if (by === 1 && canNext) onStep(1);
+    else if (by === -1 && canBack) onStep(-1);
   }
 
   return (
     <motion.section
-      aria-roledescription="card"
-      aria-label={`Card ${index + 1} of ${total}`}
+      aria-roledescription={he.lesson.card}
+      aria-label={he.lesson.cardOf(index + 1, total)}
       aria-hidden={present ? undefined : true}
       inert={!present}
       custom={dir}
@@ -132,7 +145,7 @@ function SwipeCard({
       dragListener={false}
       dragControls={controls}
       dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={{ left: canNext ? 0.85 : 0.12, right: canBack ? 0.85 : 0.12 }}
+      dragElastic={{ left: canBack ? 0.85 : 0.12, right: canNext ? 0.85 : 0.12 }}
       dragDirectionLock
       onDragStart={() => (dragged.current = true)}
       onDragEnd={onDragEnd}
@@ -161,22 +174,22 @@ function CardFooter({ flag, onFlag }: { flag: FlagState; onFlag: () => void }) {
     <>
       <AiLabel />
       <span role="status" className="flex items-center">
-        {flag === "thanks" && <span className="font-mono text-[11px] tracking-tight text-ink">Thanks, flagged</span>}
+        {flag === "thanks" && <span className="text-[12px] text-ink">{he.lesson.flagThanks}</span>}
         {flag === "flagged" && (
-          <span className="flex items-center gap-1.5 font-mono text-[11px] tracking-tight text-mute">
+          <span className="flex items-center gap-1.5 text-[12px] text-mute">
             <FlagIcon filled />
-            Flagged
+            {he.lesson.flagged}
           </span>
         )}
         {(flag === "idle" || flag === "error") && (
           <button
             type="button"
             onClick={onFlag}
-            aria-label="Flag this card"
-            className="press -mr-3 flex h-11 items-center gap-1.5 rounded-full px-3 font-mono text-[11px] tracking-tight text-mute transition-colors hover:text-ink"
+            aria-label={he.lesson.flagLabel}
+            className="press -me-3 flex h-11 items-center gap-1.5 rounded-full px-3 text-[12px] text-mute transition-colors hover:text-ink"
           >
             <FlagIcon filled={false} />
-            {flag === "error" ? "Couldn't flag. Retry" : "Flag"}
+            {flag === "error" ? he.lesson.flagFailed : he.lesson.flag}
           </button>
         )}
       </span>
@@ -192,7 +205,7 @@ function Celebration({ streak, date }: { streak: number | null; date: string }) 
   return (
     <motion.div
       role="status"
-      aria-label="Lesson done"
+      aria-label={he.lesson.finished}
       initial={{ opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -203,7 +216,7 @@ function Celebration({ streak, date }: { streak: number | null; date: string }) 
         <span className="glow-pool flare inset-[6%]" style={{ animationDelay: "380ms" }} />
         <motion.div
           className="size-full"
-          initial={{ rotateY: -80, scale: 0.7 }}
+          initial={{ rotateY: 80, scale: 0.7 }}
           animate={{ rotateY: 0, scale: 1 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
         >
@@ -211,11 +224,11 @@ function Celebration({ streak, date }: { streak: number | null; date: string }) 
         </motion.div>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[28px] leading-none font-bold tracking-[-0.04em]">Lesson done.</p>
-        {streak !== null && streak > 0 && <p className="mt-2 font-mono text-[13px] tracking-tight text-founder">{`${streak}-day streak`}</p>}
+        <p className="text-[29px] leading-none font-extrabold tracking-[-0.02em]">{he.lesson.finished}.</p>
+        {streak !== null && streak > 0 && <p className="mt-2 font-mono text-[13px] tracking-tight text-founder">{he.lesson.streak(streak)}</p>}
         <p className="mt-1.5 text-[13px] leading-snug text-mute">{encouragementFor(date)}</p>
-        <Link href="/" className="press mt-2 -ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] font-semibold text-ink">
-          Back to Today <span aria-hidden="true">→</span>
+        <Link href="/" className="press mt-2 -ms-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] font-semibold text-ink">
+          {he.common.backToToday} <span aria-hidden="true">←</span>
         </Link>
       </div>
     </motion.div>
@@ -253,31 +266,32 @@ function Pill({
   checked: boolean;
 }) {
   const white = intro || solid;
-  const shown = intro ? `Start · ${minutes} min` : label;
+  const shown = intro ? he.lesson.intro(minutes) : label;
   const share = (index + 1) / total;
   return (
     <div className="relative min-w-0 flex-1">
       <div
         role="progressbar"
-        aria-label="Lesson progress"
+        aria-label={he.lesson.progress}
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={index + 1}
-        aria-valuetext={`Card ${index + 1} of ${total}`}
+        aria-valuetext={he.lesson.cardOf(index + 1, total)}
         className="absolute inset-x-6 -top-[13px] h-[2px] rounded-full bg-white/[0.12] transition-opacity duration-500 motion-reduce:transition-none"
         style={{ opacity: intro ? 0 : 1 }}
       >
+        {/* The rail fills from the right, the way the cards run; its bright point leads to the left. */}
         <span
           aria-hidden="true"
-          className="absolute inset-0 origin-left rounded-full bg-[var(--accent)] shadow-[0_0_8px_0_var(--accent)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+          className="absolute inset-0 origin-right rounded-full bg-[var(--accent)] shadow-[0_0_8px_0_var(--accent)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
           style={{ transform: `scaleX(${share})` }}
         />
         <span
           aria-hidden="true"
           className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-          style={{ transform: `translateX(${share * 100}%)` }}
+          style={{ transform: `translateX(${-share * 100}%)` }}
         >
-          <span className="absolute top-1/2 left-0 size-[7px] -translate-1/2 rounded-full bg-white shadow-[0_0_8px_2px_var(--accent)]" />
+          <span className="absolute top-1/2 right-0 size-[7px] translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_8px_2px_var(--accent)]" />
         </span>
       </div>
       <div className="relative h-[54px] overflow-hidden rounded-full bg-white/[0.09]">
@@ -302,7 +316,7 @@ function Pill({
             )}
             {shown}
             {!white && !disabled && (
-              <svg viewBox="0 0 16 16" className="size-3.5 opacity-60">
+              <svg viewBox="0 0 16 16" className="size-3.5 opacity-60 rtl:-scale-x-100">
                 <path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             )}
@@ -316,8 +330,9 @@ function Pill({
 type Finish = { state: "idle" } | { state: "saving" } | { state: "done"; streak: number | null } | { state: "error" };
 
 /**
- * The lesson player: one full-screen card at a time, swiped like stories. Right third or swipe left
- * for next, left third or swipe right for back, arrow keys on desktop. A quiz holds "next" until it is
+ * The lesson player: one full-screen card at a time, swiped like stories, running right to left as a
+ * Hebrew reader expects: left third, a swipe to the right or the Left arrow key for next; right third,
+ * a swipe to the left or the Right arrow key for back. A quiz holds "next" until it is
  * answered. The last card's Done completes the lesson once and shows a short celebration.
  */
 export function CardPlayer({ lesson, date, onComplete, onFlag, ask }: CardPlayerProps) {
@@ -353,9 +368,9 @@ export function CardPlayer({ lesson, date, onComplete, onFlag, ask }: CardPlayer
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.closest('input, textarea, select, [role="slider"], [data-no-swipe]') || t.isContentEditable)) return;
-      if (e.key === "ArrowRight") stepRef.current(1);
-      else if (e.key === "ArrowLeft") stepRef.current(-1);
-      else return;
+      const by = keyStep(e.key);
+      if (by === 0) return;
+      stepRef.current(by);
       e.preventDefault();
     }
     window.addEventListener("keydown", onKey);
@@ -391,6 +406,9 @@ export function CardPlayer({ lesson, date, onComplete, onFlag, ask }: CardPlayer
   }
 
   const section = SECTIONS[lesson.section];
+  // A lesson stored before the app went Hebrew is English: its cards read left to right inside the
+  // Hebrew player (the controls around them stay right to left).
+  const hebrew = lessonIsHebrew(lesson);
   const done = finish.state === "done";
   const reduce = useReducedMotion();
   // The pill arrives reading "Start · N min" (as it did on Today) and becomes the progress bar.
@@ -407,29 +425,29 @@ export function CardPlayer({ lesson, date, onComplete, onFlag, ask }: CardPlayer
       {/* The same 16px margin as every other screen: 8px here and 8px inside each row, so a card's
           own scroller still has room to show a focus ring at its edge. */}
       <div className="relative mx-auto flex h-full w-full max-w-[430px] flex-col px-2 pt-[max(env(safe-area-inset-top),0.5rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-        {/* The top row every screen has: the close control and one left-aligned eyebrow. */}
+        {/* The top row every screen has: the close control and one eyebrow, at the start (right). */}
         <header className="flex min-h-11 shrink-0 items-center gap-1 px-2">
           <Link
             href="/"
-            aria-label="Close lesson"
-            className="press -ml-3 grid size-11 shrink-0 place-items-center rounded-full text-mute transition-colors hover:text-ink"
+            aria-label={he.lesson.close}
+            className="press -ms-3 grid size-11 shrink-0 place-items-center rounded-full text-mute transition-colors hover:text-ink"
           >
             <svg viewBox="0 0 24 24" className="size-[18px]" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </Link>
           <p className="eyebrow min-w-0 flex-1 truncate">
-            <span className="text-ink">{section.name}</span> · {lesson.label}
+            <span className="text-ink">{section.name}</span> · <bdi>{lesson.label}</bdi>
           </p>
-          <h1 dir="auto" className="sr-only">
+          <h1 className="sr-only">
             {lesson.title}
           </h1>
-          <span className="shrink-0 text-right font-mono text-[12px] tracking-tight text-mute tabular-nums" aria-hidden="true">
+          <span dir="ltr" className="shrink-0 font-mono text-[12px] tracking-tight text-mute tabular-nums" aria-hidden="true">
             <span className="text-ink">{String(index + 1).padStart(2, "0")}</span>/{String(total).padStart(2, "0")}
           </span>
         </header>
 
-        <div className="relative mt-2 min-h-0 flex-1">
+        <div className="relative mt-2 min-h-0 flex-1" dir={hebrew ? undefined : "ltr"} lang={hebrew ? undefined : "en"}>
           <AnimatePresence initial={false} custom={dir}>
             <SwipeCard key={index} index={index} total={total} dir={dir} canBack={canBack} canNext={canNext} onStep={step}>
               <CardView
@@ -457,19 +475,21 @@ export function CardPlayer({ lesson, date, onComplete, onFlag, ask }: CardPlayer
         )}
         {finish.state === "error" && (
           <p role="alert" className="mt-3 px-2 text-center text-sm text-wrong">
-            Couldn&apos;t save. Check your connection and press Done again.
+            {he.lesson.saveFailed}
           </p>
         )}
 
-        <nav aria-label="Lesson" className="mt-6 flex shrink-0 gap-3 px-2">
+        {/* In page order Back comes first, so it sits on the right and the pill reaches to the left,
+            toward where the next card waits. */}
+        <nav aria-label={he.lesson.nav} className="mt-6 flex shrink-0 gap-3 px-2">
           <button
             type="button"
-            aria-label="Back"
+            aria-label={he.lesson.back}
             onClick={() => step(-1)}
             disabled={!canBack}
             className="press frost grid size-[54px] shrink-0 place-items-center rounded-full text-ink transition-opacity enabled:hover:bg-white/[0.16] disabled:opacity-30"
           >
-            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" className="size-5 rtl:-scale-x-100" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
@@ -481,7 +501,7 @@ export function CardPlayer({ lesson, date, onComplete, onFlag, ask }: CardPlayer
               intro={showIntro}
               disabled={!canNext}
               onClick={() => step(1)}
-              label="Next"
+              label={he.lesson.next}
               solid={false}
               busy={false}
               checked={false}
@@ -494,7 +514,7 @@ export function CardPlayer({ lesson, date, onComplete, onFlag, ask }: CardPlayer
               intro={false}
               disabled={finish.state === "saving" || done}
               onClick={complete}
-              label="Done"
+              label={he.lesson.done}
               solid
               busy={finish.state === "saving"}
               checked={done}

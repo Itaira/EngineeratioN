@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { he } from "@/i18n/he";
+import { dirOf } from "../cards/Bidi";
 import { Filament } from "../keynote/Filament";
 import { smoothPath } from "../keynote/geometry";
 
@@ -41,7 +43,7 @@ export function Plot({ points, xLabel, yLabel, xMin, xMax, yMin, yMax }: PlotPro
   const id = useId().replace(/:/g, "");
   const pts = (points ?? []).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
   if (pts.length < 2) {
-    return <p className="grid min-h-40 place-items-center text-sm text-mute">Plot unavailable</p>;
+    return <p className="grid min-h-40 place-items-center text-sm text-mute">{he.widget.plotUnavailable}</p>;
   }
 
   const xs = pts.map((p) => p[0]);
@@ -60,7 +62,7 @@ export function Plot({ points, xLabel, yLabel, xMin, xMax, yMin, yMax }: PlotPro
   const labelLeft = px > W - 70;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Plot of ${yLabel} against ${xLabel}`} className="block h-auto w-full overflow-visible">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={he.widget.plotOf(yLabel, xLabel)} className="block h-auto w-full overflow-visible">
       <defs>
         <clipPath id={`${id}-clip`}>
           <rect className="draw-x" x={PAD.left - 4} y={0} width={innerW + 8} height={H} />
@@ -87,11 +89,11 @@ export function Plot({ points, xLabel, yLabel, xMin, xMax, yMin, yMax }: PlotPro
         <text x={W - PAD.right} y={bottom + 18} textAnchor="end">
           {tick(x1)}
         </text>
-        <text x={8} y={PAD.top + innerH / 2} textAnchor="middle" transform={`rotate(-90 8 ${PAD.top + innerH / 2})`}>
+        <text x={8} y={PAD.top + innerH / 2} textAnchor="middle" direction={dirOf(yLabel)} transform={`rotate(-90 8 ${PAD.top + innerH / 2})`}>
           {yLabel}
         </text>
       </g>
-      <text x={PAD.left + innerW / 2} y={bottom + 18} textAnchor="middle" fontSize="12" fill="var(--color-mute)">
+      <text x={PAD.left + innerW / 2} y={bottom + 18} textAnchor="middle" direction={dirOf(xLabel)} fontSize="12" fill="var(--color-mute)">
         {xLabel}
       </text>
     </svg>

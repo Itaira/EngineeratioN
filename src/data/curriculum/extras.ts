@@ -5,7 +5,7 @@ export const EXTRA_COURSES: Course[] = [
   {
     id: "version-control",
     name: "Version Control with Git",
-    nameHe: "",
+    nameHe: "בקרת גרסאות עם Git",
     kind: "extra",
     term: null,
     track: null,
@@ -14,6 +14,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "version-control/why-git",
         title: "Why every engineer uses Git",
+        titleHe: "למה כל מהנדס משתמש ב-Git",
         unit: 1,
         brief: "Explain what version control is, why industry requires it, and make the first repository with git init.",
         hebrewTerms: [],
@@ -22,6 +23,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "version-control/commits",
         title: "Commits and history",
+        titleHe: "קומיטים והיסטוריה",
         unit: 2,
         brief: "Teach staging and committing as saving named snapshots, and how to read the log.",
         hebrewTerms: [],
@@ -30,6 +32,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "version-control/branches",
         title: "Branches and merging",
+        titleHe: "ענפים ומיזוג",
         unit: 3,
         brief: "Show branches as cheap parallel experiments and merge two of them.",
         hebrewTerms: [],
@@ -38,6 +41,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "version-control/remotes-github",
         title: "Remotes and GitHub",
+        titleHe: "מאגרים מרוחקים ו-GitHub",
         unit: 4,
         brief: "Explain clone, push and pull, and push a first repository to GitHub.",
         hebrewTerms: [],
@@ -46,6 +50,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "version-control/conflicts",
         title: "Resolving merge conflicts",
+        titleHe: "פתרון קונפליקטים במיזוג",
         unit: 5,
         brief: "Walk through a conflict and show that it is a question the tool cannot answer for you.",
         hebrewTerms: [],
@@ -54,6 +59,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "version-control/pull-requests",
         title: "Pull requests and code review",
+        titleHe: "Pull request וסקירת קוד",
         unit: 6,
         brief: "Describe how teams review work before it merges, with a first small pull request.",
         hebrewTerms: [],
@@ -62,6 +68,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "version-control/git-hygiene",
         title: "Good commit habits and .gitignore",
+        titleHe: "הרגלים טובים בקומיטים והקובץ gitignore",
         unit: 7,
         brief: "Cover meaningful messages and keeping secrets and build files out of the repo.",
         hebrewTerms: [],
@@ -72,7 +79,7 @@ export const EXTRA_COURSES: Course[] = [
   {
     id: "datasheets",
     name: "Reading Datasheets",
-    nameHe: "",
+    nameHe: "קריאת דפי נתונים",
     kind: "extra",
     term: null,
     track: null,
@@ -81,6 +88,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "datasheets/why-datasheets",
         title: "Why datasheets are the real manual",
+        titleHe: "למה דף הנתונים הוא המדריך האמיתי",
         unit: 1,
         brief: "Explain that the datasheet rather than the textbook decides whether a part works in your design.",
         hebrewTerms: [],
@@ -89,6 +97,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "datasheets/absolute-vs-recommended",
         title: "Absolute maximum versus recommended ratings",
+        titleHe: "ערכי מקסימום מוחלטים מול ערכי עבודה מומלצים",
         unit: 2,
         brief: "Show how to tell the limit that destroys a part from the range where it behaves.",
         hebrewTerms: [],
@@ -97,6 +106,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "datasheets/electrical-characteristics",
         title: "Electrical characteristics tables",
+        titleHe: "טבלאות המאפיינים החשמליים",
         unit: 3,
         brief: "Teach reading min, typ and max values and the conditions beside them.",
         hebrewTerms: [],
@@ -105,6 +115,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "datasheets/graphs-curves",
         title: "Reading the graphs",
+        titleHe: "קריאת הגרפים",
         unit: 4,
         brief: "Show how to read temperature and frequency curves to predict behaviour.",
         hebrewTerms: [],
@@ -113,6 +124,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "datasheets/pinout-package",
         title: "Pinouts and packages",
+        titleHe: "פינים ומארזים",
         unit: 5,
         brief: "Explain pin numbering, package types and the footprint hint on the last pages.",
         hebrewTerms: [],
@@ -121,6 +133,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "datasheets/app-notes",
         title: "Application notes and reference designs",
+        titleHe: "הערות יישום ותכנונים מומלצים",
         unit: 6,
         brief: "Show where the vendor hides worked examples, and how to start from one.",
         hebrewTerms: [],
@@ -129,6 +142,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "datasheets/first-datasheet-exercise",
         title: "Your first datasheet exercise",
+        titleHe: "תרגיל ראשון בקריאת דף נתונים",
         unit: 7,
         brief: "Pick a common op-amp or regulator and answer five questions from its datasheet.",
         hebrewTerms: [],
@@ -139,7 +153,7 @@ export const EXTRA_COURSES: Course[] = [
   {
     id: "pcb-design",
     name: "PCB Design",
-    nameHe: "",
+    nameHe: "תכנון לוחות מודפסים (PCB)",
     kind: "extra",
     term: null,
     track: null,
@@ -148,6 +162,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "pcb-design/what-is-pcb",
         title: "From schematic to board",
+        titleHe: "מסכמה ללוח מודפס",
         unit: 1,
         brief: "Describe the path from a circuit drawing to a manufactured board and why it matters to employers.",
         hebrewTerms: [],
@@ -156,6 +171,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "pcb-design/kicad-first-schematic",
         title: "Your first schematic in KiCad",
+        titleHe: "הסכמה הראשונה שלך ב-KiCad",
         unit: 2,
         brief: "Draw a small circuit in free software and run the electrical rules check.",
         hebrewTerms: [],
@@ -164,6 +180,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "pcb-design/footprints-placement",
         title: "Footprints and component placement",
+        titleHe: "טביעות רגל ומיקום רכיבים",
         unit: 3,
         brief: "Explain how placement affects noise and assembly, and how to choose footprints.",
         hebrewTerms: [],
@@ -172,6 +189,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "pcb-design/routing-basics",
         title: "Routing traces",
+        titleHe: "ניתוב מסלולים",
         unit: 4,
         brief: "Teach trace width, clearance and why current sets the width.",
         hebrewTerms: [],
@@ -180,6 +198,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "pcb-design/ground-power-planes",
         title: "Ground and power planes",
+        titleHe: "מישורי הארקה ומישורי הספק",
         unit: 5,
         brief: "Show why a solid ground plane is the most useful trick in board design.",
         hebrewTerms: [],
@@ -188,6 +207,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "pcb-design/signal-integrity",
         title: "Signal integrity basics",
+        titleHe: "יסודות שלמות האות",
         unit: 6,
         brief: "Explain when a trace behaves like a transmission line and how to control impedance.",
         hebrewTerms: [],
@@ -196,6 +216,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "pcb-design/fab-outputs",
         title: "Gerbers and ordering a board",
+        titleHe: "קבצי Gerber והזמנת לוח",
         unit: 7,
         brief: "Walk through generating files and ordering a first prototype.",
         hebrewTerms: [],
@@ -206,7 +227,7 @@ export const EXTRA_COURSES: Course[] = [
   {
     id: "fpga-hdl",
     name: "FPGAs and Hardware Description Languages",
-    nameHe: "",
+    nameHe: "FPGA ושפות תיאור חומרה",
     kind: "extra",
     term: null,
     track: null,
@@ -215,6 +236,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "fpga-hdl/what-is-fpga",
         title: "What an FPGA is",
+        titleHe: "מהו FPGA",
         unit: 1,
         brief: "Explain a chip whose wiring you program, and why it fills the gap between software and custom silicon.",
         hebrewTerms: [],
@@ -223,6 +245,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "fpga-hdl/verilog-first-module",
         title: "A first Verilog module",
+        titleHe: "מודול Verilog ראשון",
         unit: 2,
         brief: "Write a tiny module for an adder and see how code describes hardware instead of running it.",
         hebrewTerms: [],
@@ -231,6 +254,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "fpga-hdl/sequential-logic-hdl",
         title: "Registers and clocks in HDL",
+        titleHe: "אוגרים ושעונים ב-HDL",
         unit: 3,
         brief: "Describe flip-flops in code and the habit of thinking in clock cycles.",
         hebrewTerms: [],
@@ -239,6 +263,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "fpga-hdl/simulation-testbench",
         title: "Simulation and testbenches",
+        titleHe: "סימולציה ו-testbench",
         unit: 4,
         brief: "Show how to test a design before it touches hardware.",
         hebrewTerms: [],
@@ -247,6 +272,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "fpga-hdl/synthesis-constraints",
         title: "Synthesis, timing and constraints",
+        titleHe: "סינתזה, עיתוי ואילוצים",
         unit: 5,
         brief: "Explain what the tools do with your code and why timing closure is the real job.",
         hebrewTerms: [],
@@ -255,6 +281,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "fpga-hdl/fpga-on-board",
         title: "Running it on a board",
+        titleHe: "הרצה על לוח",
         unit: 6,
         brief: "Walk through blinking an LED on a low-cost development board.",
         hebrewTerms: [],
@@ -263,6 +290,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "fpga-hdl/fpga-uses",
         title: "Where FPGAs are used",
+        titleHe: "איפה משתמשים ב-FPGA",
         unit: 7,
         brief: "Survey radar, trading, prototyping of chips and acceleration in data centres.",
         hebrewTerms: [],
@@ -273,7 +301,7 @@ export const EXTRA_COURSES: Course[] = [
   {
     id: "embedded-systems",
     name: "Embedded Systems",
-    nameHe: "",
+    nameHe: "מערכות משובצות",
     kind: "extra",
     term: null,
     track: null,
@@ -282,6 +310,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "embedded-systems/what-is-embedded",
         title: "What an embedded system is",
+        titleHe: "מהי מערכת משובצת",
         unit: 1,
         brief: "Show that the microcontroller in an appliance or car is a tiny computer with a single job.",
         hebrewTerms: [],
@@ -290,6 +319,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "embedded-systems/microcontroller-gpio",
         title: "GPIO: blinking an LED",
+        titleHe: "GPIO: מהבהבים נורית",
         unit: 2,
         brief: "Make a first program that turns a pin on and off on a common board.",
         hebrewTerms: [],
@@ -298,6 +328,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "embedded-systems/peripherals-uart-i2c-spi",
         title: "UART, I2C and SPI",
+        titleHe: "UART, I2C ו-SPI",
         unit: 3,
         brief: "Explain the three buses that connect chips and sensors.",
         hebrewTerms: [],
@@ -306,6 +337,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "embedded-systems/adc-sensors",
         title: "Reading a sensor with the ADC",
+        titleHe: "קריאת חיישן בעזרת ממיר ADC",
         unit: 4,
         brief: "Show how an analog voltage becomes a number the code can use.",
         hebrewTerms: [],
@@ -314,6 +346,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "embedded-systems/interrupts-timers",
         title: "Interrupts and timers",
+        titleHe: "פסיקות וטיימרים",
         unit: 5,
         brief: "Describe how hardware makes the CPU stop and respond, the heart of real-time behaviour.",
         hebrewTerms: [],
@@ -322,6 +355,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "embedded-systems/rtos-basics",
         title: "Real-time operating systems",
+        titleHe: "מערכות הפעלה לזמן אמת",
         unit: 6,
         brief: "Introduce tasks and scheduling as a way to do many things on time.",
         hebrewTerms: [],
@@ -330,6 +364,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "embedded-systems/low-power-debugging",
         title: "Low power and debugging tools",
+        titleHe: "צריכת הספק נמוכה וכלי דיבוג",
         unit: 7,
         brief: "Cover sleep modes and the debug probe that lets you step through code on the chip.",
         hebrewTerms: [],
@@ -340,7 +375,7 @@ export const EXTRA_COURSES: Course[] = [
   {
     id: "test-equipment",
     name: "Test and Measurement Equipment",
-    nameHe: "",
+    nameHe: "ציוד בדיקה ומדידה",
     kind: "extra",
     term: null,
     track: null,
@@ -349,6 +384,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "test-equipment/multimeter",
         title: "The multimeter",
+        titleHe: "המולטימטר",
         unit: 1,
         brief: "Teach correct use and the common mistakes, such as measuring current in parallel.",
         hebrewTerms: [],
@@ -357,6 +393,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "test-equipment/oscilloscope",
         title: "The oscilloscope",
+        titleHe: "האוסילוסקופ",
         unit: 2,
         brief: "Explain triggering, time and voltage scales and probe compensation.",
         hebrewTerms: [],
@@ -365,6 +402,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "test-equipment/function-generator-psu",
         title: "Function generators and power supplies",
+        titleHe: "מחוללי אותות וספקי כוח",
         unit: 3,
         brief: "Show how to source signals and power safely with current limits.",
         hebrewTerms: [],
@@ -373,6 +411,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "test-equipment/logic-analyzer",
         title: "The logic analyzer",
+        titleHe: "מנתח לוגי",
         unit: 4,
         brief: "Describe capturing many digital lines at once and decoding a bus.",
         hebrewTerms: [],
@@ -381,6 +420,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "test-equipment/spectrum-analyzer",
         title: "Spectrum analyzers",
+        titleHe: "מנתחי ספקטרום",
         unit: 5,
         brief: "Show how to see frequency content and find unwanted tones.",
         hebrewTerms: [],
@@ -389,6 +429,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "test-equipment/vna",
         title: "Vector network analyzers",
+        titleHe: "מנתחי רשת וקטוריים",
         unit: 6,
         brief: "Explain measuring S-parameters and matching with a VNA.",
         hebrewTerms: [],
@@ -397,6 +438,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "test-equipment/measurement-accuracy",
         title: "Accuracy, noise and calibration",
+        titleHe: "דיוק, רעש וכיול",
         unit: 7,
         brief: "Teach how to know whether a measurement can be believed.",
         hebrewTerms: [],
@@ -407,7 +449,7 @@ export const EXTRA_COURSES: Course[] = [
   {
     id: "chip-fabrication",
     name: "How Chips Are Made",
-    nameHe: "",
+    nameHe: "איך מייצרים שבבים",
     kind: "extra",
     term: null,
     track: null,
@@ -416,6 +458,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "chip-fabrication/chip-supply-chain",
         title: "The chip supply chain",
+        titleHe: "שרשרת האספקה של שבבים",
         unit: 1,
         brief: "Explain fabless design, foundries and why a few factories matter geopolitically.",
         hebrewTerms: [],
@@ -424,6 +467,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "chip-fabrication/silicon-wafers",
         title: "From sand to wafer",
+        titleHe: "מהחול ועד פרוסת סיליקון",
         unit: 2,
         brief: "Describe how pure silicon is grown into the discs that chips are built on.",
         hebrewTerms: [],
@@ -432,6 +476,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "chip-fabrication/photolithography",
         title: "Photolithography",
+        titleHe: "פוטוליתוגרפיה",
         unit: 3,
         brief: "Show how light prints patterns, and why extreme-UV machines are among the most complex tools ever.",
         hebrewTerms: [],
@@ -440,6 +485,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "chip-fabrication/deposition-etch-doping",
         title: "Deposition, etching and doping",
+        titleHe: "שיקוע, תחריט וסימום",
         unit: 4,
         brief: "Explain the repeated steps that build transistors and wires.",
         hebrewTerms: [],
@@ -448,6 +494,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "chip-fabrication/yield-packaging",
         title: "Yield, test and packaging",
+        titleHe: "תפוקה, בדיקות ואריזה",
         unit: 5,
         brief: "Describe why not every die works and how chips get into packages.",
         hebrewTerms: [],
@@ -456,6 +503,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "chip-fabrication/process-nodes",
         title: "What a process node means",
+        titleHe: "מה אומר צומת תהליך",
         unit: 6,
         brief: "Clarify what a 5 nanometre label really tells you.",
         hebrewTerms: [],
@@ -466,7 +514,7 @@ export const EXTRA_COURSES: Course[] = [
   {
     id: "ml-basics",
     name: "Machine Learning Basics",
-    nameHe: "",
+    nameHe: "יסודות למידת מכונה",
     kind: "extra",
     term: null,
     track: null,
@@ -475,6 +523,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "ml-basics/what-is-ml",
         title: "What machine learning is",
+        titleHe: "מהי למידת מכונה",
         unit: 1,
         brief: "Contrast learning from examples with writing rules, and place ML in engineering.",
         hebrewTerms: [],
@@ -483,6 +532,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "ml-basics/regression-gradient-descent",
         title: "Linear regression and gradient descent",
+        titleHe: "רגרסיה לינארית וירידת גרדיאנט",
         unit: 2,
         brief: "Fit a line by gradient descent as the simplest example of training.",
         hebrewTerms: [],
@@ -491,6 +541,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "ml-basics/classification",
         title: "Classification and logistic regression",
+        titleHe: "סיווג ורגרסיה לוגיסטית",
         unit: 3,
         brief: "Show how a model separates two classes and outputs a probability.",
         hebrewTerms: [],
@@ -499,6 +550,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "ml-basics/overfitting-validation",
         title: "Overfitting and validation",
+        titleHe: "התאמת יתר ואימות",
         unit: 4,
         brief: "Explain why a model can memorise data and how a test set reveals it.",
         hebrewTerms: [],
@@ -507,6 +559,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "ml-basics/neural-networks",
         title: "Neural networks",
+        titleHe: "רשתות נוירונים",
         unit: 5,
         brief: "Present layers, activations and backpropagation without heavy maths.",
         hebrewTerms: [],
@@ -515,6 +568,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "ml-basics/ml-tooling",
         title: "Python tools for ML",
+        titleHe: "כלי Python ללמידת מכונה",
         unit: 6,
         brief: "Make a first model with scikit-learn on a small data set.",
         hebrewTerms: [],
@@ -523,6 +577,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "ml-basics/ml-for-ee",
         title: "Machine learning for electrical engineers",
+        titleHe: "למידת מכונה למהנדסי חשמל",
         unit: 7,
         brief: "Survey signal classification, anomaly detection and edge AI as uses in hardware.",
         hebrewTerms: [],
@@ -533,7 +588,7 @@ export const EXTRA_COURSES: Course[] = [
   {
     id: "power-electronics-ev",
     name: "Power Electronics and Electric Vehicles",
-    nameHe: "",
+    nameHe: "אלקטרוניקת הספק ורכב חשמלי",
     kind: "extra",
     term: null,
     track: null,
@@ -542,6 +597,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "power-electronics-ev/power-electronics-intro",
         title: "What power electronics does",
+        titleHe: "מה עושה אלקטרוניקת הספק",
         unit: 1,
         brief: "Explain converting and controlling electrical energy, and its place in chargers and cars.",
         hebrewTerms: [],
@@ -550,6 +606,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "power-electronics-ev/buck-boost",
         title: "Buck and boost converters",
+        titleHe: "ממירי Buck ו-Boost",
         unit: 2,
         brief: "Show how a switch, an inductor and a diode change voltage efficiently.",
         hebrewTerms: [],
@@ -558,6 +615,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "power-electronics-ev/inverters-motors",
         title: "Inverters and motor drive",
+        titleHe: "מהפכים והנעת מנועים",
         unit: 3,
         brief: "Describe how DC from a battery becomes the three-phase power a motor uses.",
         hebrewTerms: [],
@@ -566,6 +624,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "power-electronics-ev/batteries-bms",
         title: "Batteries and battery management",
+        titleHe: "סוללות וניהול סוללה",
         unit: 4,
         brief: "Explain cells, state of charge and why a pack needs a management system.",
         hebrewTerms: [],
@@ -574,6 +633,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "power-electronics-ev/charging",
         title: "Charging an electric vehicle",
+        titleHe: "טעינה של רכב חשמלי",
         unit: 5,
         brief: "Cover AC and DC charging and the standards behind plugs.",
         hebrewTerms: [],
@@ -582,6 +642,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "power-electronics-ev/wide-bandgap",
         title: "SiC and GaN devices",
+        titleHe: "התקני SiC ו-GaN",
         unit: 6,
         brief: "Show why new semiconductors let converters be smaller and more efficient.",
         hebrewTerms: [],
@@ -592,7 +653,7 @@ export const EXTRA_COURSES: Course[] = [
   {
     id: "rf-5g",
     name: "RF and 5G",
-    nameHe: "",
+    nameHe: "RF ו-5G",
     kind: "extra",
     term: null,
     track: null,
@@ -601,6 +662,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "rf-5g/rf-basics",
         title: "Radio frequency basics",
+        titleHe: "יסודות תדר רדיו",
         unit: 1,
         brief: "Introduce decibels, dBm and why RF engineers think in logarithms.",
         hebrewTerms: [],
@@ -609,6 +671,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "rf-5g/rf-chain",
         title: "The RF chain",
+        titleHe: "שרשרת ה-RF",
         unit: 2,
         brief: "Describe antenna, filter, amplifier and mixer as the stages a radio uses.",
         hebrewTerms: [],
@@ -617,6 +680,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "rf-5g/link-budget",
         title: "The link budget",
+        titleHe: "מאזן קישור",
         unit: 3,
         brief: "Calculate how much signal reaches the receiver in a simple wireless link.",
         hebrewTerms: [],
@@ -625,6 +689,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "rf-5g/ofdm",
         title: "OFDM, the waveform behind Wi-Fi and 5G",
+        titleHe: "OFDM, צורת הגל שמאחורי Wi-Fi ו-5G",
         unit: 4,
         brief: "Explain how many slow carriers beat one fast one in a reflecting environment.",
         hebrewTerms: [],
@@ -633,6 +698,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "rf-5g/massive-mimo-beamforming",
         title: "Massive MIMO and beamforming",
+        titleHe: "Massive MIMO וכיוון אלומה",
         unit: 5,
         brief: "Show how many antennas steer energy towards one phone.",
         hebrewTerms: [],
@@ -641,6 +707,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "rf-5g/5g-architecture",
         title: "The 5G network at a glance",
+        titleHe: "רשת ה-5G במבט על",
         unit: 6,
         brief: "Describe the radio, core and the three use cases of 5G.",
         hebrewTerms: [],
@@ -649,6 +716,7 @@ export const EXTRA_COURSES: Course[] = [
       {
         id: "rf-5g/rf-measurements",
         title: "Measuring RF",
+        titleHe: "מדידות RF",
         unit: 7,
         brief: "Cover the spectrum analyzer and network analyzer in a first RF measurement.",
         hebrewTerms: [],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, daysLeftInMonth, isDateString, israelDate, monthKey, shortDay, weekStart } from "./time";
+import { addDays, dayParts, daysBetween, daysLeftInMonth, isDateString, israelDate, longDay, monthKey, shortDay, weekdayName, weekStart } from "./time";
 
 describe("time helpers", () => {
   it("isDateString accepts only real YYYY-MM-DD dates", () => {
@@ -40,8 +40,13 @@ describe("time helpers", () => {
     expect(daysLeftInMonth("2026-11-30")).toBe(0);
     expect(daysLeftInMonth("2028-02-01")).toBe(28);
   });
-  it("shortDay reads a date as weekday, day and month", () => {
-    expect(shortDay("2026-11-26")).toBe("Thu 26 Nov");
-    expect(shortDay("2027-01-03")).toBe("Sun 3 Jan");
+  it("shortDay reads a date as weekday, day and month, in Hebrew", () => {
+    expect(shortDay("2026-11-26")).toBe("יום ה׳, 26 בנוב׳");
+    expect(shortDay("2027-01-03")).toBe("יום א׳, 3 בינו׳");
+  });
+  it("longDay, weekdayName and dayParts name the day in Hebrew with Western digits", () => {
+    expect(longDay("2026-11-26")).toBe("יום חמישי, 26 בנובמבר");
+    expect(weekdayName("2026-11-26")).toBe("יום חמישי");
+    expect(dayParts("2026-11-26")).toEqual({ weekday: "יום ה׳", day: "26", month: "נוב׳" });
   });
 });

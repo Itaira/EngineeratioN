@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type PointerEvent } from "react";
+import { he } from "@/i18n/he";
 import { decimalsOf, sig, superscript } from "@/lib/widgets/format";
 import { complexPower } from "@/lib/widgets/math";
 import { WIDGETS } from "@/lib/widgets/registry";
@@ -82,7 +83,7 @@ export function ComplexPlane(props: WidgetProps) {
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label={`Complex plane: z at ${polar(re, im)} and ${wLabel} at ${polar(w.re, w.im)}`}
+          aria-label={he.widgets.complexChart(polar(re, im), wLabel, polar(w.re, w.im))}
           className="block h-auto w-full cursor-crosshair touch-none overflow-hidden select-none"
           onPointerDown={onPointerDown}
           onPointerMove={(e) => heldExtent !== null && moveTo(e)}

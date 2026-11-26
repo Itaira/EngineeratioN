@@ -33,16 +33,22 @@ describe("SEED_QUESTS", () => {
     expect(ids).toContain("seed/git-basics");
   });
 
-  it("writes resume lines as a CV would: no first person, starting with a past-tense verb", () => {
+  it("is written in Hebrew, with Latin letters kept for tool names", () => {
     for (const q of SEED_QUESTS) {
-      expect(q.resumeBullet).toMatch(/^(?:[A-Z][a-z]+ed|Built|Wrote|Set up)(?=[\s,])/);
-      expect(q.resumeBullet).not.toMatch(/\b(I|my|me)\b/);
+      for (const text of [q.title, q.why, q.resumeBullet, ...q.steps]) expect(text).toMatch(/[\u0590-\u05FF]/);
+    }
+  });
+
+  it("writes resume lines as a Hebrew CV would: an action noun, no first person", () => {
+    for (const q of SEED_QUESTS) {
+      expect(q.resumeBullet).toMatch(/^[\u0590-\u05FF]/);
+      expect(q.resumeBullet).not.toMatch(/^אני|\s(שלי|אותי)(\s|$)/);
     }
   });
 
   it("claims nothing the quest does not make true: no team size, no skills list", () => {
     const line = (id: string) => SEED_QUESTS.find((q) => q.id === `seed/${id}`)!.resumeBullet;
-    expect(line("student-hackathon")).not.toMatch(/\b(two|three|four|five|\d+)\b|team of/i);
-    expect(line("student-position-prep")).toBe("Prepared a CV and interview material for student engineering positions");
+    expect(line("student-hackathon")).not.toMatch(/\d|שניים|שלושה|ארבעה|חמישה|צוות של/);
+    expect(line("student-position-prep")).toBe("הכנת קורות חיים וחומרי ראיון למשרות סטודנטים בהנדסה");
   });
 });

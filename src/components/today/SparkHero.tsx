@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useRef } from "react";
+import { he } from "@/i18n/he";
 import type { Lesson } from "@/lib/content/schema";
+import { dirOf } from "../cards/Bidi";
 import { Luminous } from "../keynote/Luminous";
 import { WordLight, statement } from "../keynote/WordLight";
 import { beginLaunch } from "../keynote/launch";
@@ -60,10 +62,10 @@ export function SparkHero({ href, weekday, lesson, meta, done = false, grow = fa
         <span>
           {weekday ? (
             <>
-              <span className="text-ink">{weekday}</span> · Spark
+              <span className="text-ink">{weekday}</span> · {he.sections.spark}
             </>
           ) : (
-            <span className="text-ink">Spark</span>
+            <span className="text-ink">{he.sections.spark}</span>
           )}
           {lesson && !off ? <> · <span>{lesson.label}</span></> : null}
         </span>
@@ -71,10 +73,14 @@ export function SparkHero({ href, weekday, lesson, meta, done = false, grow = fa
       </p>
       {object}
       {off ? (
-        <h2 className="text-[52px] leading-[0.98] font-bold tracking-[-0.045em] text-mute">Unavailable today</h2>
+        <h2 className="text-[52px] leading-[1.02] font-extrabold tracking-[-0.02em] text-mute">{he.common.unavailableToday}</h2>
       ) : (
         <>
-          <h2 dir="auto" className="text-[clamp(46px,14.6vw,62px)] leading-[0.95] lg:text-[clamp(64px,6.4vw,84px)] font-bold tracking-[-0.045em] text-balance">
+          {/* Hebrew display: Noto Sans Hebrew at 800, a touch larger than Geist's 700 was (Hebrew has no
+              capitals, so the same size reads smaller), tracked only slightly in (negative tracking tuned for
+              Latin crowds Hebrew), at 0.98 so a tall ל never touches the line above. On a short phone the
+              size also follows the height (8.6svh), so the object keeps its room above three lines. */}
+          <h2 dir={dirOf(statement(lesson.title))} className="text-[clamp(46px,min(18.4vw,8.6svh),74px)] leading-[0.98] font-extrabold tracking-[-0.022em] text-balance lg:text-[clamp(70px,7vw,96px)]">
             <WordLight text={statement(lesson.title)} delay={260} step={70} />
           </h2>
           {meta && (

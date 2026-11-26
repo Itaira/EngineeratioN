@@ -1,11 +1,14 @@
 import type { MetadataRoute } from "next";
+import { he } from "@/i18n/he";
 
 /** Served at /manifest.webmanifest (open in the proxy: the phone fetches it without a session). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Engineeration",
     short_name: "Engineeration",
-    description: "A fresh daily drop of electrical engineering, the wider world, tech news and founder thinking.",
+    description: he.description,
+    lang: "he",
+    dir: "rtl",
     start_url: "/",
     scope: "/",
     display: "standalone",

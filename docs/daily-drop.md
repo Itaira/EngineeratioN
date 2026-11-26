@@ -4,10 +4,10 @@ The job that assembles each morning's drop. Its one unforgivable failure is the 
 
 Files: `src/lib/drop/build.ts` (`buildDrop`, `SECTION_TIMEOUT_MS`), `src/lib/drop/build-lock.ts` (`buildDropLocked`, `withBuildLock`, `BUILD_LOCK_STALE_MS`), `src/lib/drop/read.ts` (`getDrop`, `latestDrop`, `listDrops`, `pastTitles`), `src/lib/quests/service.ts` (`QuestState`, `addAiQuest`; Task 16 adds the rest), `src/app/api/cron/daily/route.ts` (the cron route), `scripts/generate-drop.ts` and `scripts/seed-sample.ts`.
 
-## What `buildDrop({ ai, store, now, fetchImpl?, rng? })` does
+## What `buildDrop({ ai, store, now, fetchImpl?, rng?, force? })` does
 
 1. `date = israelDate(now)`. It loads any drop already stored for that date (`getDrop`).
-2. Every section whose stored status is `ok` is kept as is. The others are built in parallel (`Promise.allSettled`):
+2. Every section whose stored status is `ok` is kept as is (unless `force`, see [Rewriting today's drop](#rewriting-todays-drop)). The others are built in parallel (`Promise.allSettled`):
    - Progress is read once first; the names of `settings.currentCourseIds` go into every lesson prompt as the courses he is taking now ([content engine](content-engine.md#the-pipeline-generatelessonai-spec)).
    - **Spark**: `pickSparkTopic` on that progress with `seededRng(date)` (or the injected `rng`), then `generateLesson(sparkSpec(pick, pastTitles('spark', 30), currentCourses))`; the pick's bucket is part of the brief.
    - **Wider World**: `generateLesson(widerSpec(date, pastTitles('wider', 60), currentCourses))`.
@@ -23,6 +23,15 @@ Files: `src/lib/drop/build.ts` (`buildDrop`, `SECTION_TIMEOUT_MS`), `src/lib/dro
 It never calls `onDemandGate`: the drop is built even with the monthly ceiling reached (Review Focus 5).
 
 `pastTitles(store, section, limit)` reads stored drops newest first and returns up to `limit` titles of that section, skipping failed ones; a founder title is the teardown lesson title or the problem title.
+
+## Rewriting today's drop
+
+`buildDrop` with `force: true` rebuilds all four sections of today's drop and ignores sections already `ok`, so a drop built before the app went Hebrew can be replaced the same day. `buildDropLocked` passes it through, so the lock and the four-runs-a-day cap apply exactly as for any build: a rewrite is one of the day's runs, and a fifth run is refused. The weekly quest is not a section and follows its usual rule (kept when the week already has one). The Server Action `rewriteToday()` in `src/app/actions/drop.ts` (session first, then the same key check, lock and messages as `generateNow`) calls it; Settings' button with its second-tap confirmation is interface work (Part 2 of the [Hebrew brief](hebrew-brief.md)).
+
+- **Same topic.** The picker only draws unserved topics, so a plain re-pick after Spark was served would choose a second topic. A Spark build therefore first looks for a topic already marked served on this date (`servedToday`) and reuses it, with the bucket recomputed by `courseBucket`. This also covers a rewrite whose Spark failed and is then repaired: the topic is served once, never twice. Marking stays idempotent, so a rewrite does not touch progress.
+- **Titles to avoid.** `pastTitles(store, section, limit, excludeDate)`: a rewrite leaves out today's own lessons, so the writer is not told to avoid the lesson it replaces.
+- **No second notification.** A forced run does not send the morning notification again.
+- **A failed rewrite** leaves that section `failed` like any failed build (it does not keep the old lesson); Today's Try again and the next run repair it.
 
 ## Morning notification
 
@@ -50,7 +59,7 @@ Every caller builds through `buildDropLocked(deps)` (`src/lib/drop/build-lock.ts
 ## Running it by hand
 
 - `npm run drop:generate` builds or repairs today's drop (Israel time) with the real model against the local store and prints each section's status. `npm run drop:generate -- --date=2026-11-30` builds for that date (its `now` is noon Israel time on that date). It loads `.env.local` itself; without `ANTHROPIC_API_KEY` it prints one line and exits 1. It also exits 1 if any section failed, and running it again rebuilds only those. If another build of that date holds the lock, or the date has had its 4 build runs, it prints one line and exits 0 without building.
-- `npm run seed` writes the sample drop (`src/test/fixtures/sample-drop.ts`) under today's date in the local store, replacing any drop stored for today. No key needed. It refuses with one line and exits 1 when any cloud store credential (`KV_REST_API_URL`, `KV_REST_API_TOKEN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) is set, from the environment or `.env.local`, so the sample can never overwrite a real drop (`seedRefusal` in `scripts/seed-guard.ts`, tested in `scripts/seed-guard.test.ts`).
+- `npm run seed` writes the **Hebrew** sample drop (`src/test/fixtures/sample-drop-he.ts`: the English fixture `sample-drop.ts` translated, same structure, formulas, plot points, widget and gloss pairs; its Spark headline is "כל גל הוא סכום של סינוסים") under today's date in the local store, replacing any drop stored for today. No key needed. It refuses with one line and exits 1 when any cloud store credential (`KV_REST_API_URL`, `KV_REST_API_TOKEN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) is set, from the environment or `.env.local`, so the sample can never overwrite a real drop (`seedRefusal` in `scripts/seed-guard.ts`, tested in `scripts/seed-guard.test.ts`).
 - To trigger the route locally: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/daily` with the dev server running.
 
 ## Status

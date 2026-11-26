@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useId, useState, type ComponentType } from "react";
+import { he } from "@/i18n/he";
 import { decimalsOf } from "@/lib/widgets/format";
 import { WIDGETS, clampParams, type WidgetId } from "@/lib/widgets/registry";
 import { ComplexPlane } from "./ComplexPlane";
@@ -53,7 +54,7 @@ export function WidgetHost({ widgetId, params }: { widgetId: WidgetId; params: {
   if (!known) {
     return (
       <p className="grid min-h-40 place-items-center px-4 text-center text-sm text-mute">
-        This widget isn&apos;t available
+        {he.widget.unavailable}
       </p>
     );
   }
@@ -64,9 +65,9 @@ export function WidgetHost({ widgetId, params }: { widgetId: WidgetId; params: {
       <div className="mb-1 flex items-center gap-2">
         <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_2px_var(--accent)]" />
         <h2 id={titleId} className="text-[13px] font-medium text-ink">
-          {WIDGETS[widgetId].title}
+          {he.widgets.titles[widgetId] ?? WIDGETS[widgetId].title}
         </h2>
-        <span className="ml-auto font-mono text-[11px] tracking-tight text-mute">Live · try it</span>
+        <span className="ms-auto text-[12px] text-mute">{he.widget.live}</span>
       </div>
       <Widget values={values} set={set} />
     </div>

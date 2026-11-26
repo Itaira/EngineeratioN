@@ -1,16 +1,16 @@
 /** Small wording helpers for the Keynote screens. Pure, presentation only. */
+import { count } from "@/i18n/he";
+import { longDay as longHebrewDay } from "@/lib/time";
 
-const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
-
-/** "Five stories", "One idea", "25 quests": a count as a launch-slide phrase (words up to twelve). */
+/**
+ * "5 כתבות", "רעיון אחד": a count as a phrase. Hebrew number words carry the noun's gender, so from two
+ * up the count is in digits; one is written out in the form the caller gives ("כתבה אחת").
+ */
 export function countWord(n: number, one: string, many: string): string {
-  const word = Number.isInteger(n) && n >= 0 && n < WORDS.length ? WORDS[n] : String(n);
-  return `${word} ${n === 1 ? one : many}`;
+  return count(n, one, many);
 }
 
-const longFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
-
-/** "Thursday 26 November", for a `YYYY-MM-DD` that is already an Israel date. */
+/** "יום חמישי, 26 בנובמבר", for a `YYYY-MM-DD` that is already an Israel date. */
 export function longDay(date: string): string {
-  return longFormat.format(new Date(`${date}T00:00:00Z`)).replace(",", "");
+  return longHebrewDay(date);
 }

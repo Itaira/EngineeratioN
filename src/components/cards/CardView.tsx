@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, type ReactNode } from "react";
+import { he } from "@/i18n/he";
 import { deeperUrl } from "@/lib/content/links";
 import type { Card, Lesson } from "@/lib/content/schema";
 import { Luminous } from "../keynote/Luminous";
@@ -10,7 +11,7 @@ import { approxDrawing } from "../keynote/geometry";
 import { sectionDrawing } from "../keynote/objects";
 import { useOffscreen } from "../keynote/useOffscreen";
 import { VisualView } from "../visuals/VisualView";
-import { Bidi } from "./Bidi";
+import { Bidi, isHebrew } from "./Bidi";
 import { FormulaStage } from "./FormulaStage";
 import { QuizCard } from "./QuizCard";
 
@@ -63,7 +64,7 @@ function HookCard({ card, lesson, first }: { card: CardOf<"hook">; lesson?: Less
           </div>
         </div>
       </div>
-      <p dir="auto" className="text-[clamp(30px,8.6vw,36px)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance">
+      <p className="text-[clamp(30px,8.8vw,37px)] leading-[1.14] font-bold tracking-[-0.015em] text-balance">
         <WordLight text={card.text} delay={first ? 380 : 140} step={48} />
       </p>
     </div>
@@ -72,29 +73,43 @@ function HookCard({ card, lesson, first }: { card: CardOf<"hook">; lesson?: Less
 
 function IdeaCard({ card }: { card: CardOf<"idea"> }) {
   const title = (
-    <h2 dir="auto" className="text-[34px] leading-[1.02] font-bold tracking-[-0.04em] text-balance">
+    <h2 className="text-[35px] leading-[1.08] font-extrabold tracking-[-0.02em] text-balance">
       <Bidi text={card.title} />
     </h2>
   );
-  const gloss = card.hebrew && (
-    <p className="mt-2 inline-flex items-baseline gap-2 text-[16px]">
-      {/* One text node with its colon, so the term often equal to the title is not a second element with the same text. */}
-      <span className="text-mute">{`${card.hebrew.en}:`}</span>
-      <span dir="rtl" lang="he" className="text-[18px] font-medium text-ink">
-        {card.hebrew.he}
-      </span>
-    </p>
-  );
+  // The gloss pair: in a Hebrew lesson the Hebrew term is the one in the sentence and its English name
+  // is the gloss (papers, datasheets and interviews use it), set as a left-to-right island after it.
+  // When the term is the title itself, only the English name is added. A stored English lesson keeps
+  // its old order: the English term, then the Hebrew one.
+  const pair = card.hebrew;
+  const gloss =
+    pair &&
+    (isHebrew(card.title) || isHebrew(card.text) ? (
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-2.5 text-[17px]">
+        {pair.he.trim() !== card.title.trim() && <span className="font-medium text-ink">{pair.he}</span>}
+        <span dir="ltr" lang="en" className="text-[16px] text-mute">
+          {pair.en}
+        </span>
+      </p>
+    ) : (
+      <p className="mt-2 inline-flex items-baseline gap-2 text-[16px]">
+        {/* One text node with its colon, so the term often equal to the title is not a second element with the same text. */}
+        <span className="text-mute">{`${pair.en}:`}</span>
+        <span dir="rtl" lang="he" className="text-[18px] font-medium text-ink">
+          {pair.he}
+        </span>
+      </p>
+    ));
 
   if (card.formula) return <FormulaStage tex={card.formula} text={card.text} title={title} gloss={gloss} />;
 
   // No formula: the idea as a launch statement, its name large, the sentence in two tones.
   return (
     <div className="flex min-h-full flex-col justify-end gap-4 pb-2">
-      <Eyebrow>The idea</Eyebrow>
+      <Eyebrow>{he.lesson.eyebrow.idea}</Eyebrow>
       {title}
       {gloss}
-      <p dir="auto" className="text-[20px] leading-snug tracking-[-0.01em]">
+      <p className="text-[20px] leading-snug tracking-[-0.01em]">
         <TwoTone text={card.text} />
       </p>
     </div>
@@ -105,13 +120,13 @@ function AnalogyCard({ card }: { card: CardOf<"analogy"> }) {
   return (
     <div className="flex min-h-full flex-col justify-center gap-8 pb-6">
       {/* "Is like", written the way an engineer writes it: one luminous ≈. */}
-      <div aria-hidden="true" className="relative -ml-5 size-[150px]">
+      <div aria-hidden="true" className="relative -ms-5 size-[150px]">
         <span className="glow-pool inset-[22%] opacity-70" />
         <Luminous drawing={approxDrawing()} className="size-full" litClassName="power-on" />
       </div>
       <div>
-        <Eyebrow>Think of it like</Eyebrow>
-        <p dir="auto" className="mt-3 text-[clamp(25px,7vw,29px)] leading-[1.14] font-semibold tracking-[-0.03em] text-balance">
+        <Eyebrow>{he.lesson.eyebrow.analogy}</Eyebrow>
+        <p className="mt-3 text-[clamp(25px,7.2vw,30px)] leading-[1.2] font-bold tracking-[-0.012em] text-balance">
           <TwoTone text={card.text} />
         </p>
       </div>
@@ -123,11 +138,11 @@ function VisualCard({ card }: { card: CardOf<"visual"> }) {
   const widget = card.visual.kind === "widget";
   return (
     <div className={`flex min-h-full flex-col gap-5 pb-2 ${widget ? "justify-start pt-1" : "justify-center"}`}>
-      {!widget && <Eyebrow>See it</Eyebrow>}
+      {!widget && <Eyebrow>{he.lesson.eyebrow.visual}</Eyebrow>}
       <div className={widget ? "" : "-mx-2"}>
         <VisualView visual={card.visual} />
       </div>
-      <p dir="auto" className="text-[19px] leading-snug tracking-[-0.01em] text-balance">
+      <p className="text-[19px] leading-snug tracking-[-0.01em] text-balance">
         <TwoTone text={statement(card.caption)} />
       </p>
     </div>
@@ -141,11 +156,11 @@ function RealWorldCard({ card }: { card: CardOf<"realworld"> }) {
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-[-30%] top-[4%] h-[46%] overflow-hidden">
         <span className="power-on absolute inset-x-0 top-[38%] aspect-square rounded-full shadow-[0_-2px_0_0_color-mix(in_oklab,var(--accent)_70%,white),0_-10px_40px_-6px_var(--accent),inset_0_30px_60px_-30px_color-mix(in_oklab,var(--accent)_35%,transparent)]" />
       </div>
-      <Eyebrow>In the real world</Eyebrow>
-      <h2 dir="auto" className="text-[clamp(34px,9.6vw,40px)] leading-[1.0] font-bold tracking-[-0.045em] text-balance">
+      <Eyebrow>{he.lesson.eyebrow.realworld}</Eyebrow>
+      <h2 className="text-[clamp(35px,10vw,42px)] leading-[1.06] font-extrabold tracking-[-0.02em] text-balance">
         <Bidi text={statement(card.title)} />
       </h2>
-      <p dir="auto" className="text-[19px] leading-snug tracking-[-0.01em]">
+      <p className="text-[19px] leading-snug tracking-[-0.01em]">
         <TwoTone text={card.text} />
       </p>
     </div>
@@ -161,11 +176,11 @@ function DeeperCard({ card }: { card: CardOf<"deeper"> }) {
   const id = useId();
   return (
     <div className="flex min-h-full flex-col justify-center pb-2">
-      <Eyebrow>Go deeper</Eyebrow>
+      <Eyebrow>{he.lesson.eyebrow.deeper}</Eyebrow>
       <ul className="mt-5 flex flex-col">
         {card.links.map((link, i) => {
-          const where = link.site === "youtube" ? "YouTube" : "the web";
-          const hint = `${link.site === "youtube" ? "YouTube" : "Web"} search, opens in a new tab`;
+          const where = link.site === "youtube" ? he.lesson.deeper.youtube : he.lesson.deeper.web;
+          const hint = he.lesson.deeper.hint(link.site);
           const hintId = `${id}-${i}`;
           return (
             // The link is the title alone (its name is exactly what it says); its ::after stretches over the
@@ -174,26 +189,25 @@ function DeeperCard({ card }: { card: CardOf<"deeper"> }) {
               key={i}
               className="press group relative flex items-start gap-4 py-6 shadow-[inset_0_-1px_0_rgb(255_255_255/0.1)]"
             >
-              <p className="min-w-0 flex-1 text-[clamp(27px,7.6vw,32px)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance">
+              <p className="min-w-0 flex-1 text-[clamp(27px,7.6vw,32px)] leading-[1.14] font-bold tracking-[-0.012em] text-balance">
                 <a
                   href={deeperUrl(link)}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-describedby={hintId}
-                  dir="auto"
                   className="after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-[var(--accent)] focus-visible:after:outline-solid"
                 >
                   <Bidi text={link.label} />
                 </a>{" "}
                 <span aria-hidden="true" className="tone-quiet">
-                  on {where}
+                  {where}
                 </span>
               </p>
               <span
                 aria-hidden="true"
-                className="mt-1 grid size-10 shrink-0 place-items-center rounded-full text-[var(--accent)] drop-shadow-[0_0_6px_var(--accent)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                className="mt-1 grid size-10 shrink-0 place-items-center rounded-full text-[var(--accent)] drop-shadow-[0_0_6px_var(--accent)] transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
               >
-                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <svg viewBox="0 0 24 24" className="size-6 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M7 17L17 7M9 7h8v8" />
                 </svg>
               </span>

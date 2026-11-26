@@ -7,11 +7,16 @@ import type { ReactNode } from "react";
  */
 type IconProps = { className?: string; strokeWidth?: number };
 
-function Svg({ children, className = "size-5", strokeWidth = 1.5 }: IconProps & { children: ReactNode }) {
+/**
+ * `mirror`: the icon points along the reading direction (back, forward, an arrow on a link, leaving),
+ * so in a right-to-left page it is flipped. Icons that do not imply direction (play, gear, check,
+ * share, the objects) never are.
+ */
+function Svg({ children, className = "size-5", strokeWidth = 1.5, mirror = false }: IconProps & { children: ReactNode; mirror?: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={className}
+      className={mirror ? `${className} rtl:-scale-x-100` : className}
       aria-hidden="true"
       fill="none"
       stroke="currentColor"
@@ -25,7 +30,7 @@ function Svg({ children, className = "size-5", strokeWidth = 1.5 }: IconProps & 
 }
 
 export const IconBack = (p: IconProps) => (
-  <Svg {...p}>
+  <Svg {...p} mirror>
     <path d="M15 5l-7 7 7 7" />
   </Svg>
 );
@@ -43,14 +48,14 @@ export const IconChevronDown = (p: IconProps) => (
 );
 
 export const IconArrowRight = (p: IconProps) => (
-  <Svg {...p}>
+  <Svg {...p} mirror>
     <path d="M4 12h15M13 6l6 6-6 6" />
   </Svg>
 );
 
 /** Leaves the app: an external source. */
 export const IconExternal = (p: IconProps) => (
-  <Svg {...p}>
+  <Svg {...p} mirror>
     <path d="M7 17L17 7M9 7h8v8" />
   </Svg>
 );
@@ -90,7 +95,7 @@ export const IconGauge = (p: IconProps) => (
 );
 
 export const IconLogout = (p: IconProps) => (
-  <Svg {...p}>
+  <Svg {...p} mirror>
     <path d="M14.5 4.5h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M10 16.5l4.5-4.5L10 7.5M14.5 12H4" />
   </Svg>
 );

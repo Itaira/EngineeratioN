@@ -73,13 +73,16 @@ export function Slider({ spec, value, onChange, log = false, format, big = false
         </label>
         <span
           aria-hidden="true"
+          dir="auto"
           className={`leading-none tracking-[-0.04em] text-ink tabular-nums ${big ? "text-[52px] font-semibold" : "text-[22px] font-medium"}`}
         >
           {shown}
         </span>
       </div>
+      {/* The rail itself is a left-to-right island: low values on the left, as on every axis. */}
       <input
         id={id}
+        dir="ltr"
         type="range"
         min={min}
         max={max}

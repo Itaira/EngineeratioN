@@ -1,8 +1,10 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { he } from "@/i18n/he";
 import { si } from "@/lib/widgets/format";
 import { WIDGETS, type WidgetId } from "@/lib/widgets/registry";
+import { dirOf } from "../cards/Bidi";
 import { Filament } from "../keynote/Filament";
 import { Slider } from "./Slider";
 
@@ -18,10 +20,12 @@ const LOG_PARAMS = new Set(["r_ohm", "c_uf", "l_mh"]);
 /** The slider for one registry parameter: its label, range, step and unit come from `WIDGETS`. */
 export function ParamSlider({ widget, name, values, set, big = false }: WidgetProps & { widget: WidgetId; name: string; big?: boolean }) {
   const spec = WIDGETS[widget].params[name];
+  // The registry's labels are English (the model reads them); the slider shows the Hebrew one.
+  const label = he.widgets.params[widget]?.[name] ?? spec.label;
   return (
     <Slider
       big={big}
-      spec={spec}
+      spec={{ ...spec, label }}
       value={values[name]}
       onChange={(v) => set(name, v)}
       log={LOG_PARAMS.has(name)}
@@ -70,13 +74,22 @@ export function Segmented({
   );
 }
 
-/** The widget's one-line result, announced politely as it changes. */
+/**
+ * The widget's one-line result, announced politely as it changes. Its direction follows its first
+ * word: a Hebrew readout reads right to left with its numbers and units as LTR islands (`Ltr`), a
+ * readout that is all symbols ("z = 1.41∠45°") reads left to right.
+ */
 export function Readout({ children }: { children: ReactNode }) {
   return (
-    <output aria-live="polite" className="mt-1 block font-mono text-[12px] leading-snug tracking-tight text-ink tabular-nums">
+    <output dir="auto" aria-live="polite" className="mt-1 block font-mono text-[12px] leading-snug tracking-tight text-ink tabular-nums">
       {children}
     </output>
   );
+}
+
+/** A formula, number or unit inside Hebrew text: kept left to right. */
+export function Ltr({ children }: { children: ReactNode }) {
+  return <bdi dir="ltr">{children}</bdi>;
 }
 
 /** The block of sliders and switches under a widget's plot. A gap between them never swipes the card. */
@@ -169,11 +182,12 @@ export function Chart({ label, height = 180, x, y, xLog = false, xTicks, yTicks 
         ))}
       </g>
       <g fill="currentColor" className="text-mute" fontSize="11">
-        <text x={(left + right) / 2} y={height - 2} textAnchor="middle">
+        {/* The drawing is left to right; a Hebrew axis label still reads right to left inside it. */}
+        <text x={(left + right) / 2} y={height - 2} textAnchor="middle" direction={dirOf(xLabel)}>
           {xLabel}
         </text>
         {yLabel && (
-          <text x={9} y={(top + bottom) / 2} textAnchor="middle" transform={`rotate(-90 9 ${(top + bottom) / 2})`}>
+          <text x={9} y={(top + bottom) / 2} textAnchor="middle" direction={dirOf(yLabel)} transform={`rotate(-90 9 ${(top + bottom) / 2})`}>
             {yLabel}
           </text>
         )}

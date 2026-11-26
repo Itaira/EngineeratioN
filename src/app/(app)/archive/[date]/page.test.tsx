@@ -22,24 +22,24 @@ describe("archive day page", () => {
   it("shows that day's tiles, each linking to its section, with checks for finished ones", async () => {
     await completeLesson(store, { date: DAY, section: "wider", today: DAY });
     render(await open(DAY));
-    expect(screen.getByRole("heading", { level: 1, name: "Tue 24 Nov" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "יום ג׳, 24 בנוב׳" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /stack of sines/i })).toHaveAttribute("href", `/lesson/${DAY}/spark`);
     const wider = screen.getByRole("link", { name: /feeds half of us/i });
     expect(wider).toHaveAttribute("href", `/lesson/${DAY}/wider`);
-    expect(within(wider).getByLabelText("Done")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /5 stories/i })).toHaveAttribute("href", `/signal/${DAY}`);
+    expect(within(wider).getByLabelText("הושלם")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /5 כתבות/ })).toHaveAttribute("href", `/signal/${DAY}`);
     expect(screen.getByRole("link", { name: /thirsty greenhouse/i })).toHaveAttribute("href", `/founder/${DAY}`);
-    expect(screen.getByRole("link", { name: /back to past drops/i })).toHaveAttribute("href", "/archive");
+    expect(screen.getByRole("link", { name: "חזרה לחבילות הקודמות" })).toHaveAttribute("href", "/archive");
   });
 
   it("has no streak, no generate or repair controls, even when a section failed", async () => {
     await store.set(KEYS.drop(DAY), { ...sampleDrop, date: DAY, spark: { status: "failed", error: "x" } });
     render(await open(DAY));
-    expect(screen.getByText("Unavailable today")).toBeInTheDocument();
+    expect(screen.getByText("לא זמין היום")).toBeInTheDocument();
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.queryByText("Start your streak")).toBeNull();
-    expect(screen.queryByText(/^\d+ days?$/)).toBeNull();
-    expect(screen.queryByText(/didn't build|isn't ready/i)).toBeNull();
+    expect(screen.queryByText("מתחילים רצף")).toBeNull();
+    expect(screen.queryByText(/ימים ברצף|יום אחד ברצף/)).toBeNull();
+    expect(screen.queryByText(/לא נבנה|עוד לא מוכנה/)).toBeNull();
     expect(screen.getByRole("link", { name: /feeds half of us/i })).toBeInTheDocument();
   });
 

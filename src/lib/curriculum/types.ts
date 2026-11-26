@@ -3,6 +3,8 @@ import type { WidgetId } from "@/lib/widgets/registry";
 export type Topic = {
   id: string;
   title: string;
+  /** Hebrew title as an Israeli university syllabus would word it (a short noun phrase). */
+  titleHe: string;
   unit: number;
   brief: string;
   hebrewTerms: { en: string; he: string }[];

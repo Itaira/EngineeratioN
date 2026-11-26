@@ -74,8 +74,10 @@ export async function pastTitles(
   store: Store,
   section: "spark" | "wider" | "founder",
   limit: number,
+  /** A date to leave out: a rewrite of that day's drop must not be told to avoid the lesson it replaces. */
+  excludeDate?: string,
 ): Promise<string[]> {
-  const dates = await dropDates(store);
+  const dates = (await dropDates(store)).filter((d) => d !== excludeDate);
   const titles: string[] = [];
   for (let i = 0; i < dates.length && titles.length < limit; i += limit) {
     const drops = await Promise.all(dates.slice(i, i + limit).map((d) => getDrop(store, d)));

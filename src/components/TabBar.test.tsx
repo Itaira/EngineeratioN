@@ -11,24 +11,30 @@ describe("TabBar", () => {
     path = "/archive";
     render(<TabBar />);
     expect(screen.getAllByRole("link")).toHaveLength(4);
-    expect(screen.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "היום" })).toHaveAttribute("aria-current", "page");
   });
 
   it("is hidden while a lesson plays", () => {
     path = "/lesson/2026-11-26/spark";
     render(<TabBar />);
-    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "ניווט ראשי" })).toBeNull();
   });
 
   it.each([
-    ["/map", "Map"],
-    ["/quests", "Quests"],
-    ["/ideas", "Ideas"],
-    ["/settings", "Today"],
+    ["/map", "מפה"],
+    ["/quests", "משימות"],
+    ["/ideas", "רעיונות"],
+    ["/settings", "היום"],
   ])("highlights the right tab on %s", (route, name) => {
     path = route;
     render(<TabBar />);
     expect(screen.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
     expect(screen.getAllByRole("link").filter((l) => l.getAttribute("aria-current") === "page")).toHaveLength(1);
+  });
+
+  it("lists the tabs in reading order, Today first (the bar runs right to left)", () => {
+    path = "/";
+    render(<TabBar />);
+    expect(screen.getAllByRole("link").map((l) => l.textContent)).toEqual(["היום", "מפה", "משימות", "רעיונות"]);
   });
 });

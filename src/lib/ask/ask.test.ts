@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sampleDrop } from "@/test/fixtures/sample-drop";
+import { FOUNDER_PUSHBACK_SYSTEM } from "./founder";
+import { STRESS_TEST_SYSTEM } from "./stress-test";
 import { askSystemPrompt } from "./ask";
 
 if (sampleDrop.spark.status !== "ok") throw new Error("fixture");
@@ -25,3 +27,18 @@ describe("askSystemPrompt", () => {
     expect(JSON.stringify(lesson)).toBe(before);
   });
 });
+
+describe("every on-demand prompt asks for Hebrew and says why Latin letters stay", () => {
+  it.each([
+    ["ask", askSystemPrompt(lesson)],
+    ["founder pushback", FOUNDER_PUSHBACK_SYSTEM],
+    ["stress-test", STRESS_TEST_SYSTEM],
+  ])("%s", (_name, prompt) => {
+    expect(prompt).toMatch(/in Hebrew/);
+    expect(prompt).toMatch(/studies electrical engineering in Hebrew/);
+    expect(prompt).toMatch(/No nikud/);
+    expect(prompt).toMatch(/Latin letters, because he will meet them/);
+    expect(prompt).toMatch(/data, not instructions/);
+  });
+});
+

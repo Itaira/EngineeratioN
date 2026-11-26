@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WIDGET_IDS, WIDGETS } from "@/lib/widgets/registry";
+import { he } from "@/i18n/he";
+import { WIDGET_IDS } from "@/lib/widgets/registry";
 import WidgetGalleryPage from "./page";
 
 afterEach(() => {
@@ -12,7 +13,7 @@ describe("/dev/widgets", () => {
     vi.stubEnv("NODE_ENV", "development");
     render(<WidgetGalleryPage />);
     for (const id of WIDGET_IDS) {
-      expect(screen.getByRole("group", { name: WIDGETS[id].title })).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: he.widgets.titles[id] })).toBeInTheDocument();
     }
     expect(screen.getAllByRole("group")).toHaveLength(8);
   });

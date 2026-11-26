@@ -98,3 +98,60 @@ After the [fresh-eyes critique](../../../engineeration/docs/review-fresh-eyes.md
 - **Lesson controls.** Progress is a 2px luminous rail above the pill (with a bright point at the current card), not a fill through "Next"; the slider's focus is a soft halo on its thumb; "Ask about this" is a quiet text control so Done is the one primary action.
 - **Objects.** Quests: a logic analyser that lights one step per quest done and sweeps in step by step (`.capture-window`/`.capture-content`, two opposite stepped transforms). Ideas: an op-amp with feedback. Utility titles are 34px without the launch full stop; counts are figures (Map "14", Quests "0 of 25 done", Ideas "2 ideas in the notebook").
 
+
+## Hebrew, right to left
+
+On 2026-11-26 the whole interface went Hebrew and right to left ([brief](hebrew-brief.md), Part 2). `<html lang="he" dir="rtl">`; there is no language switch. The design is the same Keynote, mirrored on purpose rather than flipped. Type: [fonts](fonts.md).
+
+### The five section names
+
+Product vocabulary, chosen for the same energy as the English names; the stored keys (`spark`, `wider`, …) do not change. They live in `src/i18n/he.ts` (`he.sections`) and `SECTIONS` reads them.
+
+| English | Hebrew | Why |
+|---|---|---|
+| Spark | **ניצוץ** | The literal word is already the right one: short, bright, and it carries the "small daily flash" meaning in Hebrew too. |
+| Wider World | **אופקים** | "Horizons", from the everyday להרחיב אופקים (to broaden your horizons): exactly what the section does, in one word, and it rhymes with the horizon of light on the real-world card and the globe object. A literal "העולם הרחב" read like a translation. |
+| Signal | **תדר** | "Frequency": an EE word under the radio mast, and the slang "על התדר" means being tuned in, up to date. The literal "אות" is also "letter" and too thin as a title. |
+| Founder Mode | **מצב יזם** | "Founder mode" as Israeli tech says it (מצב = mode, יזם = founder/entrepreneur). Short enough for an eyebrow. |
+| Level Up | **עולים שלב** | Gamer Hebrew for levelling up, in the plural present: active and gender-neutral. |
+
+Tab bar, in reading order from the right: **היום · מפה · משימות · רעיונות** (Today, Map, Quests, Ideas). A "drop" is **החבילה של היום** (Part 1's word, kept for consistency with the push and action messages).
+
+### Voice
+
+One module, `src/i18n/he.ts`, holds every interface string (`he.today`, `he.lesson`, `he.map`, …, widget titles and slider labels, tags, statuses, dates). Instructions use the plural imperative (הקישו, נסו שוב, סיימו), the neutral form Israeli apps use; sentences addressed to him prefer forms that carry no gender (past tense "ענית", infinitives, the impersonal present "מסיימים"). No nikud. Counts are digits from two up ("5 כתבות"), with "one" written out in the noun's gender ("כתבה אחת"), because Hebrew number words carry gender. News tags, quest categories, statuses and the Map's groups are mapped for display; stored values stay English. Dates come from `Intl` with `he-IL` in Asia/Jerusalem (`shortDay`, `longDay`, `weekdayName`, `dayParts` in `src/lib/time.ts`): "יום חמישי, 26 בנובמבר", Western digits.
+
+### What mirrors
+
+Layout uses logical properties (`ms-`, `pe-`, `start-`, `end-`, `text-start`, `border-s`), so everything that had a side now has a start and an end.
+
+- **Today:** the eyebrow and the statement anchor bottom-right; the gear moves to the top-left; chapters alternate their objects on the other sides (`-end-3` / `-start-6`). From 1024px the launch column is on the **right** (where a Hebrew reader starts) and the chapters scroll on the left; the Start pill is pinned under it on the right (`lg:start-…`).
+- **Tab bar:** the list runs right to left, so Today is the rightmost tab; on the desktop pill the active glow sits behind the icon, now on the right of its label.
+- **Desktop two-column screens** (Signal, Map, Quests, Ideas, Settings, Archive, Founder): the sticky stage column is on the right, the content on the left.
+- **Directional icons are flipped** with `rtl:-scale-x-100` (`mirror` in `icons.tsx`): back, the arrows on links (←), "Past drops", the external-link arrow (↖), log out, the lesson's Back and Next chevrons, the block diagram's arrows. **Not flipped:** play, the gear, check, share, the question bubble and every object.
+- **Fills run right to left:** the lesson's progress rail (`origin-right`, its bright point leading left), the Settings meters (`Rail`), the Map's group rails, a half-lit star and a "doing" quest LED (lit on the right half).
+- **The switch** mirrors as on a Hebrew iPhone: off on the right, on slides the knob left.
+- **Constellations** start at the right: the grid runs in the page's direction and the drawn lines are mirrored to match (`x = COLUMNS − (col + 0.5 + fx)`).
+- **Quiz options** are marked א ב ג, as on a Hebrew exam.
+
+### The card flow
+
+Cards run right to left, as pages of a Hebrew book: **the next card waits on the left.** Going forward, the new card slides in from the left and the old one drifts right into the dark. Forward is a swipe to the right (finger moving left to right), a tap on the **left** third, the **Left** arrow key, or the Next pill; back is the mirror of each. Back (`הקודם`) sits on the right of the nav and the pill (`הבא`, then `סיימתי`) reaches left toward the waiting card. `swipeStep`, `tapStep` and `keyStep` in `CardPlayer.tsx` hold the mapping and are unit-tested. The celebration's LED turns in from the other side.
+
+### Left-to-right islands
+
+Maths and keypads do not mirror. Left to right, always: formulas (`Formula`, the `FormulaStage` row), every SVG (one global `svg { direction: ltr }`, so `text-anchor` keeps meaning left in plots and charts), widget charts and their **sliders** (`<input dir="ltr">`: low values on the left, as on every axis; the Right arrow raises a focused slider), the slider values and readouts' numbers and units (`dir="auto"` on readouts, `Ltr` around a formula or unit inside a Hebrew readout), `01/08`, the stats figures, counts, dates' digits, the passcode keypad and its dots, the brand, and Latin names inside Hebrew text. `Bidi` isolates the minority script of any text: in Hebrew text each Latin run is a `<bdi dir="ltr">` (so "C++" stays "C++" and a sentence's full stop stays at the Hebrew end); in a stored English lesson each Hebrew run is a `<bdi lang="he">`, as before. `WordLight` lights Hebrew word by word, keeping a run of Latin words as one unit so it keeps its order.
+
+The gloss chip now puts the Hebrew term first and its English name after it as a quiet LTR island (`Fourier series`); when the term is the card's title, only the English name is added.
+
+### The formula step-through in Hebrew
+
+`formula-steps.ts` cuts a Hebrew sentence at Hebrew clause breaks (`, `, ` הוא `, ` היא `, ` עם `, ` כאשר `, …) from 7 words (Hebrew packs prefixes into words; English still cuts from 10), and halves a long run with no break at its middle, so a sentence the cue words miss still steps in pieces. Cue words are matched with the one-letter prefixes Hebrew joins to them (ו ה ב ל מ ש כ, up to three: "בכפולות", "והסכום") and nothing else attached, since `\b` does not see Hebrew letters: sum (סכום, סכימה, מחברים, אינטגרל…), height (גובה, משרעת, מקדם, הגבר…), signal (אות with a narrow set of prefixes so "מאות" is not a signal, פונקציה, מוצא, תגובה), waves (סינוס, תדר, הרמוניה, כפולות, גל…). English cues are unchanged. Captions stay verbatim, the cue word lit in white; the leader lines are measured from the terms' boxes, so direction does not move them.
+
+### Old English drops
+
+A lesson stored before the switch is English. `lessonIsHebrew` (`cards/direction.ts`) counts Hebrew against Latin letters; an English lesson's card area gets `dir="ltr" lang="en"`, so its cards read left to right inside the Hebrew player while the header, nav and labels stay Hebrew. Its gloss keeps the old order. Today shows an English headline with `dir="auto"` (left-aligned).
+
+### Failure states
+
+A failed section reads **לא זמין היום** on Today and **לא נבנה** in Settings. The stored reason (which can be an English validation message) is never shown; a build that throws gives "החבילה לא נבנתה הפעם. נסו שוב בעוד כמה דקות." and the error goes to the server log.

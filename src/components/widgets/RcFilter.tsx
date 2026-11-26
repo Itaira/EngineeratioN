@@ -2,7 +2,8 @@
 
 import { si } from "@/lib/widgets/format";
 import { rcCutoffHz, rcGainDb } from "@/lib/widgets/math";
-import { Chart, Controls, ParamSlider, Readout, Trace, faintTrace, linspace, logspace, toPoints, type WidgetProps } from "./parts";
+import { he } from "@/i18n/he";
+import { Chart, Controls, Ltr, ParamSlider, Readout, Trace, faintTrace, linspace, logspace, toPoints, type WidgetProps } from "./parts";
 
 // Fixed axes, so the cutoff visibly moves. Every cutoff the sliders allow (16 mHz to 159 kHz) fits.
 const F_RANGE: [number, number] = [0.01, 1e6];
@@ -32,15 +33,15 @@ export function RcFilter(props: WidgetProps) {
   return (
     <>
       <Chart
-        label={`Gain of the RC low-pass against frequency, cutoff ${si(fc, "Hz")}`}
+        label={he.widgets.rcChart(si(fc, "Hz"))}
         height={160}
         x={F_RANGE}
         xLog
         y={DB_RANGE}
         xTicks={F_TICKS}
         yTicks={DB_TICKS}
-        xLabel="frequency (Hz)"
-        yLabel="gain (dB)"
+        xLabel={he.widgets.frequencyAxis}
+        yLabel={he.widgets.gainAxis}
         annotations={(s) => (
           <text x={Math.min(s.right - 2, Math.max(s.left + 2, s.sx(fc)))} y={s.top + 2} textAnchor={s.sx(fc) > s.right - 50 ? "end" : s.sx(fc) < s.left + 50 ? "start" : "middle"} fontSize="10" fontWeight="700" fill="var(--accent)">
             {`fc ${si(fc, "Hz")}`}
@@ -58,7 +59,7 @@ export function RcFilter(props: WidgetProps) {
       </Chart>
       <div className="mt-2">
         <Chart
-          label={`Step response: the output reaches 63% after one time constant, ${si(tau, "s")}`}
+          label={he.widgets.stepChart(si(tau, "s"))}
           height={108}
           x={[0, 5]}
           y={[0, 1.12]}
@@ -72,8 +73,8 @@ export function RcFilter(props: WidgetProps) {
             { at: 0.632, label: "63%" },
             { at: 1, label: "1" },
           ]}
-          xLabel="time after a 1 V step"
-          yLabel="v out (V)"
+          xLabel={he.widgets.stepAxis}
+          yLabel={he.widgets.vOut}
         >
           {(s) => (
             <>
@@ -85,7 +86,7 @@ export function RcFilter(props: WidgetProps) {
         </Chart>
       </div>
       <Readout>
-        Cutoff {si(fc, "Hz")} · τ = {si(tau, "s")}
+        {he.widgets.cutoff} <Ltr>{si(fc, "Hz")}</Ltr> · <Ltr>{`τ = ${si(tau, "s")}`}</Ltr>
       </Readout>
       <Controls>
         <ParamSlider widget="rc-filter" name="r_ohm" {...props} />

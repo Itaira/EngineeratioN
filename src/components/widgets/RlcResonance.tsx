@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { sig, si } from "@/lib/widgets/format";
 import { rlcGain, rlcQ, rlcResonanceHz } from "@/lib/widgets/math";
+import { he } from "@/i18n/he";
 import { Chart, Controls, ParamSlider, Readout, Trace, linspace, logspace, toPoints, type WidgetProps } from "./parts";
 
 // Fixed axis, so the peak visibly moves. Every resonance the sliders allow (50 Hz to 159 kHz) fits.
@@ -27,7 +28,7 @@ export function RlcResonance(props: WidgetProps) {
   return (
     <>
       <Chart
-        label={`Response of the series RLC circuit against frequency, peak at ${si(f0, "Hz")}, Q ${sig(q)}`}
+        label={he.widgets.rlcChart(si(f0, "Hz"), sig(q))}
         height={180}
         x={F_RANGE}
         xLog
@@ -38,8 +39,8 @@ export function RlcResonance(props: WidgetProps) {
           { at: Math.SQRT1_2, label: "0.71" },
           { at: 1, label: "1" },
         ]}
-        xLabel="frequency (Hz)"
-        yLabel="|I| / peak"
+        xLabel={he.widgets.frequencyAxis}
+        yLabel={he.widgets.relPeak}
         annotations={(s) => (
           <text x={Math.min(s.right - 2, Math.max(s.left + 2, s.sx(f0)))} y={s.top + 2} textAnchor={s.sx(f0) > s.right - 50 ? "end" : s.sx(f0) < s.left + 50 ? "start" : "middle"} fontSize="10" fontWeight="700" fill="var(--accent)">
             {`f₀ ${si(f0, "Hz")}`}

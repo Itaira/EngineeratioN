@@ -1,4 +1,5 @@
 import { sparkDrawing } from "@/components/keynote/geometry";
+import { he } from "@/i18n/he";
 
 /**
  * While a signed-in screen streams in: the stage before the lights come up. The object is there as
@@ -11,7 +12,7 @@ export default function Loading() {
   const shade = "block rounded-full bg-white/[0.07]";
   return (
     <div role="status" aria-busy="true" className="flex flex-col pt-2 lg:max-w-[560px]">
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{he.system.loading}</span>
       <div aria-hidden="true" className="breathe-slow flex flex-col">
         <span data-silhouette className={`${shade} h-3 w-44`} />
         <div data-silhouette className="relative -mx-4 my-10 h-[200px]">

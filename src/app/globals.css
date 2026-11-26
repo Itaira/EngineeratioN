@@ -36,20 +36,33 @@
 }
 
 @theme inline {
-  /* Geist has no Hebrew, so a Hebrew run falls through to IBM Plex Sans Hebrew. */
+  /*
+   * Hebrew is the interface's language. Geist comes first and holds only Latin and digits (its subset's
+   * unicode-range), so every Hebrew letter falls through to Noto Sans Hebrew and every Latin letter and
+   * digit stays Geist: one typographic voice, two scripts. The mono stack does the same, so a Hebrew
+   * word in a mono line ("4 דק׳") is set in proportional Hebrew rather than a spaced-out fallback.
+   */
   --font-sans: var(--font-geist), var(--font-hebrew), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-geist), var(--font-hebrew), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: var(--font-geist-mono), var(--font-hebrew), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 /*
- * Hebrew (glosses, course names, inline terms): IBM Plex Sans Hebrew, the face chosen to sit beside
- * Geist (see docs/fonts.md). Its letters read a touch small next to Geist's capitals, so it is nudged up.
+ * Left-to-right islands (formulas, plots, widget charts and sliders, the passcode keypad): maths and
+ * keypads do not mirror. `.ltr` marks a block that keeps left-to-right layout inside the RTL page.
  */
-:lang(he) {
-  font-family: var(--font-hebrew), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.04em;
-  letter-spacing: 0;
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/*
+ * Every drawing is a left-to-right island: plots, widget charts, the objects and the Map's sky are
+ * drawn in coordinates where x grows to the right, and an SVG <text>'s `text-anchor` follows the
+ * inherited direction. Fixing it here keeps "start" meaning left in every chart.
+ */
+svg {
+  direction: ltr;
 }
 
 html {
@@ -62,7 +75,16 @@ body {
   background: #000;
   color: var(--color-ink);
   font-family: var(--font-sans);
-  /* Glow pools may spill past the column; never let them scroll the page sideways. `clip` keeps sticky working. */
+}
+
+/*
+ * Glow pools and sweeps may spill past the column; they must never scroll the page sideways. The clip
+ * sits on a wrapper inside <body> (src/app/layout.tsx), not on <body>: a body's overflow is handed to
+ * the viewport, where `clip` becomes `hidden`, which can still be scrolled by script, scroll anchoring
+ * and scrollIntoView. In a right-to-left page the spill is on the left, which is exactly the side a
+ * viewport can scroll to, so the page would slide. `clip` on an ordinary box keeps sticky working.
+ */
+.page-clip {
   overflow-x: clip;
 }
 
@@ -412,7 +434,8 @@ body {
   .map-star-half {
     width: 12px;
     height: 12px;
-    background: linear-gradient(90deg, var(--accent) 50%, color-mix(in oklab, var(--accent) 14%, transparent) 50%);
+    /* Half lit from the start side (the right), the way progress fills in Hebrew. */
+    background: linear-gradient(270deg, var(--accent) 50%, color-mix(in oklab, var(--accent) 14%, transparent) 50%);
     box-shadow:
       inset 0 0 0 1.5px var(--accent),
       0 0 12px 0 color-mix(in oklab, var(--accent) 55%, transparent);

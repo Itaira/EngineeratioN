@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { he } from "@/i18n/he";
 import { subscribePushAction, unsubscribePushAction } from "@/app/actions/push";
-import { rebuildTodayAction, saveCoursesAction, saveMarkersAction, saveSemesterStartAction } from "@/app/actions/settings";
+import { rebuildTodayAction, rewriteTodayAction, saveCoursesAction, saveMarkersAction, saveSemesterStartAction } from "@/app/actions/settings";
 import { logout } from "@/app/login/actions";
 import { ScreenTop } from "@/components/keynote/stage";
 import { SettingsView, type SettingsCourse } from "@/components/SettingsView";
@@ -16,7 +17,7 @@ import { israelDate, monthKey, shortDay } from "@/lib/time";
 // same 300 seconds as Today's "Generate now".
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
-export const metadata: Metadata = { title: "Settings · Engineeration" };
+export const metadata: Metadata = { title: he.title(he.settings.screen) };
 
 /** `/settings`, reached from the gear on Today. */
 export default async function SettingsPage() {
@@ -26,12 +27,13 @@ export default async function SettingsPage() {
   const { settings } = progress;
 
   const mandatory = COURSES.filter((c) => c.kind === "mandatory");
+  // Course and topic names in Hebrew, as his syllabi word them.
   const courses: SettingsCourse[] = mandatory.map((c) => ({
     id: c.id,
-    name: c.name,
+    name: c.nameHe,
     term: c.term,
     maxUnit: c.maxUnit,
-    topics: c.topics.map((t) => ({ unit: t.unit, title: t.title })),
+    topics: c.topics.map((t) => ({ unit: t.unit, title: t.titleHe })),
   }));
   const markers = Object.fromEntries(
     mandatory.filter((c) => settings.currentCourseIds.includes(c.id)).map((c) => [c.id, markerFor(c, settings, today)]),
@@ -40,12 +42,12 @@ export default async function SettingsPage() {
   return (
     <div>
       <header className="pb-6">
-        <ScreenTop back={{ href: "/", label: "Back to Today" }}>
-          <span className="text-ink">Settings</span> · {shortDay(today)}
+        <ScreenTop back={{ href: "/", label: he.common.backToToday }}>
+          <span className="text-ink">{he.settings.screen}</span> · {shortDay(today)}
         </ScreenTop>
-        <h1 className="mt-5 text-[34px] leading-none font-bold tracking-[-0.04em] lg:text-[40px]">Settings</h1>
+        <h1 className="mt-5 text-[36px] leading-[1.05] font-extrabold tracking-[-0.02em] lg:text-[42px]">{he.settings.screen}</h1>
         <p className="mt-3 max-w-[34ch] text-[17px] leading-snug text-mute">
-          <span className="text-ink">Where you are, what you study, what it costs.</span> Each part saves on its own.
+          <span className="text-ink">{he.settings.leadInk}</span> {he.settings.leadQuiet}
         </p>
       </header>
       <SettingsView
@@ -65,6 +67,7 @@ export default async function SettingsPage() {
         onSaveMarkers={saveMarkersAction}
         onSaveSemesterStart={saveSemesterStartAction}
         onRebuild={rebuildTodayAction}
+        onRewrite={rewriteTodayAction}
         vapidPublicKey={process.env.VAPID_PUBLIC_KEY || null}
         onSubscribePush={subscribePushAction}
         onUnsubscribePush={unsubscribePushAction}

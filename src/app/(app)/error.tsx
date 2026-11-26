@@ -1,6 +1,7 @@
 "use client"; // Error boundaries must be Client Components.
 
 import Link from "next/link";
+import { he } from "@/i18n/he";
 import { useEffect } from "react";
 import { Luminous } from "@/components/keynote/Luminous";
 import { sectionDrawing } from "@/components/keynote/objects";
@@ -19,19 +20,19 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
 
   return (
     <section className="relative flex flex-col items-start pt-6 lg:max-w-[620px] lg:pt-16" style={accentStyle("var(--color-founder)")}>
-      <div aria-hidden="true" className="relative -ml-8 h-[140px] w-[250px]">
+      <div aria-hidden="true" className="relative -ms-8 h-[140px] w-[250px]">
         <span className="glow-pool flare inset-x-[25%] inset-y-[20%]" />
         <Luminous drawing={sectionDrawing("founder")} className="size-full" litClassName="power-on" />
       </div>
-      <h1 className="relative mt-2 text-[clamp(44px,13vw,60px)] leading-[0.95] font-bold tracking-[-0.05em]">Something went wrong.</h1>
+      <h1 className="relative mt-2 text-[clamp(46px,13.6vw,64px)] leading-[1.0] font-extrabold tracking-[-0.022em]">{he.system.errorTitle}</h1>
       <p className="relative mt-4 max-w-[30ch] text-[18px] leading-snug text-mute">
-        <span className="text-ink">This screen didn&apos;t load.</span> Your drops and progress are safe; try again in a moment.
+        <span className="text-ink">{he.system.errorInk}</span> {he.system.errorQuiet}
       </p>
       <button type="button" onClick={() => retry()} className={`${PILL_INK} relative mt-8 px-7`}>
-        Try again
+        {he.common.retry}
       </button>
-      <Link href="/" className={`${TEXT_BUTTON} -ml-2 mt-2`}>
-        Back to Today
+      <Link href="/" className={`${TEXT_BUTTON} -ms-2 mt-2`}>
+        {he.common.backToToday}
       </Link>
     </section>
   );

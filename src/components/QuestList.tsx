@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { he } from "@/i18n/he";
 import type { Quest } from "@/lib/content/schema";
 import type { QuestStatus } from "@/lib/quests/service";
+import { Bidi, dirOf } from "./cards/Bidi";
 import { logicDrawing } from "./keynote/geometry";
 import { IconBriefcase, IconCheck, IconChevronDown, IconCopy, IconFlag, IconFolder, IconGlint, IconTool, IconChip } from "./keynote/icons";
 import { Luminous } from "./keynote/Luminous";
@@ -20,18 +22,18 @@ type QuestListProps = {
 };
 
 const STATUS: Record<QuestStatus, { label: string; next: QuestStatus }> = {
-  todo: { label: "To do", next: "doing" },
-  doing: { label: "Doing", next: "done" },
-  done: { label: "Done", next: "todo" },
+  todo: { label: he.quests.status.todo, next: "doing" },
+  doing: { label: he.quests.status.doing, next: "done" },
+  done: { label: he.quests.status.done, next: "todo" },
 };
 const FILTERS: QuestStatus[] = ["todo", "doing", "done"];
 
 const CATEGORY: Record<Quest["category"], { icon: ReactNode; label: string }> = {
-  tool: { icon: <IconTool className="size-4" />, label: "Tool" },
-  project: { icon: <IconChip className="size-4" />, label: "Mini-project" },
-  competition: { icon: <IconFlag className="size-4" />, label: "Competition" },
-  portfolio: { icon: <IconFolder className="size-4" />, label: "Portfolio" },
-  career: { icon: <IconBriefcase className="size-4" />, label: "Career" },
+  tool: { icon: <IconTool className="size-4" />, label: he.quests.categories.tool },
+  project: { icon: <IconChip className="size-4" />, label: he.quests.categories.project },
+  competition: { icon: <IconFlag className="size-4" />, label: he.quests.categories.competition },
+  portfolio: { icon: <IconFolder className="size-4" />, label: he.quests.categories.portfolio },
+  career: { icon: <IconBriefcase className="size-4" />, label: he.quests.categories.career },
 };
 
 /** A quest's state as an LED: dark ring, half lit, fully lit. */
@@ -43,7 +45,7 @@ function Led({ status }: { status: QuestStatus }) {
         status === "done"
           ? "bg-levelup shadow-[0_0_10px_2px_var(--color-levelup)]"
           : status === "doing"
-            ? "bg-[linear-gradient(90deg,var(--color-levelup)_50%,transparent_50%)] shadow-[inset_0_0_0_1.5px_var(--color-levelup),0_0_8px_0_var(--color-levelup)]"
+            ? "bg-[linear-gradient(270deg,var(--color-levelup)_50%,transparent_50%)] shadow-[inset_0_0_0_1.5px_var(--color-levelup),0_0_8px_0_var(--color-levelup)]"
             : "shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.45)]"
       }`}
     />
@@ -66,19 +68,19 @@ function QuestCard({ quest, status, justDone, onCycle }: { quest: QuestItem; sta
             <span aria-hidden="true">·</span>
             <span className="flex items-center gap-1.5 text-ink">
               <IconGlint className="size-3.5 text-levelup" />
-              Made for you
+              {he.quests.madeForYou}
             </span>
           </>
         )}
       </p>
-      <h2 dir="auto" className={`mt-2.5 text-[clamp(22px,6.2vw,26px)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance ${done ? "text-ink/70" : ""}`}>
-        {quest.title}
+      <h2 dir={dirOf(quest.title)} className={`mt-2.5 text-[clamp(22px,6.4vw,27px)] leading-[1.15] font-bold tracking-[-0.012em] text-balance ${done ? "text-ink/70" : ""}`}>
+        <Bidi text={quest.title} />
       </h2>
 
       {open && (
         <div id={stepsId} className="mt-5">
-          <p dir="auto" className="text-[16px] leading-snug text-mute">
-            {quest.why}
+          <p dir={dirOf(quest.why)} className="text-[16px] leading-snug text-mute">
+            <Bidi text={quest.why} />
           </p>
           <ol className="mt-5 flex flex-col gap-3.5">
             {quest.steps.map((step, i) => (
@@ -86,14 +88,14 @@ function QuestCard({ quest, status, justDone, onCycle }: { quest: QuestItem; sta
                 <span aria-hidden="true" className="w-5 shrink-0 pt-[3px] font-mono text-[12px] tracking-tight text-levelup">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <span dir="auto">{step}</span>
+                <span dir={dirOf(step)}><Bidi text={step} /></span>
               </li>
             ))}
           </ol>
           <p className="mt-5 text-[15px] leading-snug">
-            <span className="mr-2 font-mono text-[12px] tracking-tight text-levelup">On your CV:</span>
-            <span dir="auto" className="text-ink/90">
-              {quest.resumeBullet}
+            <span className="me-2 text-[13px] font-medium text-levelup">{he.quests.onCv}</span>
+            <span dir={dirOf(quest.resumeBullet)} className="text-ink/90">
+              <Bidi text={quest.resumeBullet} />
             </span>
           </p>
         </div>
@@ -105,9 +107,9 @@ function QuestCard({ quest, status, justDone, onCycle }: { quest: QuestItem; sta
           aria-expanded={open}
           aria-controls={open ? stepsId : undefined}
           onClick={() => setOpen((o) => !o)}
-          className="press -ml-2 flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[15px] text-mute transition-colors hover:text-ink"
+          className="press -ms-2 flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[15px] text-mute transition-colors hover:text-ink"
         >
-          {open ? "Hide the steps" : `${quest.steps.length} ${quest.steps.length === 1 ? "step" : "steps"} · CV line`}
+          {open ? he.quests.hideSteps : he.quests.showSteps(quest.steps.length)}
           <IconChevronDown className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
         </button>
         <span className="relative">
@@ -115,7 +117,7 @@ function QuestCard({ quest, status, justDone, onCycle }: { quest: QuestItem; sta
           <button
             type="button"
             onClick={onCycle}
-            aria-label={`Status: ${STATUS[status].label}. Tap to move to ${STATUS[STATUS[status].next].label}`}
+            aria-label={he.quests.cycle(STATUS[status].label, STATUS[STATUS[status].next].label)}
             className={`press relative flex min-h-11 items-center gap-2.5 rounded-full px-4 text-[15px] font-medium tracking-[-0.01em] transition-colors ${
               done ? "bg-ink text-black shadow-[0_0_28px_-6px_var(--color-levelup)]" : "frost text-ink hover:bg-white/[0.16]"
             }`}
@@ -148,28 +150,28 @@ function ResumePanel({ lines }: { lines: string[] }) {
   }
 
   return (
-    <section aria-label="Resume lines" className="relative">
+    <section aria-label={he.quests.resumeLines} className="relative">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-baseline gap-2.5 text-[20px] font-semibold tracking-[-0.025em]">
-          Resume lines
+        <h2 className="flex items-baseline gap-2.5 text-[21px] font-bold">
+          {he.quests.resumeLines}
           {lines.length > 0 && <span className="font-mono text-[12px] tracking-tight text-levelup tabular-nums">{lines.length}</span>}
         </h2>
         {lines.length > 0 && (
-          <button type="button" onClick={copyAll} className={PILL_FROST}>
+          <button type="button" onClick={copyAll} className={`${PILL_FROST} shrink-0 whitespace-nowrap`}>
             <IconCopy className="size-4" />
-            Copy all
+            {he.quests.copyAll}
           </button>
         )}
       </div>
       {lines.length === 0 ? (
-        <p className="mt-2 max-w-[34ch] text-[15px] leading-snug text-mute">Finish a quest and its resume line lands here, ready to paste into your CV.</p>
+        <p className="mt-2 max-w-[34ch] text-[15px] leading-snug text-mute">{he.quests.resumeEmpty}</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2.5 text-[16px] leading-snug select-text">
           {lines.map((line, i) => (
             <li
               key={i}
               dir="auto"
-              className="relative pl-5 before:absolute before:top-[0.55em] before:left-0.5 before:size-1.5 before:rounded-full before:bg-levelup before:shadow-[0_0_8px_1px_var(--color-levelup)]"
+              className="relative ps-5 before:absolute before:top-[0.6em] before:start-0.5 before:size-1.5 before:rounded-full before:bg-levelup before:shadow-[0_0_8px_1px_var(--color-levelup)]"
             >
               {line}
             </li>
@@ -177,8 +179,8 @@ function ResumePanel({ lines }: { lines: string[] }) {
         </ul>
       )}
       <p role="status" className="mt-2 min-h-5 text-[14px]">
-        {copy === "copied" && <span className="text-levelup">Copied</span>}
-        {copy === "failed" && <span className="text-ink/80">Couldn&apos;t copy. Press and hold the lines to select them instead.</span>}
+        {copy === "copied" && <span className="text-levelup">{he.quests.copied}</span>}
+        {copy === "failed" && <span className="text-ink/80">{he.quests.copyFailed}</span>}
       </p>
     </section>
   );
@@ -235,9 +237,9 @@ export function QuestList({ quests, onSetStatus }: QuestListProps) {
     <div className="lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-x-24" style={accentStyle(SECTIONS.levelup.accent)}>
       <header className="lg:sticky lg:top-10">
         <ScreenTop>
-          <span className="text-ink">Level Up</span> · Quests
+          <span className="text-ink">{he.sections.levelup}</span> · {he.quests.screen}
         </ScreenTop>
-        <h1 className="sr-only">Quests</h1>
+        <h1 className="sr-only">{he.quests.screen}</h1>
         {/* A logic analyser's capture: one step of the trace per quest, lit up to the ones done, swept in
             step by step when the screen opens. */}
         <div aria-hidden="true" className="relative -mx-2 mt-3 h-[150px] lg:h-[190px]">
@@ -251,18 +253,18 @@ export function QuestList({ quests, onSetStatus }: QuestListProps) {
           </div>
         </div>
         <div className="mt-4 flex items-end gap-4">
-          <p aria-hidden="true" className="text-[72px] leading-[0.8] font-medium tracking-[-0.05em] text-ink lg:text-[88px]">
+          <p aria-hidden="true" dir="ltr" className="text-[72px] leading-[0.8] font-medium tracking-[-0.05em] text-ink lg:text-[88px]">
             {done > 0 ? <RollingNumber value={done} pad={1} delay={0.2} /> : <span className="font-mono tabular-nums">0</span>}
           </p>
-          <p aria-hidden="true" className="pb-1 text-[20px] leading-[1.05] font-semibold tracking-[-0.03em]">
-            of {quests.length}
+          <p aria-hidden="true" className="pb-1 text-[21px] leading-[1.1] font-bold">
+            {he.quests.of(quests.length)}
             <br />
-            <span className="text-mute">done</span>
+            <span className="text-mute">{he.quests.doneWord}</span>
           </p>
-          <p className="sr-only">{`${done} of ${quests.length} quests done`}</p>
+          <p className="sr-only">{he.quests.doneSpoken(done, quests.length)}</p>
         </div>
         <p className="mt-5 max-w-[32ch] text-[17px] leading-snug text-mute">
-          <span className="text-ink">Build it, then put it on your CV.</span> Each finished quest adds its line below.
+          <span className="text-ink">{he.quests.leadInk}</span> {he.quests.leadQuiet}
         </p>
         <div className="mt-9">
           <ResumePanel lines={lines} />
@@ -270,14 +272,14 @@ export function QuestList({ quests, onSetStatus }: QuestListProps) {
       </header>
 
       <div className="mt-8 lg:mt-0">
-        <div role="group" aria-label="Show quests" className="sticky top-0 z-10 -mx-4 grid grid-cols-3 bg-black/80 px-4 py-1 backdrop-blur-xl lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
+        <div role="group" aria-label={he.quests.filters} className="sticky top-0 z-10 -mx-4 grid grid-cols-3 bg-black/80 px-4 py-1 backdrop-blur-xl lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
           {FILTERS.map((s) => (
             <button
               key={s}
               type="button"
               aria-pressed={filter === s}
               onClick={() => choose(s)}
-              className={`press relative flex min-h-12 items-center justify-center gap-1.5 rounded-full text-[15px] tracking-[-0.01em] transition-colors ${filter === s ? "font-semibold text-ink" : "text-mute hover:text-ink"}`}
+              className={`press relative flex min-h-12 items-center justify-center gap-1.5 rounded-full text-[15px] transition-colors ${filter === s ? "font-semibold text-ink" : "text-mute hover:text-ink"}`}
             >
               {STATUS[s].label}
               <span className={`font-mono text-[12px] tabular-nums ${filter === s ? "text-levelup" : "text-mute"}`}>{count(s)}</span>
@@ -291,13 +293,13 @@ export function QuestList({ quests, onSetStatus }: QuestListProps) {
 
         {failed && (
           <p role="alert" className="mt-3 text-[14px] text-wrong">
-            Couldn&apos;t save that. Try again.
+            {he.quests.saveFailed}
           </p>
         )}
 
         {shown.length === 0 ? (
           <p className="py-14 text-center text-[17px] leading-snug text-mute">
-            {filter === "done" ? "Nothing finished yet. Your first one is a tap away." : filter === "doing" ? "Nothing in progress. Start one from To do." : "Everything is under way. Nice."}
+            {filter === "done" ? he.quests.emptyDone : filter === "doing" ? he.quests.emptyDoing : he.quests.emptyTodo}
           </p>
         ) : (
           <ul className="mt-2 flex flex-col">
@@ -313,9 +315,9 @@ export function QuestList({ quests, onSetStatus }: QuestListProps) {
       {/* Docked 16px above the tab bar (64px plus the home indicator), or above the floating pill on a wide screen. */}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-4 lg:bottom-24">
         {justDone && (
-          <p className="rise flex items-center gap-3 rounded-full bg-ink py-3 pr-5 pl-4 text-[15px] font-semibold tracking-[-0.01em] text-black shadow-[0_10px_40px_-8px_var(--color-levelup)]">
+          <p className="rise flex items-center gap-3 rounded-full bg-ink py-3 ps-4 pe-5 text-[15px] font-semibold text-black shadow-[0_10px_40px_-8px_var(--color-levelup)]">
             <span aria-hidden="true" className="size-2.5 rounded-full bg-levelup shadow-[0_0_10px_2px_var(--color-levelup)]" />
-            Quest done. Its line is in your resume.
+            {he.quests.toast}
           </p>
         )}
       </div>

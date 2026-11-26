@@ -12,7 +12,7 @@ vi.mock("@/lib/auth/require-session", () => ({ requireSession: () => requireSess
 vi.mock("next/cache", () => ({ revalidatePath: (...a: unknown[]) => revalidatePath(...a) }));
 vi.mock("@/lib/drop/build", () => ({ buildDrop: (...a: unknown[]) => buildDrop(...a) }));
 
-const { saveCoursesAction, saveMarkersAction, saveSemesterStartAction, rebuildTodayAction } = await import("./settings");
+const { saveCoursesAction, saveMarkersAction, saveSemesterStartAction, rebuildTodayAction, rewriteTodayAction } = await import("./settings");
 const { getProgress } = await import("@/lib/progress/service");
 const { KEYS } = await import("@/lib/store");
 const { israelDate } = await import("@/lib/time");
@@ -33,6 +33,7 @@ describe("settings actions", () => {
     await expect(saveMarkersAction({ "harmonic-analysis": 2 })).rejects.toThrow("unauthorized");
     await expect(saveSemesterStartAction("2026-10-20")).rejects.toThrow("unauthorized");
     await expect(rebuildTodayAction()).rejects.toThrow("unauthorized");
+    await expect(rewriteTodayAction()).rejects.toThrow("unauthorized");
     expect(buildDrop).not.toHaveBeenCalled();
     expect((await getProgress(store)).settings.semesterStart).toBe("2026-10-25");
   });
@@ -111,13 +112,33 @@ describe("rebuildTodayAction", () => {
 
   it("passes on the message without a key, with no build", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
-    expect(await rebuildTodayAction()).toEqual({ message: "No API key is set yet", sections: null });
+    expect(await rebuildTodayAction()).toEqual({ message: "עדיין לא הוגדר מפתח API", sections: null });
     expect(buildDrop).not.toHaveBeenCalled();
   });
 
   it("passes on a build failure", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     buildDrop.mockRejectedValue(new Error("disk full"));
-    expect(await rebuildTodayAction()).toEqual({ message: "Couldn't build the drop: disk full", sections: null });
+    expect(await rebuildTodayAction()).toEqual({ message: "החבילה לא נבנתה הפעם. נסו שוב בעוד כמה דקות.", sections: null });
+  });
+});
+
+describe("rewriteTodayAction", () => {
+  it("rebuilds every section (force) under the lock and returns each section's status", async () => {
+    const rebuilt = { ...sampleDrop, date: israelDate() };
+    buildDrop.mockImplementation(async () => {
+      await store.set(KEYS.drop(israelDate()), rebuilt);
+      return rebuilt;
+    });
+    expect(await rewriteTodayAction()).toEqual({ message: null, sections: { spark: "ok", wider: "ok", signal: "ok", founder: "ok" } });
+    expect(buildDrop).toHaveBeenCalledTimes(1);
+    expect(buildDrop.mock.calls[0][0]).toMatchObject({ force: true });
+    expect(revalidatePath).toHaveBeenCalledWith("/settings");
+  });
+
+  it("passes on the no-key message without building", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    expect(await rewriteTodayAction()).toEqual({ message: "עדיין לא הוגדר מפתח API", sections: null });
+    expect(buildDrop).not.toHaveBeenCalled();
   });
 });

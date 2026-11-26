@@ -15,6 +15,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/limits-continuity",
         title: "Limits and continuity",
+        titleHe: "גבולות ורציפות",
         unit: 1,
         brief: "Teach the epsilon-delta idea as a precise promise about closeness, and why continuity is what lets engineers trust a model.",
         hebrewTerms: [
@@ -26,6 +27,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/sequences-series-limits",
         title: "Sequences and their limits",
+        titleHe: "סדרות וגבולותיהן",
         unit: 2,
         brief: "Show how a sequence settles toward a value, using iterative algorithms such as Newton's method as the motivating example.",
         hebrewTerms: [
@@ -37,6 +39,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/derivative",
         title: "The derivative",
+        titleHe: "הנגזרת",
         unit: 3,
         brief: "Present the derivative as a local linear approximation and as an instantaneous rate, with velocity and circuit current as examples.",
         hebrewTerms: [
@@ -47,6 +50,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/differentiation-rules",
         title: "Differentiation rules and the chain rule",
+        titleHe: "כללי גזירה וכלל השרשרת",
         unit: 4,
         brief: "Build the product, quotient and chain rules from the definition and show why the chain rule is the workhorse of every later course.",
         hebrewTerms: [],
@@ -55,6 +59,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/mean-value-theorem",
         title: "Mean value theorems and L'Hopital",
+        titleHe: "משפטי הערך הממוצע וכלל לופיטל",
         unit: 5,
         brief: "Explain Rolle and the mean value theorem as a guarantee that average speed is hit at some instant, then use it to tame indeterminate limits.",
         hebrewTerms: [
@@ -65,6 +70,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/curve-sketching",
         title: "Extrema and curve sketching",
+        titleHe: "נקודות קיצון וסרטוט גרפים",
         unit: 6,
         brief: "Use the first and second derivative to find peaks, valleys and inflection points, framed as optimizing a design.",
         hebrewTerms: [],
@@ -73,6 +79,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/taylor",
         title: "Taylor polynomials",
+        titleHe: "פולינומי טיילור",
         unit: 7,
         brief: "Show how a smooth function is replaced by a polynomial near a point, the trick behind small-signal models and calculator sine.",
         hebrewTerms: [
@@ -83,6 +90,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/integral",
         title: "The definite integral",
+        titleHe: "האינטגרל המסוים",
         unit: 8,
         brief: "Define the Riemann integral as accumulated area and connect it to charge from current and distance from speed.",
         hebrewTerms: [
@@ -94,6 +102,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/fundamental-theorem",
         title: "The fundamental theorem of calculus",
+        titleHe: "המשפט היסודי של החשבון האינטגרלי",
         unit: 9,
         brief: "Show that differentiation and integration undo each other, the single result that makes integrals computable.",
         hebrewTerms: [
@@ -104,6 +113,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/integration-techniques",
         title: "Techniques of integration",
+        titleHe: "שיטות אינטגרציה",
         unit: 10,
         brief: "Cover substitution and integration by parts as pattern-matching skills, with an eye on the integrals that appear in signal energy.",
         hebrewTerms: [],
@@ -112,6 +122,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-1/improper-integrals",
         title: "Improper integrals",
+        titleHe: "אינטגרלים לא אמיתיים",
         unit: 11,
         brief: "Explain integrals over infinite ranges and unbounded functions, which later become energy and Fourier transforms.",
         hebrewTerms: [
@@ -133,6 +144,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "python/first-program",
         title: "Running your first program",
+        titleHe: "הרצת התוכנית הראשונה",
         unit: 1,
         brief: "Get from a blank file to printed output, and show why a scripting language is an engineer's calculator.",
         hebrewTerms: [],
@@ -141,6 +153,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "python/types-expressions",
         title: "Values, types and expressions",
+        titleHe: "ערכים, טיפוסים וביטויים",
         unit: 2,
         brief: "Teach numbers, strings and booleans and the surprise that floating-point 0.1 plus 0.2 is not 0.3.",
         hebrewTerms: [],
@@ -149,6 +162,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "python/control-flow",
         title: "Conditions and loops",
+        titleHe: "תנאים ולולאות",
         unit: 3,
         brief: "Show if, for and while as the three ways a program decides and repeats, using a threshold detector as the example.",
         hebrewTerms: [],
@@ -157,6 +171,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "python/functions",
         title: "Functions and scope",
+        titleHe: "פונקציות ותחום ההכרה של משתנים",
         unit: 4,
         brief: "Present functions as reusable building blocks with inputs and outputs, and explain why local variables protect you from your own bugs.",
         hebrewTerms: [],
@@ -165,6 +180,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "python/lists-dicts",
         title: "Lists, tuples, dictionaries and sets",
+        titleHe: "רשימות, tuple, מילונים וקבוצות",
         unit: 5,
         brief: "Compare the built-in containers by what each is fast at, with sensor readings as the running data.",
         hebrewTerms: [],
@@ -173,6 +189,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "python/strings-files",
         title: "Strings and files",
+        titleHe: "מחרוזות וקבצים",
         unit: 6,
         brief: "Read and write text files and parse a measurement log, the daily reality of lab data.",
         hebrewTerms: [],
@@ -181,6 +198,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "python/recursion",
         title: "Recursion",
+        titleHe: "רקורסיה",
         unit: 7,
         brief: "Explain a function calling itself through factorial and a directory walk, and when a loop is the safer choice.",
         hebrewTerms: [],
@@ -189,6 +207,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "python/classes-objects",
         title: "Classes and objects",
+        titleHe: "מחלקות ואובייקטים",
         unit: 8,
         brief: "Introduce bundling data with behaviour, modelling a resistor or a signal as an object.",
         hebrewTerms: [],
@@ -197,6 +216,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "python/numpy-plotting",
         title: "NumPy and plotting",
+        titleHe: "NumPy וציור גרפים",
         unit: 9,
         brief: "Show vectorized arrays and a plot of a sampled sine, the bridge from programming to signal work.",
         hebrewTerms: [],
@@ -205,6 +225,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "python/debugging-testing",
         title: "Debugging and testing",
+        titleHe: "דיבוג ובדיקות",
         unit: 10,
         brief: "Teach reading a traceback, printing intermediate values and writing a tiny test that proves a function works.",
         hebrewTerms: [],
@@ -224,6 +245,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "linear-algebra/linear-systems",
         title: "Systems of linear equations",
+        titleHe: "מערכות משוואות לינאריות",
         unit: 1,
         brief: "Solve systems by Gaussian elimination and show circuit node equations as the natural source of such systems.",
         hebrewTerms: [
@@ -235,6 +257,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "linear-algebra/matrices",
         title: "Matrices and their algebra",
+        titleHe: "מטריצות והאלגברה שלהן",
         unit: 2,
         brief: "Treat a matrix as a machine that transforms vectors and explain why matrix multiplication is not commutative.",
         hebrewTerms: [
@@ -245,6 +268,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "linear-algebra/inverse-determinant",
         title: "Inverse and determinant",
+        titleHe: "מטריצה הפוכה ודטרמיננטה",
         unit: 3,
         brief: "Connect invertibility to the determinant and to whether a system has exactly one solution.",
         hebrewTerms: [
@@ -256,6 +280,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "linear-algebra/vector-spaces",
         title: "Vector spaces and subspaces",
+        titleHe: "מרחבים וקטוריים ותת-מרחבים",
         unit: 4,
         brief: "Define a vector space abstractly so that polynomials and signals count as vectors too.",
         hebrewTerms: [
@@ -267,6 +292,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "linear-algebra/basis-dimension",
         title: "Basis and dimension",
+        titleHe: "בסיס וממד",
         unit: 5,
         brief: "Explain independence, span and basis as the minimal set of building blocks of a space.",
         hebrewTerms: [
@@ -278,6 +304,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "linear-algebra/linear-maps",
         title: "Linear transformations",
+        titleHe: "טרנספורמציות לינאריות",
         unit: 6,
         brief: "Show that every linear map is a matrix once a basis is chosen, with rotations and projections as pictures.",
         hebrewTerms: [
@@ -288,6 +315,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "linear-algebra/eigen",
         title: "Eigenvalues and eigenvectors",
+        titleHe: "ערכים עצמיים ווקטורים עצמיים",
         unit: 7,
         brief: "Present eigenvectors as the directions a transformation only stretches, the key to vibration modes and stability.",
         hebrewTerms: [
@@ -299,6 +327,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "linear-algebra/diagonalization",
         title: "Diagonalization",
+        titleHe: "לכסון",
         unit: 8,
         brief: "Show how changing to an eigenbasis turns a matrix into a diagonal one so powers and exponentials become easy.",
         hebrewTerms: [
@@ -309,6 +338,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "linear-algebra/inner-product-orthogonality",
         title: "Inner products and orthogonality",
+        titleHe: "מכפלה פנימית ואורתוגונליות",
         unit: 9,
         brief: "Introduce lengths, angles and Gram-Schmidt, the geometry behind least squares and Fourier series.",
         hebrewTerms: [
@@ -320,6 +350,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "linear-algebra/symmetric-matrices",
         title: "Symmetric matrices and the spectral theorem",
+        titleHe: "מטריצות סימטריות והמשפט הספקטרלי",
         unit: 10,
         brief: "Explain why symmetric matrices have real eigenvalues and orthogonal eigenvectors, the reason for principal axes and PCA.",
         hebrewTerms: [
@@ -341,6 +372,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-1/kinematics",
         title: "Kinematics in one and two dimensions",
+        titleHe: "קינמטיקה בממד אחד ובשני ממדים",
         unit: 1,
         brief: "Describe motion with position, velocity and acceleration vectors and solve projectile motion as two independent problems.",
         hebrewTerms: [],
@@ -349,6 +381,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-1/newton-laws",
         title: "Newton's laws",
+        titleHe: "חוקי ניוטון",
         unit: 2,
         brief: "Teach force as what changes motion and draw free-body diagrams as the standard problem-solving method.",
         hebrewTerms: [
@@ -359,6 +392,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-1/friction-circular",
         title: "Friction and circular motion",
+        titleHe: "חיכוך ותנועה מעגלית",
         unit: 3,
         brief: "Use friction and centripetal force to explain why a car skids and how a satellite stays up.",
         hebrewTerms: [],
@@ -367,6 +401,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-1/work-energy",
         title: "Work and kinetic energy",
+        titleHe: "עבודה ואנרגיה קינטית",
         unit: 4,
         brief: "Show that the work-energy theorem solves many problems without ever computing a time.",
         hebrewTerms: [
@@ -378,6 +413,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-1/potential-energy",
         title: "Potential energy and conservation",
+        titleHe: "אנרגיה פוטנציאלית ושימור אנרגיה",
         unit: 5,
         brief: "Introduce conservative forces and energy bookkeeping, the habit that later becomes circuit power balance.",
         hebrewTerms: [
@@ -388,6 +424,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-1/momentum-collisions",
         title: "Momentum and collisions",
+        titleHe: "תנע והתנגשויות",
         unit: 6,
         brief: "Explain conservation of momentum with elastic and inelastic collisions and the reason airbags work.",
         hebrewTerms: [
@@ -398,6 +435,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-1/rotation",
         title: "Rotational motion and torque",
+        titleHe: "תנועה סיבובית ומומנט כוח",
         unit: 7,
         brief: "Map linear quantities to angular ones and explain moment of inertia as rotational mass.",
         hebrewTerms: [
@@ -409,6 +447,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-1/angular-momentum",
         title: "Angular momentum",
+        titleHe: "תנע זוויתי",
         unit: 8,
         brief: "Show why a spinning skater speeds up and why gyroscopes resist tilting.",
         hebrewTerms: [
@@ -419,6 +458,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-1/oscillations",
         title: "Simple harmonic motion",
+        titleHe: "תנועה הרמונית פשוטה",
         unit: 9,
         brief: "Derive the spring-mass oscillator, which is the mechanical twin of the LC circuit.",
         hebrewTerms: [
@@ -429,6 +469,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-1/gravitation",
         title: "Gravitation and orbits",
+        titleHe: "כבידה ומסלולים",
         unit: 10,
         brief: "Use Newton's law of gravity to derive orbital speed and Kepler's laws, ending with how satellites are placed.",
         hebrewTerms: [
@@ -450,6 +491,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "ode/first-order-separable",
         title: "Separable first-order equations",
+        titleHe: "משוואות מסדר ראשון עם משתנים נפרדים",
         unit: 1,
         brief: "Start with equations where variables can be pulled apart, such as cooling and capacitor discharge.",
         hebrewTerms: [
@@ -461,6 +503,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "ode/linear-first-order",
         title: "Linear first-order equations",
+        titleHe: "משוואות לינאריות מסדר ראשון",
         unit: 2,
         brief: "Solve y' + p y = q with an integrating factor and tie it to an RC circuit driven by a source.",
         hebrewTerms: [],
@@ -469,6 +512,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "ode/existence-uniqueness",
         title: "Existence, uniqueness and direction fields",
+        titleHe: "קיום, יחידות ושדות כיוונים",
         unit: 3,
         brief: "Show with direction fields what a solution looks like and when an initial value problem has exactly one answer.",
         hebrewTerms: [
@@ -479,6 +523,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "ode/second-order-homogeneous",
         title: "Second-order linear homogeneous equations",
+        titleHe: "משוואות לינאריות הומוגניות מסדר שני",
         unit: 4,
         brief: "Solve constant-coefficient equations through the characteristic polynomial and read decay, growth or oscillation from its roots.",
         hebrewTerms: [
@@ -489,6 +534,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "ode/undetermined-coefficients",
         title: "Nonhomogeneous equations",
+        titleHe: "משוואות לא הומוגניות",
         unit: 5,
         brief: "Solve forced equations with undetermined coefficients and variation of parameters, separating natural from forced response.",
         hebrewTerms: [],
@@ -497,6 +543,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "ode/oscillators-resonance",
         title: "Forced oscillation and resonance",
+        titleHe: "תנודות מאולצות ותהודה",
         unit: 6,
         brief: "Explain damping and resonance with the mass-spring system and its circuit twin.",
         hebrewTerms: [
@@ -508,6 +555,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "ode/laplace-transform",
         title: "The Laplace transform",
+        titleHe: "התמרת לפלס",
         unit: 7,
         brief: "Turn differential equations into algebra and show why engineers use it for every linear system.",
         hebrewTerms: [
@@ -518,6 +566,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "ode/laplace-ivp",
         title: "Solving initial value problems with Laplace",
+        titleHe: "פתרון בעיות ערך התחלה בעזרת לפלס",
         unit: 8,
         brief: "Solve forced problems with step and impulse inputs and introduce the idea of a transfer function.",
         hebrewTerms: [],
@@ -526,6 +575,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "ode/linear-systems-odes",
         title: "Systems of linear differential equations",
+        titleHe: "מערכות של משוואות דיפרנציאליות לינאריות",
         unit: 9,
         brief: "Solve x' = Ax with eigenvalues and use the eigenvalue signs to classify stable and unstable behaviour.",
         hebrewTerms: [
@@ -536,6 +586,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "ode/series-solutions",
         title: "Power series solutions",
+        titleHe: "פתרון בעזרת טורי חזקות",
         unit: 10,
         brief: "Solve equations with no closed form by a power series and mention the Bessel and Legendre equations that return in physics.",
         hebrewTerms: [],
@@ -555,6 +606,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/multivariable-functions",
         title: "Functions of several variables",
+        titleHe: "פונקציות של כמה משתנים",
         unit: 1,
         brief: "Visualize surfaces and level curves as a map of a temperature or potential field.",
         hebrewTerms: [
@@ -565,6 +617,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/limits-continuity-multi",
         title: "Limits and continuity in several variables",
+        titleHe: "גבולות ורציפות בכמה משתנים",
         unit: 2,
         brief: "Show how a limit can depend on the direction of approach, a trap that has no one-variable analogue.",
         hebrewTerms: [],
@@ -573,6 +626,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/partial-derivatives",
         title: "Partial derivatives and the gradient",
+        titleHe: "נגזרות חלקיות וגרדיאנט",
         unit: 3,
         brief: "Introduce partial derivatives and the gradient as the direction of steepest ascent.",
         hebrewTerms: [
@@ -584,6 +638,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/chain-rule-multi",
         title: "Chain rule and differentiability",
+        titleHe: "כלל השרשרת וגזירות",
         unit: 4,
         brief: "Generalize the chain rule with the Jacobian and explain linearization of a multivariable map.",
         hebrewTerms: [
@@ -594,6 +649,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/extrema-lagrange",
         title: "Extrema and Lagrange multipliers",
+        titleHe: "קיצון וכופלי לגרנז'",
         unit: 5,
         brief: "Find optimum values with and without constraints, the root of optimization in engineering design.",
         hebrewTerms: [
@@ -604,6 +660,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/double-integrals",
         title: "Double integrals",
+        titleHe: "אינטגרלים כפולים",
         unit: 6,
         brief: "Compute volume and mass by iterated integration and choose the order of integration cleverly.",
         hebrewTerms: [
@@ -614,6 +671,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/change-of-variables",
         title: "Change of variables and polar coordinates",
+        titleHe: "החלפת משתנים וקואורדינטות קטביות",
         unit: 7,
         brief: "Use polar, cylindrical and spherical coordinates and the Jacobian factor to simplify integrals.",
         hebrewTerms: [
@@ -624,6 +682,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/triple-integrals",
         title: "Triple integrals",
+        titleHe: "אינטגרלים משולשים",
         unit: 8,
         brief: "Extend integration to volumes and apply it to charge distributions and moments of inertia.",
         hebrewTerms: [
@@ -634,6 +693,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/line-integrals",
         title: "Line integrals and conservative fields",
+        titleHe: "אינטגרלים קוויים ושדות משמרים",
         unit: 9,
         brief: "Define work along a path and show when the path does not matter, as for electrostatic fields.",
         hebrewTerms: [
@@ -645,6 +705,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/greens-theorem",
         title: "Green's theorem",
+        titleHe: "משפט גרין",
         unit: 10,
         brief: "Relate a circulation around a loop to the integral over the region inside it.",
         hebrewTerms: [
@@ -655,6 +716,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/surface-integrals",
         title: "Surface integrals, divergence and Stokes",
+        titleHe: "אינטגרלי משטח, משפט הדיברגנץ ומשפט סטוקס",
         unit: 11,
         brief: "Introduce flux, then the divergence and Stokes theorems that become Maxwell's equations later.",
         hebrewTerms: [
@@ -666,6 +728,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "calculus-2/series-power",
         title: "Series and power series",
+        titleHe: "טורים וטורי חזקות",
         unit: 12,
         brief: "Revisit convergence tests and power series so Taylor expansions can be used with confidence.",
         hebrewTerms: [
@@ -687,6 +750,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/electric-charge-coulomb",
         title: "Electric charge and Coulomb's law",
+        titleHe: "מטען חשמלי וחוק קולון",
         unit: 1,
         brief: "Start from the force between charges and the superposition principle.",
         hebrewTerms: [
@@ -697,6 +761,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/electric-field",
         title: "The electric field",
+        titleHe: "השדה החשמלי",
         unit: 2,
         brief: "Define the field as force per unit charge and compute it for simple charge arrangements.",
         hebrewTerms: [
@@ -707,6 +772,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/gauss-law",
         title: "Gauss's law",
+        titleHe: "חוק גאוס",
         unit: 3,
         brief: "Use symmetry and flux to find fields of spheres, lines and sheets in a few lines.",
         hebrewTerms: [
@@ -717,6 +783,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/electric-potential",
         title: "Electric potential and energy",
+        titleHe: "פוטנציאל חשמלי ואנרגיה",
         unit: 4,
         brief: "Define voltage as energy per charge and explain why potential makes field problems scalar.",
         hebrewTerms: [
@@ -728,6 +795,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/capacitance-dielectrics",
         title: "Capacitance and dielectrics",
+        titleHe: "קיבול ודיאלקטריקות",
         unit: 5,
         brief: "Derive the parallel-plate capacitor and the energy it stores, then show what a dielectric does.",
         hebrewTerms: [
@@ -738,6 +806,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/current-resistance",
         title: "Current, resistance and DC circuits",
+        titleHe: "זרם, התנגדות ומעגלי זרם ישר",
         unit: 6,
         brief: "Connect microscopic drift to Ohm's law and solve series-parallel circuits with Kirchhoff.",
         hebrewTerms: [
@@ -749,6 +818,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/magnetic-field-force",
         title: "Magnetic fields and forces",
+        titleHe: "שדות מגנטיים וכוחות מגנטיים",
         unit: 7,
         brief: "Describe the force on a moving charge and a current-carrying wire, the principle of every motor.",
         hebrewTerms: [
@@ -759,6 +829,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/biot-savart-ampere",
         title: "Biot-Savart and Ampere's law",
+        titleHe: "חוק ביו-סבר וחוק אמפר",
         unit: 8,
         brief: "Compute fields of currents with both laws and show solenoids and wires as examples.",
         hebrewTerms: [
@@ -769,6 +840,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/faraday-induction",
         title: "Faraday's law and induction",
+        titleHe: "חוק פרדיי והשראה",
         unit: 9,
         brief: "Explain how a changing flux makes a voltage, the basis of generators and transformers.",
         hebrewTerms: [
@@ -780,6 +852,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/inductance-rl",
         title: "Inductance and RL circuits",
+        titleHe: "השראות ומעגלי RL",
         unit: 10,
         brief: "Introduce the inductor, its stored energy and the time constant of an RL circuit.",
         hebrewTerms: [
@@ -790,6 +863,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-2/maxwell-waves",
         title: "Maxwell's equations and light",
+        titleHe: "משוואות מקסוול ואור",
         unit: 11,
         brief: "Assemble the four equations and show that they predict an electromagnetic wave moving at the speed of light.",
         hebrewTerms: [
@@ -811,6 +885,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/number-systems",
         title: "Number systems and codes",
+        titleHe: "שיטות ספירה וקודים",
         unit: 1,
         brief: "Convert between binary, octal and hex, and show two's complement as how computers store negative numbers.",
         hebrewTerms: [
@@ -822,6 +897,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/boolean-algebra",
         title: "Boolean algebra and gates",
+        titleHe: "אלגברה בוליאנית ושערים לוגיים",
         unit: 2,
         brief: "Introduce AND, OR, NOT and their laws, and show every gate as a tiny circuit.",
         hebrewTerms: [
@@ -832,6 +908,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/minimization",
         title: "Karnaugh maps and minimization",
+        titleHe: "מפות קרנו ומינימיזציה",
         unit: 3,
         brief: "Simplify expressions visually with K-maps and explain why smaller logic is cheaper and faster.",
         hebrewTerms: [
@@ -842,6 +919,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/combinational-blocks",
         title: "Decoders, multiplexers and adders",
+        titleHe: "מפענחים, מולטיפלקסרים ומחברים",
         unit: 4,
         brief: "Build the standard combinational blocks and an adder from gates.",
         hebrewTerms: [
@@ -853,6 +931,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/timing-hazards",
         title: "Propagation delay and hazards",
+        titleHe: "השהיית התפשטות והפרעות (hazards)",
         unit: 5,
         brief: "Show that real gates take time, which causes glitches and limits clock speed.",
         hebrewTerms: [],
@@ -861,6 +940,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/latches-flipflops",
         title: "Latches and flip-flops",
+        titleHe: "לאצ'ים ופליפ-פלופים",
         unit: 6,
         brief: "Explain how feedback creates memory, from the SR latch to the edge-triggered D flip-flop.",
         hebrewTerms: [
@@ -871,6 +951,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/registers-counters",
         title: "Registers and counters",
+        titleHe: "אוגרים ומונים",
         unit: 7,
         brief: "Build shift registers and counters from flip-flops and see them as sequences of states.",
         hebrewTerms: [
@@ -882,6 +963,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/fsm",
         title: "Finite state machines",
+        titleHe: "מכונות מצבים סופיות",
         unit: 8,
         brief: "Design Moore and Mealy machines from a word description to a state table, such as a traffic light or sequence detector.",
         hebrewTerms: [
@@ -892,6 +974,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/state-minimization-encoding",
         title: "State minimization and encoding",
+        titleHe: "מזעור מצבים וקידוד מצבים",
         unit: 9,
         brief: "Reduce states and choose encodings, trading area against speed.",
         hebrewTerms: [],
@@ -900,6 +983,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/memories-pld",
         title: "Memories and programmable logic",
+        titleHe: "זיכרונות והתקנים לוגיים ניתנים לתכנות",
         unit: 10,
         brief: "Cover ROM, RAM and programmable logic as the stepping stone to FPGAs.",
         hebrewTerms: [
@@ -910,6 +994,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-logic/hdl-intro",
         title: "A first taste of a hardware description language",
+        titleHe: "היכרות ראשונה עם שפת תיאור חומרה",
         unit: 11,
         brief: "Show that a few lines of Verilog or VHDL describe the same gates and flip-flops, previewing the FPGA extra.",
         hebrewTerms: [],
@@ -929,6 +1014,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-lab/measurement-uncertainty",
         title: "Measurement and uncertainty",
+        titleHe: "מדידה ואי-ודאות",
         unit: 1,
         brief: "Teach that a number without an error bar is incomplete and show how to estimate and report uncertainty.",
         hebrewTerms: [
@@ -940,6 +1026,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-lab/data-fitting",
         title: "Plotting and fitting data",
+        titleHe: "ייצוג גרפי והתאמת עקומה לנתונים",
         unit: 2,
         brief: "Show linear regression on lab data, residuals and what a good fit really means.",
         hebrewTerms: [
@@ -950,6 +1037,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-lab/oscilloscope-basics",
         title: "The oscilloscope and function generator",
+        titleHe: "אוסילוסקופ ומחולל אותות",
         unit: 3,
         brief: "Introduce the two instruments you will touch most, with a first measurement of a sine wave.",
         hebrewTerms: [],
@@ -958,6 +1046,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-lab/lab-report",
         title: "Writing a lab report",
+        titleHe: "כתיבת דוח מעבדה",
         unit: 4,
         brief: "Explain how to structure a short report, from the question to the conclusion, so results can be trusted.",
         hebrewTerms: [],
@@ -966,6 +1055,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-lab/pendulum-experiment",
         title: "Experiment: the pendulum",
+        titleHe: "ניסוי: מטוטלת",
         unit: 5,
         brief: "Walk through measuring g with a pendulum and see where systematic errors hide.",
         hebrewTerms: [],
@@ -974,6 +1064,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "physics-lab/rc-experiment",
         title: "Experiment: charging a capacitor",
+        titleHe: "ניסוי: טעינת קבל",
         unit: 6,
         brief: "Measure an RC time constant with a scope and compare it with theory.",
         hebrewTerms: [],
@@ -993,6 +1084,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/vector-calculus-review",
         title: "Vector calculus for fields",
+        titleHe: "חשבון וקטורי לשדות",
         unit: 1,
         brief: "Review gradient, divergence and curl as the three questions one can ask of a field.",
         hebrewTerms: [
@@ -1004,6 +1096,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/electrostatics",
         title: "Electrostatics and Gauss's law in differential form",
+        titleHe: "אלקטרוסטטיקה וחוק גאוס בצורה דיפרנציאלית",
         unit: 2,
         brief: "Derive the static field equations and the meaning of charge density as a source of the field.",
         hebrewTerms: [
@@ -1014,6 +1107,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/potential-poisson",
         title: "Potential, Poisson and Laplace equations",
+        titleHe: "פוטנציאל, משוואת פואסון ומשוואת לפלס",
         unit: 3,
         brief: "Show how a potential obeys Poisson's equation and why boundary values fix the solution.",
         hebrewTerms: [
@@ -1024,6 +1118,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/boundary-conductors-dielectrics",
         title: "Conductors, dielectrics and boundary conditions",
+        titleHe: "מוליכים, דיאלקטריקות ותנאי שפה",
         unit: 4,
         brief: "Explain how fields behave at an interface and why a conductor surface is an equipotential.",
         hebrewTerms: [
@@ -1034,6 +1129,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/magnetostatics",
         title: "Magnetostatics",
+        titleHe: "מגנטוסטטיקה",
         unit: 5,
         brief: "Present Biot-Savart, Ampere's law and the vector potential for steady currents.",
         hebrewTerms: [
@@ -1044,6 +1140,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/magnetic-materials",
         title: "Magnetic materials and boundary conditions",
+        titleHe: "חומרים מגנטיים ותנאי שפה",
         unit: 6,
         brief: "Cover magnetization and the behaviour of the field at material interfaces.",
         hebrewTerms: [],
@@ -1052,6 +1149,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/faraday-maxwell",
         title: "Faraday's law and Maxwell's equations",
+        titleHe: "חוק פרדיי ומשוואות מקסוול",
         unit: 7,
         brief: "Introduce displacement current and complete the four equations that govern everything.",
         hebrewTerms: [
@@ -1062,6 +1160,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/wave-equation",
         title: "The wave equation and plane waves",
+        titleHe: "משוואת הגלים וגלים מישוריים",
         unit: 8,
         brief: "Derive the wave equation from Maxwell and describe uniform plane waves in free space.",
         hebrewTerms: [
@@ -1072,6 +1171,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/wave-media-polarization",
         title: "Waves in media and polarization",
+        titleHe: "גלים בתווך וקיטוב",
         unit: 9,
         brief: "Explain attenuation in lossy media and the idea of polarization.",
         hebrewTerms: [
@@ -1082,6 +1182,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/poynting-power",
         title: "Poynting vector and power flow",
+        titleHe: "וקטור פוינטינג וזרימת הספק",
         unit: 10,
         brief: "Show that fields carry energy and compute the power a wave delivers.",
         hebrewTerms: [
@@ -1092,6 +1193,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "em-fields/reflection-refraction",
         title: "Reflection and refraction at interfaces",
+        titleHe: "החזרה ושבירה בממשק",
         unit: 11,
         brief: "Derive reflection and transmission coefficients, the root of antireflective coatings and impedance matching.",
         hebrewTerms: [
@@ -1113,6 +1215,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/signals-basics",
         title: "Signals and their classification",
+        titleHe: "אותות וסיווגם",
         unit: 1,
         brief: "Define continuous and discrete signals, energy and power, even and odd, and basic operations on time.",
         hebrewTerms: [
@@ -1124,6 +1227,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/systems-properties",
         title: "System properties",
+        titleHe: "תכונות של מערכות",
         unit: 2,
         brief: "Explain linearity, time-invariance, causality and stability and why LTI systems are special.",
         hebrewTerms: [
@@ -1134,6 +1238,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/convolution",
         title: "Convolution and impulse response",
+        titleHe: "קונבולוציה ותגובה להלם",
         unit: 3,
         brief: "Show that an LTI system is fully described by its impulse response and compute its output by convolution.",
         hebrewTerms: [
@@ -1145,6 +1250,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/fourier-series-ct",
         title: "Fourier series of periodic signals",
+        titleHe: "טור פורייה של אותות מחזוריים",
         unit: 4,
         brief: "Decompose periodic signals into complex exponentials and read a signal's spectrum.",
         hebrewTerms: [
@@ -1155,6 +1261,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/fourier-transform",
         title: "The continuous-time Fourier transform",
+        titleHe: "התמרת פורייה בזמן רציף",
         unit: 5,
         brief: "Extend the series to aperiodic signals and list the properties that make the transform useful.",
         hebrewTerms: [
@@ -1165,6 +1272,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/frequency-response",
         title: "Frequency response and filtering",
+        titleHe: "תגובת תדר וסינון",
         unit: 6,
         brief: "Show how a system treats each frequency and design ideal and real filters.",
         hebrewTerms: [
@@ -1176,6 +1284,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/sampling",
         title: "Sampling and aliasing",
+        titleHe: "דגימה ותופעת ה-aliasing",
         unit: 7,
         brief: "Explain the sampling theorem and why undersampling makes a fast signal look slow, as in a wheel on film.",
         hebrewTerms: [
@@ -1187,6 +1296,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/modulation",
         title: "Modulation",
+        titleHe: "אפנון",
         unit: 8,
         brief: "Show how multiplying by a carrier shifts the spectrum, the basis of AM radio.",
         hebrewTerms: [
@@ -1197,6 +1307,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/laplace-systems",
         title: "The Laplace transform for systems",
+        titleHe: "התמרת לפלס במערכות",
         unit: 9,
         brief: "Use poles and zeros of the transfer function to understand stability and response.",
         hebrewTerms: [
@@ -1208,6 +1319,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/dtft-dft",
         title: "Discrete-time Fourier transform and the DFT",
+        titleHe: "התמרת פורייה בזמן בדיד ו-DFT",
         unit: 10,
         brief: "Introduce the discrete spectrum and the FFT as the algorithm that makes digital signal processing practical.",
         hebrewTerms: [
@@ -1218,6 +1330,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "signals-systems/z-transform",
         title: "The z-transform and discrete systems",
+        titleHe: "התמרת z ומערכות בזמן בדיד",
         unit: 11,
         brief: "Describe difference equations and the z-plane, the discrete counterpart of the Laplace plane.",
         hebrewTerms: [
@@ -1239,6 +1352,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "pde/pde-classification",
         title: "What a PDE is and how to classify it",
+        titleHe: "מהי משוואה דיפרנציאלית חלקית ואיך מסווגים אותה",
         unit: 1,
         brief: "Contrast PDEs with ODEs and sort second-order equations into elliptic, parabolic and hyperbolic.",
         hebrewTerms: [
@@ -1250,6 +1364,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "pde/first-order-characteristics",
         title: "First-order equations and characteristics",
+        titleHe: "משוואות מסדר ראשון ושיטת האופיינים",
         unit: 2,
         brief: "Solve transport equations by following characteristic curves, such as a wave moving without changing shape.",
         hebrewTerms: [
@@ -1260,6 +1375,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "pde/wave-equation-1d",
         title: "The one-dimensional wave equation",
+        titleHe: "משוואת הגלים החד-ממדית",
         unit: 3,
         brief: "Derive the vibrating string and write d'Alembert's solution as two travelling waves.",
         hebrewTerms: [
@@ -1270,6 +1386,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "pde/separation-of-variables",
         title: "Separation of variables",
+        titleHe: "הפרדת משתנים",
         unit: 4,
         brief: "Show the central technique that turns a PDE into several ODEs, with boundary conditions selecting the modes.",
         hebrewTerms: [
@@ -1280,6 +1397,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "pde/heat-equation",
         title: "The heat equation",
+        titleHe: "משוואת החום",
         unit: 5,
         brief: "Solve diffusion on a rod with Fourier series and see high frequencies die first.",
         hebrewTerms: [
@@ -1290,6 +1408,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "pde/sturm-liouville",
         title: "Sturm-Liouville problems",
+        titleHe: "בעיות שטורם-ליוביל",
         unit: 6,
         brief: "Explain eigenfunctions and orthogonality that make the series solutions legitimate.",
         hebrewTerms: [
@@ -1300,6 +1419,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "pde/laplace-equation",
         title: "Laplace's equation",
+        titleHe: "משוואת לפלס",
         unit: 7,
         brief: "Solve a potential problem on a rectangle and a disc and state the maximum principle.",
         hebrewTerms: [
@@ -1310,6 +1430,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "pde/nonhomogeneous-pde",
         title: "Nonhomogeneous problems and Duhamel",
+        titleHe: "בעיות לא הומוגניות ועקרון דיאמל",
         unit: 8,
         brief: "Handle sources and time-dependent boundaries by superposition.",
         hebrewTerms: [],
@@ -1318,6 +1439,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "pde/fourier-transform-pde",
         title: "Fourier transform methods",
+        titleHe: "שיטות התמרת פורייה",
         unit: 9,
         brief: "Solve problems on infinite domains with the Fourier transform and the heat kernel.",
         hebrewTerms: [
@@ -1328,6 +1450,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "pde/higher-dim-bessel",
         title: "Higher dimensions and Bessel functions",
+        titleHe: "ממדים גבוהים ופונקציות בסל",
         unit: 10,
         brief: "Solve a drum in polar coordinates and meet Bessel functions as its modes.",
         hebrewTerms: [
@@ -1349,6 +1472,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/probability-review",
         title: "Probability and random variables review",
+        titleHe: "חזרה על הסתברות ומשתנים מקריים",
         unit: 1,
         brief: "Refresh events, random variables and the common distributions used for noise.",
         hebrewTerms: [
@@ -1359,6 +1483,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/gaussian-noise",
         title: "The Gaussian distribution and why noise is Gaussian",
+        titleHe: "ההתפלגות הנורמלית ולמה רעש הוא גאוסי",
         unit: 2,
         brief: "Explain the central limit theorem as the reason thermal noise looks bell-shaped.",
         hebrewTerms: [
@@ -1369,6 +1494,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/expectation-moments",
         title: "Expectation, variance and moments",
+        titleHe: "תוחלת, שונות ומומנטים",
         unit: 3,
         brief: "Define mean and variance and connect them to signal power and DC level.",
         hebrewTerms: [
@@ -1380,6 +1506,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/joint-correlation",
         title: "Joint distributions and correlation",
+        titleHe: "התפלגות משותפת ומתאם",
         unit: 4,
         brief: "Show covariance and correlation as measures of how two signals move together.",
         hebrewTerms: [
@@ -1390,6 +1517,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/random-processes",
         title: "Random processes",
+        titleHe: "תהליכים אקראיים",
         unit: 5,
         brief: "Define a random process as a signal drawn from an ensemble and describe its first and second-order statistics.",
         hebrewTerms: [
@@ -1400,6 +1528,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/stationarity-autocorrelation",
         title: "Stationarity and autocorrelation",
+        titleHe: "סטציונריות ואוטוקורלציה",
         unit: 6,
         brief: "Introduce wide-sense stationarity and the autocorrelation function as the memory of a process.",
         hebrewTerms: [
@@ -1411,6 +1540,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/power-spectral-density",
         title: "Power spectral density",
+        titleHe: "צפיפות ספקטרלית של הספק",
         unit: 7,
         brief: "Link autocorrelation to the power spectrum with the Wiener-Khinchin theorem.",
         hebrewTerms: [
@@ -1421,6 +1551,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/lti-random",
         title: "Random signals through LTI systems",
+        titleHe: "אותות אקראיים במעבר דרך מערכות LTI",
         unit: 8,
         brief: "Show how a filter shapes the spectrum of a noise input and why white noise is a useful idealization.",
         hebrewTerms: [
@@ -1431,6 +1562,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/noise-sources",
         title: "Thermal and shot noise",
+        titleHe: "רעש תרמי ורעש ירייה",
         unit: 9,
         brief: "Explain where noise physically comes from and how much a resistor contributes.",
         hebrewTerms: [],
@@ -1439,6 +1571,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/snr-matched-filter",
         title: "Signal to noise ratio and the matched filter",
+        titleHe: "יחס אות לרעש והמסנן המתואם",
         unit: 10,
         brief: "Derive the filter that maximizes detection of a known pulse in noise, as used in radar.",
         hebrewTerms: [
@@ -1450,6 +1583,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "random-signals-noise/estimation-intro",
         title: "Estimation and detection basics",
+        titleHe: "יסודות השערוך והגילוי",
         unit: 11,
         brief: "Compare estimating a parameter and deciding between two hypotheses in noise.",
         hebrewTerms: [
@@ -1471,6 +1605,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/complexity",
         title: "Complexity and big-O",
+        titleHe: "סיבוכיות ו-O גדול",
         unit: 1,
         brief: "Teach how to measure an algorithm by growth rate and why n squared hurts at a million items.",
         hebrewTerms: [
@@ -1481,6 +1616,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/arrays-linked-lists",
         title: "Arrays and linked lists",
+        titleHe: "מערכים ורשימות מקושרות",
         unit: 2,
         brief: "Compare contiguous memory with pointers and the cost of inserting and indexing.",
         hebrewTerms: [
@@ -1491,6 +1627,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/stacks-queues",
         title: "Stacks and queues",
+        titleHe: "מחסניות ותורים",
         unit: 3,
         brief: "Show last-in-first-out and first-in-first-out as the order that fits parsing and scheduling.",
         hebrewTerms: [
@@ -1502,6 +1639,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/sorting-simple",
         title: "Sorting: simple and divide and conquer",
+        titleHe: "מיון: שיטות פשוטות וחלוקה ושלטון",
         unit: 4,
         brief: "Contrast insertion sort with merge sort and quick sort and derive the n log n bound.",
         hebrewTerms: [
@@ -1512,6 +1650,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/hash-tables",
         title: "Hash tables",
+        titleHe: "טבלאות גיבוב",
         unit: 5,
         brief: "Explain how hashing gives almost constant-time lookup and what a collision is.",
         hebrewTerms: [
@@ -1522,6 +1661,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/trees-bst",
         title: "Trees and binary search trees",
+        titleHe: "עצים ועצי חיפוש בינאריים",
         unit: 6,
         brief: "Introduce hierarchical data and the search tree, and why balance matters.",
         hebrewTerms: [
@@ -1532,6 +1672,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/heaps-priority-queues",
         title: "Heaps and priority queues",
+        titleHe: "ערימות ותורי עדיפויות",
         unit: 7,
         brief: "Show a heap as an array with a tree shape and use it for heap sort and event scheduling.",
         hebrewTerms: [
@@ -1542,6 +1683,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/graphs-traversal",
         title: "Graphs and traversal",
+        titleHe: "גרפים וסריקתם",
         unit: 8,
         brief: "Represent graphs and walk them with breadth-first and depth-first search, as in routing and circuit connectivity.",
         hebrewTerms: [
@@ -1552,6 +1694,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/shortest-paths",
         title: "Shortest paths and spanning trees",
+        titleHe: "מסלולים קצרים ועצים פורשים",
         unit: 9,
         brief: "Present Dijkstra and minimum spanning trees, the ideas under network routing and board wiring.",
         hebrewTerms: [
@@ -1562,6 +1705,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/dynamic-programming",
         title: "Dynamic programming",
+        titleHe: "תכנות דינמי",
         unit: 10,
         brief: "Solve overlapping subproblems once and store the result, using edit distance or knapsack as the example.",
         hebrewTerms: [
@@ -1572,6 +1716,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "data-structures-algorithms/greedy-np",
         title: "Greedy algorithms and hard problems",
+        titleHe: "אלגוריתמים חמדניים ובעיות קשות",
         unit: 11,
         brief: "Show when taking the best local choice works and give a first look at NP-hardness.",
         hebrewTerms: [],
@@ -1591,6 +1736,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/semiconductor-basics",
         title: "Semiconductors, bands and carriers",
+        titleHe: "מוליכים למחצה, פסי אנרגיה ונושאי מטען",
         unit: 1,
         brief: "Explain bands, electrons and holes and why silicon sits between conductors and insulators.",
         hebrewTerms: [
@@ -1602,6 +1748,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/doping-carrier-concentration",
         title: "Doping and carrier concentration",
+        titleHe: "סימום וריכוז נושאי מטען",
         unit: 2,
         brief: "Show how a few dopant atoms in a million change conductivity by orders of magnitude.",
         hebrewTerms: [
@@ -1612,6 +1759,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/drift-diffusion",
         title: "Drift and diffusion",
+        titleHe: "סחיפה ודיפוזיה",
         unit: 3,
         brief: "Describe the two ways charge moves and the Einstein relation that links them.",
         hebrewTerms: [
@@ -1623,6 +1771,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/pn-junction",
         title: "The pn junction in equilibrium",
+        titleHe: "הצומת pn בשיווי משקל",
         unit: 4,
         brief: "Build the depletion region and built-in potential, the heart of every diode.",
         hebrewTerms: [
@@ -1633,6 +1782,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/diode-iv",
         title: "Diode current-voltage characteristics",
+        titleHe: "אופיין זרם-מתח של דיודה",
         unit: 5,
         brief: "Derive the exponential I-V curve and its temperature dependence.",
         hebrewTerms: [
@@ -1643,6 +1793,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/diode-circuits",
         title: "Diode models and circuits",
+        titleHe: "מודלים ומעגלים של דיודות",
         unit: 6,
         brief: "Use ideal and piecewise models in rectifiers, clippers and regulators.",
         hebrewTerms: [],
@@ -1651,6 +1802,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/bjt",
         title: "The bipolar junction transistor",
+        titleHe: "הטרנזיסטור הדו-קוטבי",
         unit: 7,
         brief: "Explain how a small base current controls a large collector current and the active region.",
         hebrewTerms: [
@@ -1661,6 +1813,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/mos-capacitor",
         title: "The MOS capacitor",
+        titleHe: "קבל MOS",
         unit: 8,
         brief: "Show accumulation, depletion and inversion, the physics behind the modern transistor.",
         hebrewTerms: [],
@@ -1669,6 +1822,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/mosfet",
         title: "The MOSFET",
+        titleHe: "טרנזיסטור MOSFET",
         unit: 9,
         brief: "Derive the I-V curves of the field-effect transistor and the difference between triode and saturation.",
         hebrewTerms: [
@@ -1680,6 +1834,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/small-signal",
         title: "Small-signal models",
+        titleHe: "מודלים לאות קטן",
         unit: 10,
         brief: "Linearize a transistor around an operating point to get gm and ro, the language of amplifier design.",
         hebrewTerms: [],
@@ -1688,6 +1843,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronic-devices/optoelectronics-intro",
         title: "LEDs, solar cells and photodiodes",
+        titleHe: "נוריות LED, תאים סולאריים ופוטודיודות",
         unit: 11,
         brief: "Connect the pn junction to light emission and absorption.",
         hebrewTerms: [
@@ -1709,6 +1865,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/bjt-mosfet-biasing",
         title: "Transistor biasing",
+        titleHe: "הטיית טרנזיסטורים",
         unit: 1,
         brief: "Teach how to set a quiescent operating point and keep it stable against temperature.",
         hebrewTerms: [
@@ -1719,6 +1876,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/common-source-emitter",
         title: "Single-stage amplifiers",
+        titleHe: "מגברים חד-שלביים",
         unit: 2,
         brief: "Analyze common-source and common-emitter stages for gain, input and output resistance.",
         hebrewTerms: [
@@ -1730,6 +1888,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/follower-cascode",
         title: "Followers and cascodes",
+        titleHe: "עוקבים וקסקודות",
         unit: 3,
         brief: "Show the buffer stage and the cascode that trades headroom for gain and speed.",
         hebrewTerms: [],
@@ -1738,6 +1897,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/current-mirrors",
         title: "Current mirrors and active loads",
+        titleHe: "מראות זרם ועומסים אקטיביים",
         unit: 4,
         brief: "Explain how matched transistors copy a current, the building block of every integrated amplifier.",
         hebrewTerms: [
@@ -1748,6 +1908,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/differential-pair",
         title: "The differential pair",
+        titleHe: "הזוג הדיפרנציאלי",
         unit: 5,
         brief: "Introduce differential and common-mode signals and why this stage rejects noise.",
         hebrewTerms: [
@@ -1758,6 +1919,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/frequency-response-amplifiers",
         title: "Frequency response of amplifiers",
+        titleHe: "תגובת תדר של מגברים",
         unit: 6,
         brief: "Estimate bandwidth with the Miller effect and open-circuit time constants.",
         hebrewTerms: [
@@ -1769,6 +1931,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/opamp-ideal",
         title: "The operational amplifier and ideal circuits",
+        titleHe: "מגבר שרת ומעגלים אידיאליים",
         unit: 7,
         brief: "Use the ideal op-amp to build inverting, non-inverting, summing and integrating circuits.",
         hebrewTerms: [
@@ -1779,6 +1942,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/opamp-nonideal",
         title: "Non-ideal op-amp behaviour",
+        titleHe: "התנהגות לא אידיאלית של מגבר שרת",
         unit: 8,
         brief: "Account for offset, finite gain and slew rate that break textbook circuits.",
         hebrewTerms: [],
@@ -1787,6 +1951,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/feedback",
         title: "Feedback and stability",
+        titleHe: "משוב ויציבות",
         unit: 9,
         brief: "Show how negative feedback trades gain for precision and when it can oscillate.",
         hebrewTerms: [
@@ -1798,6 +1963,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/active-filters-oscillators",
         title: "Active filters and oscillators",
+        titleHe: "מסננים אקטיביים ומתנדים",
         unit: 10,
         brief: "Design filters and sinusoidal oscillators from op-amps.",
         hebrewTerms: [
@@ -1808,6 +1974,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "analog-circuits/power-amplifiers",
         title: "Output stages and power amplifiers",
+        titleHe: "דרגות מוצא ומגברי הספק",
         unit: 11,
         brief: "Compare class A, B and AB output stages and efficiency.",
         hebrewTerms: [
@@ -1829,6 +1996,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/cmos-inverter",
         title: "The CMOS inverter",
+        titleHe: "מהפך CMOS",
         unit: 1,
         brief: "Show how a pair of transistors makes a logic gate that draws almost no power at rest.",
         hebrewTerms: [
@@ -1839,6 +2007,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/static-gates",
         title: "Static CMOS gates",
+        titleHe: "שערי CMOS סטטיים",
         unit: 2,
         brief: "Build NAND, NOR and complex gates and size transistors for equal drive.",
         hebrewTerms: [],
@@ -1847,6 +2016,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/delay-logical-effort",
         title: "Delay and logical effort",
+        titleHe: "השהיה ומאמץ לוגי",
         unit: 3,
         brief: "Estimate gate delay and size a chain of gates for speed with logical effort.",
         hebrewTerms: [
@@ -1857,6 +2027,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/power-dissipation",
         title: "Power in digital circuits",
+        titleHe: "הספק במעגלים ספרתיים",
         unit: 4,
         brief: "Split power into dynamic, short-circuit and leakage and see why clock speed hit a wall.",
         hebrewTerms: [
@@ -1867,6 +2038,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/pass-transistor-dynamic",
         title: "Pass-transistor and dynamic logic",
+        titleHe: "לוגיקת טרנזיסטורי מעבר ולוגיקה דינמית",
         unit: 5,
         brief: "Show alternative logic styles and their trade-offs.",
         hebrewTerms: [],
@@ -1875,6 +2047,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/latches-registers-timing",
         title: "Sequential circuits and timing",
+        titleHe: "מעגלים סדרתיים וסנכרון",
         unit: 6,
         brief: "Explain setup and hold times and how a clock constrains a design.",
         hebrewTerms: [
@@ -1886,6 +2059,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/clocking-skew",
         title: "Clocking, skew and metastability",
+        titleHe: "שעון, הסחת שעון ומטא-יציבות",
         unit: 7,
         brief: "Describe what happens when timing is violated and how synchronizers help.",
         hebrewTerms: [
@@ -1896,6 +2070,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/memory-arrays",
         title: "Memory: SRAM and DRAM",
+        titleHe: "זיכרון: SRAM ו-DRAM",
         unit: 8,
         brief: "Describe memory cells, the sense amplifier and the read-write path.",
         hebrewTerms: [],
@@ -1904,6 +2079,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/interconnect",
         title: "Interconnect and wires",
+        titleHe: "קווי חיבור וחוטים",
         unit: 9,
         brief: "Show that wires now cost more than gates in delay and energy.",
         hebrewTerms: [],
@@ -1912,6 +2088,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/adders-datapath",
         title: "Adders and datapath design",
+        titleHe: "מחברים ותכנון מסלול נתונים",
         unit: 10,
         brief: "Compare ripple, carry-lookahead and other adders as a lesson in speed against area.",
         hebrewTerms: [
@@ -1922,6 +2099,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "digital-circuits/io-noise-margins",
         title: "Noise margins and I/O",
+        titleHe: "שולי רעש וממשקי כניסה ויציאה",
         unit: 11,
         brief: "Explain voltage levels and how a gate tolerates noise.",
         hebrewTerms: [
@@ -1943,6 +2121,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/modeling-systems",
         title: "Modeling dynamic systems",
+        titleHe: "מידול מערכות דינמיות",
         unit: 1,
         brief: "Derive differential equation models of mechanical and electrical plants and linearize them.",
         hebrewTerms: [
@@ -1954,6 +2133,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/transfer-functions-blocks",
         title: "Transfer functions and block diagrams",
+        titleHe: "פונקציות תמסורת ודיאגרמות בלוקים",
         unit: 2,
         brief: "Reduce block diagrams and signal flow graphs into a single transfer function.",
         hebrewTerms: [
@@ -1964,6 +2144,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/time-response",
         title: "Time response and specifications",
+        titleHe: "תגובה בזמן ומפרטים",
         unit: 3,
         brief: "Relate poles to rise time, overshoot and settling time for first and second-order systems.",
         hebrewTerms: [
@@ -1975,6 +2156,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/stability-routh",
         title: "Stability and the Routh criterion",
+        titleHe: "יציבות וקריטריון ראוט־הורוביץ",
         unit: 4,
         brief: "Test stability from the characteristic polynomial without finding the roots.",
         hebrewTerms: [
@@ -1985,6 +2167,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/steady-state-error",
         title: "Steady-state error and system type",
+        titleHe: "שגיאת מצב מתמיד וסוג המערכת",
         unit: 5,
         brief: "Compute the long-run error to step and ramp inputs and the role of integrators.",
         hebrewTerms: [
@@ -1995,6 +2178,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/root-locus",
         title: "Root locus",
+        titleHe: "מקום השורשים (Root Locus)",
         unit: 6,
         brief: "Plot how closed-loop poles move as the gain grows, a map of design options.",
         hebrewTerms: [
@@ -2005,6 +2189,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/pid",
         title: "PID controllers",
+        titleHe: "בקרי PID",
         unit: 7,
         brief: "Explain proportional, integral and derivative action and how to tune them in practice.",
         hebrewTerms: [
@@ -2015,6 +2200,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/frequency-bode",
         title: "Frequency response and Bode plots",
+        titleHe: "תגובת תדר ודיאגרמות בודה",
         unit: 8,
         brief: "Sketch Bode plots from poles and zeros and read gain and phase margins.",
         hebrewTerms: [
@@ -2025,6 +2211,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/nyquist",
         title: "The Nyquist criterion",
+        titleHe: "קריטריון נייקוויסט",
         unit: 9,
         brief: "Determine closed-loop stability from the open-loop frequency response.",
         hebrewTerms: [
@@ -2035,6 +2222,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/compensation-design",
         title: "Lead and lag compensation",
+        titleHe: "פיצוי מקדים ומאחר",
         unit: 10,
         brief: "Design compensators that improve phase margin or accuracy.",
         hebrewTerms: [
@@ -2045,6 +2233,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "control/state-space-intro",
         title: "State-space models",
+        titleHe: "מודלים במרחב המצב",
         unit: 11,
         brief: "Introduce state variables and the link between eigenvalues of A and poles.",
         hebrewTerms: [
@@ -2066,6 +2255,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "wave-transmission/transmission-line-model",
         title: "Transmission line model",
+        titleHe: "מודל קו תמסורת",
         unit: 1,
         brief: "Derive the telegrapher's equations and show when a wire must be treated as a line.",
         hebrewTerms: [
@@ -2076,6 +2266,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "wave-transmission/characteristic-impedance",
         title: "Characteristic impedance and propagation",
+        titleHe: "עכבה אופיינית והתפשטות",
         unit: 2,
         brief: "Define Z0 and the propagation constant for lossless and lossy lines.",
         hebrewTerms: [
@@ -2086,6 +2277,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "wave-transmission/reflection-vswr",
         title: "Reflection and standing waves",
+        titleHe: "החזרה וגלים עומדים",
         unit: 3,
         brief: "Explain the reflection coefficient and VSWR, the quantity every RF engineer checks.",
         hebrewTerms: [
@@ -2097,6 +2289,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "wave-transmission/smith-chart",
         title: "The Smith chart",
+        titleHe: "תרשים סמית",
         unit: 4,
         brief: "Use the Smith chart as a graphical calculator for impedance along a line.",
         hebrewTerms: [
@@ -2107,6 +2300,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "wave-transmission/impedance-matching",
         title: "Impedance matching",
+        titleHe: "התאמת עכבות",
         unit: 5,
         brief: "Match a load with quarter-wave transformers and stubs.",
         hebrewTerms: [
@@ -2117,6 +2311,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "wave-transmission/transients-on-lines",
         title: "Transients on lines",
+        titleHe: "תהליכים מעבריים בקווים",
         unit: 6,
         brief: "Follow a pulse down a line with a lattice diagram and see where ringing comes from.",
         hebrewTerms: [],
@@ -2125,6 +2320,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "wave-transmission/waveguides",
         title: "Waveguides and modes",
+        titleHe: "מובילי גלים ומודים",
         unit: 7,
         brief: "Describe how a hollow metal pipe guides waves, cutoff frequency and modes.",
         hebrewTerms: [
@@ -2135,6 +2331,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "wave-transmission/dielectric-fibers",
         title: "Dielectric waveguides and fibers",
+        titleHe: "מובילי גלים דיאלקטריים וסיבים אופטיים",
         unit: 8,
         brief: "Explain total internal reflection guiding and single-mode fibre.",
         hebrewTerms: [
@@ -2145,6 +2342,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "wave-transmission/antennas-intro",
         title: "Radiation and antennas",
+        titleHe: "קרינה ואנטנות",
         unit: 9,
         brief: "Give a first account of how a time-varying current radiates and the main antenna parameters.",
         hebrewTerms: [
@@ -2155,6 +2353,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "wave-transmission/scattering-parameters",
         title: "Scattering parameters",
+        titleHe: "פרמטרי פיזור",
         unit: 10,
         brief: "Introduce S-parameters as how high-frequency devices are described and measured.",
         hebrewTerms: [
@@ -2176,6 +2375,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronics-lab/lab-safety-instruments",
         title: "Instruments and safe practice",
+        titleHe: "מכשירים ועבודה בטוחה",
         unit: 1,
         brief: "Present the bench instruments, probes and the habits that protect equipment and people.",
         hebrewTerms: [],
@@ -2184,6 +2384,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronics-lab/breadboard-measurement",
         title: "Building and measuring a circuit",
+        titleHe: "הרכבה ומדידה של מעגל",
         unit: 2,
         brief: "Walk through a first breadboard build and a measurement you can trust.",
         hebrewTerms: [],
@@ -2192,6 +2393,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronics-lab/diode-rectifier-lab",
         title: "Experiment: diodes and rectifiers",
+        titleHe: "ניסוי: דיודות ומיישרים",
         unit: 3,
         brief: "Observe diode curves and a rectifier with a smoothing capacitor on the scope.",
         hebrewTerms: [],
@@ -2200,6 +2402,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronics-lab/transistor-amplifier-lab",
         title: "Experiment: transistor amplifier",
+        titleHe: "ניסוי: מגבר טרנזיסטורי",
         unit: 4,
         brief: "Bias a transistor and measure gain, bandwidth and distortion.",
         hebrewTerms: [],
@@ -2208,6 +2411,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronics-lab/opamp-lab",
         title: "Experiment: op-amp circuits",
+        titleHe: "ניסוי: מעגלים עם מגבר שרת",
         unit: 5,
         brief: "Build an amplifier and an integrator and compare with theory.",
         hebrewTerms: [],
@@ -2216,6 +2420,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronics-lab/filter-lab",
         title: "Experiment: active filters",
+        titleHe: "ניסוי: מסננים אקטיביים",
         unit: 6,
         brief: "Measure the frequency response of a filter and find its cutoff.",
         hebrewTerms: [],
@@ -2224,6 +2429,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronics-lab/oscillator-lab",
         title: "Experiment: oscillators",
+        titleHe: "ניסוי: מתנדים",
         unit: 7,
         brief: "Build a sine oscillator and see how loop gain starts and limits oscillation.",
         hebrewTerms: [],
@@ -2232,6 +2438,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronics-lab/digital-lab",
         title: "Experiment: logic and counters",
+        titleHe: "ניסוי: לוגיקה ומונים",
         unit: 8,
         brief: "Wire logic gates and a counter and read the outputs with a logic analyzer.",
         hebrewTerms: [],
@@ -2240,6 +2447,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronics-lab/adc-dac-lab",
         title: "Experiment: conversion between analog and digital",
+        titleHe: "ניסוי: המרה בין אנלוגי לספרתי",
         unit: 9,
         brief: "Sample a signal and observe quantization and aliasing in practice.",
         hebrewTerms: [],
@@ -2248,6 +2456,7 @@ export const MANDATORY_COURSES: Course[] = [
       {
         id: "electronics-lab/troubleshooting",
         title: "Debugging a circuit that does not work",
+        titleHe: "איתור תקלות במעגל שלא עובד",
         unit: 10,
         brief: "Teach a method for finding faults systematically, the most valued skill in the lab.",
         hebrewTerms: [],

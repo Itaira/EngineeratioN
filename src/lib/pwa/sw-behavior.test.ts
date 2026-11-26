@@ -76,7 +76,8 @@ describe("public/sw.js behaviour", () => {
     expect((cached.result as { url: string }).url).toBe(`${ORIGIN}/`);
     const never = (await w.fetchEvent({ url: `${ORIGIN}/archive`, mode: "navigate" })).result as { status: number; body: string };
     expect(never.status).toBe(503);
-    expect(never.body).toContain("offline");
+    expect(never.body).toContain("אין חיבור");
+    expect(never.body).toContain('dir="rtl"');
   });
 
   it("does not cache a navigation that was redirected to /login", async () => {

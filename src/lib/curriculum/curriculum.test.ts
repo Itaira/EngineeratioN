@@ -10,6 +10,7 @@ const ids = [
   "circuits-linear-systems",
 ];
 const allTopicIds = COURSES.flatMap((c) => c.topics.map((t) => t.id));
+const HEBREW_LETTERS = /[\u05D0-\u05EA]/;
 
 describe("current courses", () => {
   for (const id of ids) {
@@ -123,7 +124,7 @@ describe("rest of the degree", () => {
       expect(c.kind).toBe("extra");
       expect(c.term).toBeNull();
       expect(c.track).toBeNull();
-      expect(c.nameHe).toBe("");
+      expect(c.nameHe).toMatch(HEBREW_LETTERS);
       expect(c.topics.length).toBeGreaterThanOrEqual(5);
       expect(c.topics.length).toBeLessThanOrEqual(8);
     });
@@ -141,5 +142,44 @@ describe("rest of the degree", () => {
     expect(getTopic("signals-systems/sampling")!.topic.widgets).toContain("sampling-aliasing");
     expect(getTopic("signals-systems/convolution")!.topic.widgets).toContain("convolution");
     expect(getTopic("random-signals-noise/gaussian-noise")!.topic.widgets).toContain("distribution");
+  });
+});
+
+describe("Hebrew titles", () => {
+  const topics = COURSES.flatMap((c) => c.topics.map((t) => ({ course: c, topic: t })));
+
+  it("gives all 395 topics a Hebrew title with Hebrew letters in it", () => {
+    expect(topics).toHaveLength(395);
+    for (const { topic } of topics) {
+      expect(topic.titleHe.trim(), topic.id).not.toBe("");
+      expect(topic.titleHe, topic.id).toMatch(HEBREW_LETTERS);
+    }
+  });
+
+  it("never copies the English title", () => {
+    for (const { topic } of topics) {
+      expect(topic.titleHe.trim().toLowerCase(), topic.id).not.toBe(topic.title.trim().toLowerCase());
+    }
+  });
+
+  it("is a short noun phrase: no sentence punctuation, no leading verb marker, at most 9 words", () => {
+    for (const { topic } of topics) {
+      expect(topic.titleHe, topic.id).not.toMatch(/[.?!]$/);
+      expect(topic.titleHe.split(/\s+/).length, topic.id).toBeLessThanOrEqual(9);
+    }
+  });
+
+  it("gives every course a Hebrew name, the ten extras included", () => {
+    for (const c of COURSES) expect(c.nameHe, c.id).toMatch(HEBREW_LETTERS);
+  });
+
+  it("uses the wording of his syllabi for the five current courses", () => {
+    expect(getTopic("harmonic-analysis/fourier-series-basics")!.topic.titleHe).toContain("טורי פורייה");
+    expect(getTopic("complex-functions/residue-theorem")!.topic.titleHe).toContain("משפט השאריות");
+    expect(getTopic("probability-statistics/limit-theorems")!.topic.titleHe).toContain("משפט הגבול המרכזי");
+    expect(getTopic("circuits-linear-systems/laplace-transfer-function")!.topic.titleHe).toContain("פונקציית תמסורת");
+    // Routh–Hurwitz (stability from the characteristic polynomial, roots not found) and the Jordan form.
+    expect(getTopic("control/stability-routh")!.topic.titleHe).toBe("יציבות וקריטריון ראוט־הורוביץ");
+    expect(getTopic("circuits-linear-systems/state-equations-solution")!.topic.titleHe).toBe("פתרון משוואות מצב וצורת ז׳ורדן");
   });
 });

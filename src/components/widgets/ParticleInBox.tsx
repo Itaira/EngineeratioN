@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { sig, subscript } from "@/lib/widgets/format";
 import { boxEnergyEv, boxWavefunction } from "@/lib/widgets/math";
 import { WIDGETS } from "@/lib/widgets/registry";
+import { he } from "@/i18n/he";
 import { Chart, Controls, ParamSlider, Readout, Trace, linspace, toPoints, type WidgetProps } from "./parts";
 
 const LEVELS = Array.from({ length: WIDGETS["particle-in-box"].params.n.max }, (_, i) => i + 1);
@@ -29,7 +30,7 @@ export function ParticleInBox(props: WidgetProps) {
   return (
     <>
       <Chart
-        label={`Level ${n} wavefunction and probability density in a ${sig(width)} nm box`}
+        label={he.widgets.particleChart(n, sig(width))}
         height={170}
         x={[0, 1]}
         y={[-1.15, 1.15]}
@@ -43,8 +44,8 @@ export function ParticleInBox(props: WidgetProps) {
           { at: 0, label: "0" },
           { at: 1, label: "1" },
         ]}
-        xLabel="position x"
-        yLabel="ψ, |ψ|² (scaled)"
+        xLabel={he.widgets.position}
+        yLabel={he.widgets.scaled}
         annotations={(s) => (
           <g fontSize="11" fontWeight="700">
             <text x={s.right - 4} y={s.top + 10} textAnchor="end" fill="var(--accent)">
@@ -69,7 +70,7 @@ export function ParticleInBox(props: WidgetProps) {
         )}
       </Chart>
       <div className="mt-1">
-        <Chart label={`Energy levels for this box, level ${n} at ${sig(energy)} electronvolts`} height={62} x={E_RANGE} xLog y={[0, 1]} xTicks={E_TICKS} xLabel="energy (eV, log scale)">
+        <Chart label={he.widgets.energyChart(n, sig(energy))} height={62} x={E_RANGE} xLog y={[0, 1]} xTicks={E_TICKS} xLabel={he.widgets.energyAxis}>
           {(s) =>
             LEVELS.map((level) => {
               const at = s.sx(boxEnergyEv(level, width));

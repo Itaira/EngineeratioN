@@ -48,7 +48,7 @@ function partOf(user: string): Part | "factcheck" {
 function answer(user: string): unknown {
   if (user.startsWith("Headlines")) {
     return {
-      stories: ["n1", "n2", "n3", "n4", "n5"].map((itemId) => ({ itemId, what: "What happened.", why: "Why it matters.", tag: "Chips" })),
+      stories: ["n1", "n2", "n3", "n4", "n5"].map((itemId) => ({ itemId, headline: "כותרת", what: "מה קרה.", why: "למה זה חשוב.", tag: "Chips" })),
     };
   }
   if (user.includes("Write this week's quest.")) {
@@ -132,7 +132,7 @@ describe("buildDrop", () => {
   it("marks Signal failed when every feed rejects, and still builds the other sections", async () => {
     const store = new MemoryStore();
     const drop = await buildDrop({ ai: fakeAi(), store, now: at(THURSDAY), fetchImpl: failingFetch });
-    expect(drop.signal).toEqual({ status: "failed", error: "not enough news" });
+    expect(drop.signal).toEqual({ status: "failed", error: "אין מספיק חדשות" });
     expect([drop.spark.status, drop.wider.status, drop.founder.status]).toEqual(["ok", "ok", "ok"]);
 
     // Idempotent: a second run only rebuilds what failed.
@@ -200,6 +200,112 @@ describe("buildDrop", () => {
     expect((await getProgress(store)).topics).toEqual({ "signals-fourier-series": { dropDate: THURSDAY, done: false } });
   });
 
+  describe("force: rewrite today's drop", () => {
+    /** A fake that records which part each request belongs to, and gives Wider and Spark their own titles. */
+    function recordingAi(titles: { spark?: string; wider?: string } = {}) {
+      const parts: string[] = [];
+      const ai = createFakeAi(({ kind, user }) => {
+        if (kind === "factcheck") return { corrections: [] };
+        const part = partOf(user);
+        parts.push(part);
+        if (part === "spark" && titles.spark) return { ...sparkDraft, title: titles.spark };
+        if (part === "wider" && titles.wider) return { ...widerDraft, title: titles.wider };
+        return answer(user);
+      });
+      return { ai, calls: ai.calls, parts };
+    }
+
+    it("rebuilds all four sections even when every one is already ok, and replaces their content", async () => {
+      const store = new MemoryStore();
+      const first = await buildDrop({ ai: recordingAi({ wider: "כותרת ישנה" }).ai, store, now: at(THURSDAY), fetchImpl: workingFetch });
+      if (first.wider.status !== "ok") throw new Error("wider");
+
+      const rec = recordingAi({ wider: "כותרת חדשה" });
+      const second = await buildDrop({ ai: rec.ai, store, now: at(THURSDAY), fetchImpl: workingFetch, force: true });
+      expect([...new Set(rec.parts)].sort()).toEqual(["founder", "signal", "spark", "wider"]);
+      expect([second.spark.status, second.wider.status, second.signal.status, second.founder.status]).toEqual(["ok", "ok", "ok", "ok"]);
+      expect(second.wider.status === "ok" && second.wider.data.title).toBe("כותרת חדשה");
+      expect(await getDrop(store, THURSDAY)).toEqual(second);
+    });
+
+    it("keeps the day's Spark topic and serves it once, not twice", async () => {
+      const store = new MemoryStore();
+      const first = await buildDrop({ ai: fakeAi(), store, now: at(THURSDAY), fetchImpl: workingFetch });
+      if (first.spark.status !== "ok") throw new Error("spark");
+      const topicId = first.spark.data.topicId!;
+      const setSpy = vi.spyOn(store, "set");
+
+      const rec = recordingAi();
+      const second = await buildDrop({ ai: rec.ai, store, now: at(THURSDAY), fetchImpl: workingFetch, force: true });
+      if (second.spark.status !== "ok") throw new Error("spark");
+      expect(second.spark.data.topicId).toBe(topicId);
+      expect(rec.calls.find((c) => c.user.startsWith("Course:"))?.user).toContain(getTopic(topicId)!.topic.title);
+      // One topic for the day, marked once: nothing else was served and the mark was not rewritten.
+      expect((await getProgress(store)).topics).toEqual({ [topicId]: { dropDate: THURSDAY, done: false } });
+      expect(setSpy.mock.calls.filter(([key]) => String(key).startsWith("progress"))).toHaveLength(0);
+    });
+
+    it("does not tell the writer to avoid the lessons it is replacing, and does not notify again", async () => {
+      const store = new MemoryStore();
+      const notifyDropReady = vi.fn(async () => 1);
+      const sparkTitle = "כותרת ספארק ייחודית";
+      await buildDrop({ ai: recordingAi({ spark: sparkTitle }).ai, store, now: at(THURSDAY), fetchImpl: workingFetch, notifyDropReady });
+      expect(notifyDropReady).toHaveBeenCalledTimes(1);
+
+      const rec = recordingAi();
+      await buildDrop({ ai: rec.ai, store, now: at(THURSDAY), fetchImpl: workingFetch, force: true, notifyDropReady });
+      const sparkBrief = rec.calls.find((c) => c.user.startsWith("Course:"))!.user;
+      expect(sparkBrief).not.toContain(sparkTitle);
+      expect(sparkBrief).toContain("none yet");
+      expect(notifyDropReady).toHaveBeenCalledTimes(1);
+    });
+
+    it("without force, sections already ok are kept and only the failed one is rebuilt", async () => {
+      const store = new MemoryStore();
+      const failed = await buildDrop({ ai: fakeAi({ fail: { wider: new Error("wider broke") } }), store, now: at(THURSDAY), fetchImpl: workingFetch });
+      expect(failed.wider.status).toBe("failed");
+      const rec = recordingAi();
+      const fixed = await buildDrop({ ai: rec.ai, store, now: at(THURSDAY), fetchImpl: workingFetch });
+      expect([...new Set(rec.parts)]).toEqual(["wider"]);
+      expect(fixed.spark).toEqual(failed.spark);
+      expect(fixed.founder).toEqual(failed.founder);
+      expect(fixed.wider.status).toBe("ok");
+    });
+
+    it("a rewrite whose Spark fails does not let the repair serve a second topic", async () => {
+      const store = new MemoryStore();
+      const first = await buildDrop({ ai: fakeAi(), store, now: at(THURSDAY), fetchImpl: workingFetch });
+      if (first.spark.status !== "ok") throw new Error("spark");
+      const topicId = first.spark.data.topicId!;
+
+      const failedRewrite = await buildDrop({
+        ai: fakeAi({ fail: { spark: new Error("spark broke") } }),
+        store,
+        now: at(THURSDAY),
+        fetchImpl: workingFetch,
+        force: true,
+      });
+      expect(failedRewrite.spark).toEqual({ status: "failed", error: "spark broke" });
+
+      const repaired = await buildDrop({ ai: fakeAi({ only: ["spark"] }), store, now: at(THURSDAY), fetchImpl: workingFetch });
+      if (repaired.spark.status !== "ok") throw new Error("spark");
+      expect(repaired.spark.data.topicId).toBe(topicId);
+      expect(Object.keys((await getProgress(store)).topics)).toEqual([topicId]);
+    });
+
+    it("does not run the weekly quest again when the week already has one", async () => {
+      const store = new MemoryStore();
+      await buildDrop({ ai: fakeAi(), store, now: at(SUNDAY), fetchImpl: workingFetch });
+      const state = await store.get<QuestState>(KEYS.quests);
+      expect(state?.aiQuests).toHaveLength(1);
+      const rec = recordingAi();
+      const again = await buildDrop({ ai: rec.ai, store, now: at(SUNDAY), fetchImpl: workingFetch, force: true });
+      expect(rec.parts).not.toContain("quest");
+      expect(again.quest).toEqual((await getDrop(store, SUNDAY))!.quest);
+      expect((await store.get<QuestState>(KEYS.quests))?.aiQuests).toHaveLength(1);
+    });
+  });
+
   it("builds with the monthly ceiling reached, through the real client", async () => {
     const store = new MemoryStore();
     await store.set(KEYS.usage("2026-11"), { costUsd: 99, byKind: {}, onDemandByDay: {} });
@@ -247,7 +353,7 @@ describe("buildDrop", () => {
     expect(drop.founder.status === "ok" && drop.founder.data.kind).toBe("teardown");
     const lessons = systems.filter((c) => /^(Course|Domain|Company):/.test(c.user));
     expect(lessons.map((c) => c.user.split(":")[0]).sort()).toEqual(["Company", "Course", "Domain"]);
-    for (const c of lessons) expect(c.system).toContain("is now taking Signals and Systems and Electronic Devices.");
+    for (const c of lessons) expect(c.system).toContain("is now taking אותות ומערכות and התקנים אלקטרוניים.");
     expect(systems.find((c) => c.user.startsWith("Course:"))!.user).toMatch(/Where this topic comes from: /);
   });
 
@@ -274,7 +380,7 @@ describe("buildDrop", () => {
     expect(await getDrop(store, THURSDAY)).toBeNull();
     await vi.advanceTimersByTimeAsync(1);
     const drop = await pending;
-    expect(drop.wider).toEqual({ status: "failed", error: "wider timed out after 240 s" });
+    expect(drop.wider).toEqual({ status: "failed", error: 'הבנייה של "wider" חרגה מ-240 שניות' });
     expect([drop.spark.status, drop.signal.status, drop.founder.status]).toEqual(["ok", "ok", "ok"]);
   });
 

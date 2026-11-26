@@ -52,14 +52,35 @@ export function daysLeftInMonth(date: string): number {
   return lastDay - d;
 }
 
-const shortDayFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-});
+/*
+ * Dates for display, in Hebrew: day and month names from Intl's he-IL locale in the Asia/Jerusalem zone,
+ * digits Western. A `YYYY-MM-DD` here is already an Israel date, so it is read at noon UTC (the same
+ * calendar day in Jerusalem whatever the offset) and formatted in the Israeli zone.
+ */
+const heFormat = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("he-IL", { timeZone: TZ, ...options });
+const SHORT = heFormat({ weekday: "short", day: "numeric", month: "short" });
+const LONG = heFormat({ weekday: "long", day: "numeric", month: "long" });
+const WEEKDAY = heFormat({ weekday: "long" });
+const noon = (date: string) => toUtcMs(date) + DAY_MS / 2;
 
-/** A date for display, e.g. "Thu 26 Nov". The string is already an Israel date, so it is read as UTC. */
+/** A date for display, e.g. "יום ה׳, 26 בנוב׳". */
 export function shortDay(date: string): string {
-  return shortDayFormat.format(toUtcMs(date)).replace(",", "");
+  return SHORT.format(noon(date));
+}
+
+/** "יום חמישי, 26 בנובמבר". */
+export function longDay(date: string): string {
+  return LONG.format(noon(date));
+}
+
+/** "יום חמישי". */
+export function weekdayName(date: string): string {
+  return WEEKDAY.format(noon(date));
+}
+
+/** The archive's date column: { weekday: "יום ה׳", day: "26", month: "נוב׳" }. */
+export function dayParts(date: string): { weekday: string; day: string; month: string } {
+  const parts = SHORT.formatToParts(noon(date));
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return { weekday: get("weekday"), day: get("day"), month: get("month") };
 }

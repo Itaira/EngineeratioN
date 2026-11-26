@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { he } from "@/i18n/he";
 import type { PushSub } from "@/lib/push/service";
 import { isIosSafari, isStandalone, urlBase64ToUint8Array } from "@/lib/pwa/client";
 import { Panel } from "./Panel";
@@ -14,12 +15,7 @@ type Props = {
   onUnsubscribe: (endpoint: string) => Promise<void>;
 };
 
-const NOTES: Partial<Record<State, string>> = {
-  unconfigured: "Notifications are not configured yet.",
-  "ios-install": "On iPhone, add the app to your Home Screen first (Share, then Add to Home Screen), then open it from there to turn this on.",
-  unsupported: "Not supported in this browser.",
-  blocked: "Blocked in browser settings. Allow notifications for this app there, then come back.",
-};
+const NOTES: Partial<Record<State, string>> = he.settings.notes;
 
 /** Works out what this browser can do and, if it can, whether this device is already subscribed. */
 async function detect(vapidPublicKey: string | null): Promise<State> {
@@ -90,7 +86,7 @@ export function MorningNotification({ vapidPublicKey, onSubscribe, onUnsubscribe
     try {
       await (turningOn ? turnOn() : turnOff());
     } catch {
-      setError(turningOn ? "Couldn't turn on notifications. Try again." : "Couldn't turn off notifications. Try again.");
+      setError(turningOn ? he.settings.turnOnFailed : he.settings.turnOffFailed);
     } finally {
       setBusy(false);
     }
@@ -98,28 +94,29 @@ export function MorningNotification({ vapidPublicKey, onSubscribe, onUnsubscribe
 
   const canToggle = state === "on" || state === "off";
   return (
-    <Panel id="settings-morning" title="Morning notification" accent="var(--color-spark)">
-      <p className="max-w-[40ch] text-[15px] leading-snug text-mute">A notification each morning when your drop is ready.</p>
+    <Panel id="settings-morning" title={he.settings.morning} accent="var(--color-spark)">
+      <p className="max-w-[40ch] text-[15px] leading-snug text-mute">{he.settings.morningHint}</p>
       {state !== "loading" && (
         <div className="mt-4 flex min-h-11 items-center justify-between gap-4">
           <span role="status" className={`text-[15px] leading-snug ${state === "on" ? "text-[var(--accent)]" : canToggle ? "text-ink" : "text-mute"}`}>
-            {canToggle ? (state === "on" ? "On" : "Off") : NOTES[state]}
+            {canToggle ? (state === "on" ? he.settings.on : he.settings.off) : NOTES[state]}
           </span>
           {canToggle && (
             <button
               type="button"
               role="switch"
               aria-checked={state === "on"}
-              aria-label="Morning notification"
+              aria-label={he.settings.morning}
               disabled={busy}
               onClick={toggle}
               className="press relative grid h-11 w-[64px] shrink-0 place-items-center rounded-full disabled:opacity-60"
             >
-              {/* A luminous switch: the rail lights up and the knob throws the section's light. */}
+              {/* A luminous switch: the rail lights up and the knob throws the section's light. Mirrored, as a
+                  Hebrew iPhone mirrors its switches: off on the right, on slides the knob to the left. */}
               <span aria-hidden="true" className={`absolute inset-x-1 top-1/2 h-8 -translate-y-1/2 rounded-full transition-colors duration-300 motion-reduce:transition-none ${state === "on" ? "bg-[color-mix(in_oklab,var(--accent)_38%,black)] shadow-[0_0_18px_-4px_var(--accent)]" : "bg-white/[0.14]"}`} />
               <span
                 aria-hidden="true"
-                className={`absolute top-1/2 left-2 size-6 -translate-y-1/2 rounded-full bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${state === "on" ? "translate-x-6 shadow-[0_0_12px_2px_var(--accent)]" : ""}`}
+                className={`absolute top-1/2 start-2 size-6 -translate-y-1/2 rounded-full bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${state === "on" ? "-translate-x-6 shadow-[0_0_12px_2px_var(--accent)] ltr:translate-x-6" : ""}`}
               />
             </button>
           )}

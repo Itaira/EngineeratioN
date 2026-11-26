@@ -3,8 +3,9 @@
  *
  * `splitFormula` cuts TeX at its top level into the terms a reader points at ("f(t)", "4/π", "Σ…",
  * a fraction) and the operators between them. `splitPieces` cuts the card's own sentence into short
- * pieces. `planSteps` pairs each piece, in reading order, with the terms its words name ("sum" lights
- * the Σ, "height" the coefficients, "signal" the left-hand side, "frequency" the sines). Nothing is
+ * pieces. `planSteps` pairs each piece, in reading order, with the terms its words name ("sum" or
+ * "סכום" lights the Σ, "height" or "גובה" the coefficients, "signal" or "אות" the left-hand side,
+ * "frequency" or "תדר" the sines). Hebrew and English sentences both work. Nothing is
  * written here: every caption is the card's text, verbatim, in order. When a piece names no term,
  * the whole formula stays softly lit under it. Presentation only; pure, so it is tested directly.
  */
@@ -179,26 +180,50 @@ export function splitFormula(tex: string): Part[] {
   return parts.filter((p) => p.tex).length > 0 ? parts : [{ tex, op: false }];
 }
 
-/** The card's sentence in short pieces: sentences, and long ones cut at a natural clause break. */
+const HEBREW = /[\u05D0-\u05EA]/g;
+const LATIN = /[A-Za-z]/g;
+const isHebrewText = (t: string) => (t.match(HEBREW)?.length ?? 0) >= Math.max(1, t.match(LATIN)?.length ?? 0);
+
+/** Clause breaks, best first. Hebrew joins most little words to the next one, so its list is short. */
+const ENGLISH_BREAKS = [", ", " is ", " are ", " at ", " with ", " which ", " where ", " so ", " and "];
+const HEBREW_BREAKS = [", ", " – ", " הוא ", " היא ", " הם ", " הן ", " עם ", " כאשר ", " אשר ", " ולכן ", " כך ש", " אבל "];
+
+/**
+ * The card's sentence in short pieces: sentences, and long ones cut at a natural clause break. Hebrew
+ * packs more into a word (prefixes join it), so a Hebrew piece is cut from 7 words, an English one
+ * from 10. A long piece with no clause break is cut near its middle, so a sentence the cue words miss
+ * still steps through in pieces.
+ */
 export function splitPieces(text: string): string[] {
-  const sentences = (text.match(/[^.!?]+[.!?]+["')\]]*(?:\s+|$)|[^.!?]+$/g) ?? [text]).map((s) => s.trim()).filter(Boolean);
+  const sentences = (text.match(/[^.!?]+[.!?]+["'״)\]]*(?:\s+|$)|[^.!?]+$/g) ?? [text]).map((s) => s.trim()).filter(Boolean);
   const out: string[] = [];
   const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+  const hebrew = isHebrewText(text);
+  const max = hebrew ? 6 : 9;
+  const breaks = hebrew ? HEBREW_BREAKS : ENGLISH_BREAKS;
   const cut = (s: string) => {
-    if (words(s) <= 9) {
+    if (words(s) <= max) {
       out.push(s);
       return;
     }
-    for (const sep of [", ", " is ", " are ", " at ", " with ", " which ", " where ", " so ", " and "]) {
+    for (const sep of breaks) {
       const at = s.indexOf(sep, 1);
       if (at < 0) continue;
       const left = sep === ", " ? s.slice(0, at + 1) : s.slice(0, at);
       const right = sep === ", " ? s.slice(at + 2) : s.slice(at + 1);
       if (words(left) >= 2 && words(right) >= 2) {
-        out.push(left);
+        cut(left);
         cut(right);
         return;
       }
+    }
+    // No clause break: halve a long run at the word nearest its middle.
+    const ws = s.split(/\s+/);
+    if (ws.length > max + 3) {
+      const half = Math.ceil(ws.length / 2);
+      out.push(ws.slice(0, half).join(" "));
+      cut(ws.slice(half).join(" "));
+      return;
     }
     out.push(s);
   };
@@ -208,11 +233,45 @@ export function splitPieces(text: string): string[] {
 
 type Kind = "coef" | "sum" | "lhs" | "wave";
 
-const CUES: [Kind, RegExp][] = [
-  ["coef", /\b(height|heights|amplitude|weight|scale|size|strength|coefficient|gain|shrink\w*)\b/i],
-  ["sum", /\b(sum|sums|add|adding|added|total|integral|accumulat\w*|superpos\w*)\b/i],
-  ["lhs", /\b(signal|function|output|response)\b/i],
-  ["wave", /\b(sine|sines|cosine|cosines|frequenc\w*|harmonic|harmonics|multiples?|oscillat\w*|phase|rotat\w*)\b/i],
+/**
+ * A Hebrew word from a list, with the one-letter prefixes Hebrew joins to it (ו, ה, ב, ל, מ, ש, כ: up
+ * to three, "ובכפולות"), and nothing else attached on either side. `\b` does not see Hebrew letters,
+ * so the edges are explicit.
+ */
+const hebrewWords = (words: string, prefixes = "[והבלמשכ]{0,3}") => new RegExp(`(?<![\\u0590-\\u05FF])${prefixes}(?:${words})(?![\\u0590-\\u05FF])`);
+
+/** Each kind of term, and the words in a sentence that name it: English first, then Hebrew. */
+const CUES: [Kind, RegExp[]][] = [
+  [
+    "coef",
+    [
+      /\b(height|heights|amplitude|weight|scale|size|strength|coefficient|gain|shrink\w*)\b/i,
+      hebrewWords("גובה|גובהה|גובהו|גבהים|משרעת|משרעות|אמפליטודה|אמפליטודות|מקדם|מקדמים|משקל|משקלים|עוצמה|עוצמות|הגבר|הגברה|מתכווץ|מתכווצת|מתכווצים|דועך|דועכת|דועכים"),
+    ],
+  ],
+  [
+    "sum",
+    [
+      /\b(sum|sums|add|adding|added|total|integral|accumulat\w*|superpos\w*)\b/i,
+      hebrewWords("סכום|סכומים|סכימה|סוכמים|חיבור|מחברים|מחבר|מחברת|מצטבר|מצטברת|מצטברים|צבירה|אינטגרל|אינטגרלים|סופרפוזיציה|סך"),
+    ],
+  ],
+  [
+    "lhs",
+    [
+      /\b(signal|function|output|response)\b/i,
+      // "אות" only with the prefixes that make sense before it, so "מאות" (hundreds) is not a signal.
+      hebrewWords("אות|אותות", "(?:ו|ה|ב|ל|וה|שה|מה|בה|לה)?"),
+      hebrewWords("פונקציה|פונקציית|פונקציות|מוצא|תגובה|תגובת"),
+    ],
+  ],
+  [
+    "wave",
+    [
+      /\b(sine|sines|cosine|cosines|frequenc\w*|harmonic|harmonics|multiples?|oscillat\w*|phase|rotat\w*)\b/i,
+      hebrewWords("סינוס|סינוסים|סינוסי|קוסינוס|קוסינוסים|תדר|תדרים|תדירות|הרמוניה|הרמוניות|הרמונית|כפולה|כפולות|תנודה|תנודות|מתנודד|פאזה|מופע|סיבוב|מסתובב|גל|גלים|גלי"),
+    ],
+  ],
 ];
 
 function termKinds(tex: string, lhs: boolean): Set<Kind> {
@@ -240,8 +299,8 @@ export function planSteps(parts: Part[], pieces: string[]): Step[] {
   const terms = parts.map((p, i) => (p.op ? null : termKinds(p.tex, firstRel > 0 && i < firstRel)));
   return pieces.map((caption, k) => {
     if (k === pieces.length - 1 && pieces.length > 1) return { caption, lit: [], cue: null };
-    for (const [kind, re] of CUES) {
-      const m = re.exec(caption);
+    for (const [kind, res] of CUES) {
+      const m = res.map((re) => re.exec(caption)).find(Boolean);
       if (!m) continue;
       const lit = terms.flatMap((t, i) => (t?.has(kind) ? [i] : []));
       if (lit.length > 0 && lit.length < terms.filter(Boolean).length) return { caption, lit, cue: m[0] };

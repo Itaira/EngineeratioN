@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
+import { he } from "@/i18n/he";
 import { sig } from "@/lib/widgets/format";
 import { binomialPmf, normalPdf, poissonPmf } from "@/lib/widgets/math";
-import { Chart, Controls, ParamSlider, Readout, Segmented, Trace, linspace, toPoints, type Scales, type Tick, type WidgetProps } from "./parts";
+import { Chart, Controls, Ltr, ParamSlider, Readout, Segmented, Trace, linspace, toPoints, type Scales, type Tick, type WidgetProps } from "./parts";
 
-const KINDS = ["Binomial", "Normal", "Poisson"] as const;
+const KINDS = he.widgets.kinds;
 const POISSON_MAX_K = 30;
 const NORMAL_X: [number, number] = [-10, 10];
 // Fixed, so a narrower normal visibly rises (its peak at sd 0.2 is about 2).
@@ -26,7 +27,7 @@ function BarChart({ name, pmf, mean }: { name: string; pmf: number[]; mean: numb
   const xTicks = [...new Set([0, Math.round(maxK / 2), maxK])].map((v) => tickAt(v, 3));
   return (
     <Chart
-      label={`${name} probabilities with mean ${sig(mean)}`}
+      label={he.widgets.barChart(name, sig(mean))}
       x={[-0.6, maxK + 0.6]}
       y={[0, peak * 1.12]}
       xTicks={xTicks}
@@ -54,13 +55,13 @@ function NormalChart({ mean, sd }: { mean: number; sd: number }) {
   const area: [number, number][] = [[NORMAL_X[0], 0], ...curve, [NORMAL_X[1], 0]];
   return (
     <Chart
-      label={`Normal density with mean ${sig(mean)} and standard deviation ${sig(sd)}`}
+      label={he.widgets.normalChart(sig(mean), sig(sd))}
       x={NORMAL_X}
       y={NORMAL_Y}
       xTicks={[-10, -5, 0, 5, 10].map((v) => tickAt(v))}
       yTicks={[tickAt(0), tickAt(1), tickAt(2)]}
       xLabel="x"
-      yLabel="density"
+      yLabel={he.widgets.density}
     >
       {(s) => (
         <>
@@ -91,10 +92,10 @@ export function Distribution(props: WidgetProps) {
     <>
       {kind === 1 ? <NormalChart mean={mean} sd={sd} /> : <BarChart name={KINDS[kind]} pmf={pmf} mean={stats.mean} />}
       <Readout>
-        Mean {sig(stats.mean)} · SD {sig(stats.sd)}
+        {he.widgets.meanSd} <Ltr>{sig(stats.mean)}</Ltr> · {he.widgets.sd} <Ltr>{sig(stats.sd)}</Ltr>
       </Readout>
       <Controls>
-        <Segmented label="Distribution" options={KINDS} value={kind} onChange={(v) => set("kind", v)} />
+        <Segmented label={he.widgets.kind} options={KINDS} value={kind} onChange={(v) => set("kind", v)} />
         {PARAMS_OF[kind].map((name) => (
           <ParamSlider key={name} widget="distribution" name={name} {...props} />
         ))}

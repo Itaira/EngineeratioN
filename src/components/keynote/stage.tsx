@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { he } from "@/i18n/he";
 import { Bidi } from "../cards/Bidi";
 import { IconBack } from "./icons";
 
@@ -24,20 +25,21 @@ export const TEXT_BUTTON = "press inline-flex min-h-11 items-center gap-1.5 roun
 export const FIELD =
   "w-full rounded-2xl bg-white/[0.05] px-4 py-3.5 text-[17px] text-ink transition-shadow placeholder:text-mute focus:bg-white/[0.07] focus:shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent)_70%,transparent),0_0_28px_-8px_var(--accent)] focus:outline-none";
 
-/** The "AI-written" label: under every lesson card and every answer or pushback the model wrote. */
+/** The "AI-written" label ("נכתב ב-AI"): under every lesson card and every answer or pushback the model wrote. */
 export function AiLabel({ className = "" }: { className?: string }) {
   return (
-    <span className={`flex items-center gap-1.5 font-mono text-[11px] tracking-tight text-mute ${className}`}>
+    // dir="rtl": a Hebrew label, kept right to left even on an English (LTR) card.
+    <span dir="rtl" className={`flex items-center gap-1.5 text-[12px] text-mute ${className}`}>
       <span aria-hidden="true" className="size-1 rounded-full bg-mute" />
-      AI-written
+      {he.common.aiWritten}
     </span>
   );
 }
 
-/** The round back control at the top left of every screen that Today opens (the lesson's close button's twin). */
+/** The round back control at the top start (right, in Hebrew) of every screen that Today opens (the lesson's close button's twin). */
 export function BackLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link href={href} aria-label={label} className="press -ml-3 grid size-11 shrink-0 place-items-center rounded-full text-mute transition-colors hover:text-ink">
+    <Link href={href} aria-label={label} className="press -ms-3 grid size-11 shrink-0 place-items-center rounded-full text-mute transition-colors hover:text-ink">
       <IconBack className="size-[20px]" strokeWidth={1.8} />
     </Link>
   );
@@ -55,7 +57,7 @@ export function ScreenTop({ back, children, right }: { back?: { href: string; la
 }
 
 /** Ends with a full stop, launch-slide style, unless it already ends in punctuation. */
-const needsStop = (t: string) => !/[.!?…:]$/.test(t.trim());
+const needsStop = (t: string) => !/[.!?…:״"]$/.test(t.trim());
 
 /**
  * A statement: the text in its own span (so it reads and is found exactly as written) and the launch
@@ -120,14 +122,15 @@ export function Rail({
       className={`relative h-5 ${className}`}
     >
       <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/[0.12]" />
-      <span aria-hidden="true" className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${pct}%` }}>
+      {/* Fills from the start: right to left, as a Hebrew reader expects a meter to fill. */}
+      <span aria-hidden="true" className="absolute inset-y-0 start-0 overflow-hidden" style={{ width: `${pct}%` }}>
         <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full" style={{ background: light, boxShadow: `0 0 10px 1px ${light}` }} />
       </span>
       {pct > 0 && (
         <span
           aria-hidden="true"
-          className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white"
-          style={{ left: `${pct}%`, boxShadow: `0 0 10px 2px ${light}` }}
+          className="absolute top-1/2 size-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-white ltr:-translate-x-1/2"
+          style={{ insetInlineStart: `${pct}%`, boxShadow: `0 0 10px 2px ${light}` }}
         />
       )}
     </div>

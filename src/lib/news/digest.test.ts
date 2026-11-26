@@ -12,7 +12,7 @@ const items: FeedItem[] = Array.from({ length: 8 }, (_, i) => ({
   publishedAt: "2026-11-26T08:00:00.000Z",
   summary: `Summary ${i + 1}`,
 }));
-const ok = (itemId: string) => ({ itemId, what: `  What ${itemId}  `, why: ` Why ${itemId} `, tag: "AI" as const });
+const ok = (itemId: string) => ({ itemId, headline: `כותרת ${itemId}`, what: `  What ${itemId}  `, why: ` Why ${itemId} `, tag: "AI" as const });
 
 describe("buildDigest", () => {
   it("copies title, url and source from the feed and drops unknown and repeated ids", async () => {
@@ -20,7 +20,7 @@ describe("buildDigest", () => {
     const d = await buildDigest(ai, items);
     expect(d.stories.map((s) => s.url)).toEqual([items[0].url, items[1].url, items[2].url]);
     expect(d.stories[0]).toEqual({
-      title: "Title 1", url: "https://example.com/1", source: "Src 1", what: "What n1", why: "Why n1", tag: "AI",
+      title: "כותרת n1", url: "https://example.com/1", source: "Src 1", what: "What n1", why: "Why n1", tag: "AI",
     });
   });
 
@@ -43,7 +43,7 @@ describe("buildDigest", () => {
 
   it("throws 'not enough news' for fewer than 5 items, without calling the model", async () => {
     const ai = createFakeAi([]);
-    await expect(buildDigest(ai, items.slice(0, 4))).rejects.toThrow("not enough news");
+    await expect(buildDigest(ai, items.slice(0, 4))).rejects.toThrow("אין מספיק חדשות");
     expect(ai.calls).toHaveLength(0);
   });
 

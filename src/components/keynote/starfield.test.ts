@@ -80,13 +80,13 @@ describe("constellationShape", () => {
 });
 
 describe("words", () => {
-  it("counts in words up to twelve, then in digits", () => {
-    expect(countWord(5, "story", "stories")).toBe("Five stories");
-    expect(countWord(1, "idea", "ideas")).toBe("One idea");
-    expect(countWord(25, "quest", "quests")).toBe("25 quests");
+  it("writes one out and counts from two in digits (Hebrew number words carry gender)", () => {
+    expect(countWord(5, "כתבה אחת", "כתבות")).toBe("5 כתבות");
+    expect(countWord(1, "רעיון אחד", "רעיונות")).toBe("רעיון אחד");
+    expect(countWord(25, "משימה אחת", "משימות")).toBe("25 משימות");
   });
 
-  it("writes a long day", () => {
-    expect(longDay("2026-11-26")).toBe("Thursday 26 November");
+  it("writes a long day in Hebrew", () => {
+    expect(longDay("2026-11-26")).toBe("יום חמישי, 26 בנובמבר");
   });
 });

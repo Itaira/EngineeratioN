@@ -14,6 +14,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "communications/what-is-comms",
         title: "How a message crosses the air",
+        titleHe: "איך הודעה חוצה את האוויר",
         unit: 1,
         brief: "Tell the story of a bit leaving a phone and arriving intact, to show what the Communications track is about.",
         hebrewTerms: [],
@@ -22,6 +23,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "communications/shannon-limit",
         title: "Shannon's channel capacity",
+        titleHe: "קיבולת הערוץ של שנון",
         unit: 2,
         brief: "Present the famous formula that says how many bits per second a noisy channel can carry, and why no engineer can beat it.",
         hebrewTerms: [],
@@ -30,6 +32,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "communications/digital-modulation",
         title: "Digital modulation: QAM and friends",
+        titleHe: "אפנון ספרתי: QAM ומשפחתו",
         unit: 3,
         brief: "Show how bits become points on a constellation and why your Wi-Fi speed depends on signal quality.",
         hebrewTerms: [],
@@ -38,6 +41,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "communications/error-correction",
         title: "Error-correcting codes",
+        titleHe: "קודים לתיקון שגיאות",
         unit: 4,
         brief: "Explain how adding clever redundancy lets a scratched disc or deep-space probe still deliver clean data.",
         hebrewTerms: [],
@@ -46,6 +50,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "communications/multiple-access",
         title: "Sharing the spectrum",
+        titleHe: "חלוקת הספקטרום בין משתמשים",
         unit: 5,
         brief: "Cover how thousands of phones share one band through time, frequency and code division.",
         hebrewTerms: [],
@@ -54,6 +59,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "communications/comm-systems-today",
         title: "Where communications is used today",
+        titleHe: "איפה משתמשים בתקשורת היום",
         unit: 6,
         brief: "Survey 5G, satellite links and fibre, so the student sees where graduates of this track work.",
         hebrewTerms: [],
@@ -73,6 +79,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "signal-processing/what-is-dsp",
         title: "What signal processing does around you",
+        titleHe: "מה עיבוד אותות עושה סביבנו",
         unit: 1,
         brief: "Show that your phone call, photo and heart monitor all rely on the same toolbox.",
         hebrewTerms: [],
@@ -81,6 +88,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "signal-processing/fft-story",
         title: "The FFT, the algorithm that changed everything",
+        titleHe: "ה-FFT, האלגוריתם ששינה הכול",
         unit: 2,
         brief: "Tell how the fast Fourier transform turned an n squared cost into n log n and made digital audio and radar practical.",
         hebrewTerms: [],
@@ -89,6 +97,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "signal-processing/digital-filters",
         title: "Digital filters: FIR and IIR",
+        titleHe: "מסננים ספרתיים: FIR ו-IIR",
         unit: 3,
         brief: "Explain how a few multiply-and-add steps remove noise or shape sound.",
         hebrewTerms: [],
@@ -97,6 +106,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "signal-processing/statistical-sp",
         title: "Estimating in noise",
+        titleHe: "שערוך בנוכחות רעש",
         unit: 4,
         brief: "Present the idea of extracting a faint signal from noise with Wiener and Kalman filters.",
         hebrewTerms: [],
@@ -105,6 +115,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "signal-processing/music-audio",
         title: "Signal processing of music",
+        titleHe: "עיבוד אותות של מוזיקה",
         unit: 5,
         brief: "Show pitch detection, equalizers and autotune as playful uses of spectra.",
         hebrewTerms: [],
@@ -113,6 +124,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "signal-processing/image-radar-sp",
         title: "From images to radar",
+        titleHe: "מתמונות ועד מכ״ם",
         unit: 6,
         brief: "Survey how the same maths processes images, ultrasound and radar echoes.",
         hebrewTerms: [],
@@ -132,6 +144,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "control-track/what-is-control-track",
         title: "Control is everywhere",
+        titleHe: "בקרה נמצאת בכל מקום",
         unit: 1,
         brief: "Show thermostats, cruise control and drones as one idea, feedback, and what the advanced track adds.",
         hebrewTerms: [],
@@ -140,6 +153,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "control-track/modern-control",
         title: "Modern linear control",
+        titleHe: "בקרה לינארית מודרנית",
         unit: 2,
         brief: "Introduce state feedback and observers, which let you steer a system you cannot fully measure.",
         hebrewTerms: [],
@@ -148,6 +162,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "control-track/digital-control",
         title: "Digital control",
+        titleHe: "בקרה ספרתית",
         unit: 3,
         brief: "Explain how a computer samples and acts on a plant, and why sample rate matters for stability.",
         hebrewTerms: [],
@@ -156,6 +171,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "control-track/feedback-applications",
         title: "Applied feedback systems",
+        titleHe: "מערכות משוב ביישומים",
         unit: 4,
         brief: "Look at motors, power converters and servo loops where feedback design meets real hardware.",
         hebrewTerms: [],
@@ -164,6 +180,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "control-track/optimal-robust",
         title: "Optimal and robust control",
+        titleHe: "בקרה אופטימלית ובקרה עמידה",
         unit: 5,
         brief: "Present the famous idea that you can design for the worst uncertainty and prove it still works.",
         hebrewTerms: [],
@@ -172,6 +189,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "control-track/control-careers",
         title: "Where control engineers work",
+        titleHe: "איפה עובדים מהנדסי בקרה",
         unit: 6,
         brief: "Survey robotics, aerospace, automotive and semiconductor equipment as employers.",
         hebrewTerms: [],
@@ -191,6 +209,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "computers/what-is-computers-track",
         title: "From transistor to program",
+        titleHe: "מטרנזיסטור ועד תוכנה",
         unit: 1,
         brief: "Trace the layers between a line of code and electrons moving, to show the span of the Computers track.",
         hebrewTerms: [],
@@ -199,6 +218,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "computers/computer-architecture",
         title: "Computer architecture",
+        titleHe: "ארכיטקטורת מחשבים",
         unit: 2,
         brief: "Explain pipelines, caches and why a modern processor guesses the future.",
         hebrewTerms: [],
@@ -207,6 +227,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "computers/operating-systems",
         title: "Operating systems",
+        titleHe: "מערכות הפעלה",
         unit: 3,
         brief: "Show how an OS shares one processor among many programs and keeps them from hurting each other.",
         hebrewTerms: [],
@@ -215,6 +236,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "computers/vlsi-design",
         title: "Chip design with VLSI",
+        titleHe: "תכנון שבבים בטכנולוגיית VLSI",
         unit: 4,
         brief: "Describe how billions of transistors are designed with tools and abstraction.",
         hebrewTerms: [],
@@ -223,6 +245,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "computers/deep-learning-hw",
         title: "Deep learning and its hardware",
+        titleHe: "למידה עמוקה והחומרה שלה",
         unit: 5,
         brief: "Explain why neural networks drove the rise of GPUs and special accelerators.",
         hebrewTerms: [],
@@ -231,6 +254,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "computers/real-time-systems",
         title: "Real-time and embedded programming",
+        titleHe: "תכנות זמן אמת ותכנות משובץ",
         unit: 6,
         brief: "Show why some programs must answer within microseconds, as in a car brake controller.",
         hebrewTerms: [],
@@ -250,6 +274,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "power/what-is-power-track",
         title: "How electricity gets to the socket",
+        titleHe: "איך החשמל מגיע לשקע",
         unit: 1,
         brief: "Follow energy from a power station or solar field to a plug, the subject of the Power track.",
         hebrewTerms: [],
@@ -258,6 +283,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "power/energy-conversion",
         title: "Energy conversion",
+        titleHe: "המרת אנרגיה",
         unit: 2,
         brief: "Introduce transformers and generators as machines that turn one form of energy into another.",
         hebrewTerms: [],
@@ -266,6 +292,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "power/switched-converters",
         title: "High-frequency switched converters",
+        titleHe: "ממירי מיתוג בתדר גבוה",
         unit: 3,
         brief: "Explain how a phone charger changes voltage efficiently by switching at high speed.",
         hebrewTerms: [],
@@ -274,6 +301,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "power/motor-drives",
         title: "Electric motor drives",
+        titleHe: "הנעות של מנועים חשמליים",
         unit: 4,
         brief: "Show how an electric car controls torque with an inverter and a motor.",
         hebrewTerms: [],
@@ -282,6 +310,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "power/solar-pv",
         title: "Photovoltaic conversion",
+        titleHe: "המרה פוטו-וולטאית",
         unit: 5,
         brief: "Describe how a solar cell turns light into current and why Israel is a world leader in solar.",
         hebrewTerms: [],
@@ -290,6 +319,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "power/grid-economics",
         title: "The grid and the economics of energy",
+        titleHe: "רשת החשמל והכלכלה של האנרגיה",
         unit: 6,
         brief: "Cover installations, safety and the cost side of energy, which decide what actually gets built.",
         hebrewTerms: [],
@@ -309,6 +339,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electro-optics/what-is-electro-optics",
         title: "Engineering with light",
+        titleHe: "הנדסה עם אור",
         unit: 1,
         brief: "Show how light is used as a tool in cameras, lasers and fibre, the scope of Electro-optics.",
         hebrewTerms: [],
@@ -317,6 +348,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electro-optics/geometric-optics",
         title: "Lenses and imaging",
+        titleHe: "עדשות והדמיה",
         unit: 2,
         brief: "Explain how a lens forms an image and why camera phones need several of them.",
         hebrewTerms: [],
@@ -325,6 +357,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electro-optics/wave-optics",
         title: "Interference and diffraction",
+        titleHe: "התאבכות ועקיפה",
         unit: 3,
         brief: "Show that light is a wave with the double slit and the limit it puts on resolution.",
         hebrewTerms: [],
@@ -333,6 +366,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electro-optics/lasers",
         title: "Lasers",
+        titleHe: "לייזרים",
         unit: 4,
         brief: "Describe stimulated emission and the properties that make laser light special.",
         hebrewTerms: [],
@@ -341,6 +375,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electro-optics/detectors-sensors",
         title: "Photodetectors and image sensors",
+        titleHe: "גלאי אור וחיישני תמונה",
         unit: 5,
         brief: "Explain how photons become electrons in a camera sensor.",
         hebrewTerms: [],
@@ -349,6 +384,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electro-optics/optics-industry",
         title: "Where electro-optics is used",
+        titleHe: "איפה משתמשים באלקטרואופטיקה",
         unit: 6,
         brief: "Survey medical imaging, lidar, defence and fibre networks, big areas of Israeli industry.",
         hebrewTerms: [],
@@ -368,6 +404,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electromagnetics-radiation/what-is-radiation-track",
         title: "Fields that carry information and power",
+        titleHe: "שדות שנושאים מידע והספק",
         unit: 1,
         brief: "Introduce the track through the hidden fields in a phone, radar and microwave oven.",
         hebrewTerms: [],
@@ -376,6 +413,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electromagnetics-radiation/microwave-engineering",
         title: "Microwave engineering",
+        titleHe: "הנדסת מיקרוגל",
         unit: 2,
         brief: "Explain why design changes completely once wavelengths are comparable to the circuit.",
         hebrewTerms: [],
@@ -384,6 +422,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electromagnetics-radiation/antennas",
         title: "Antennas",
+        titleHe: "אנטנות",
         unit: 3,
         brief: "Show how antennas turn currents into waves and how arrays steer a beam without moving.",
         hebrewTerms: [],
@@ -392,6 +431,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electromagnetics-radiation/radar-basics",
         title: "Radar",
+        titleHe: "מכ״ם",
         unit: 4,
         brief: "Describe how echoes give range and speed and why radar is so central to defence and cars.",
         hebrewTerms: [],
@@ -400,6 +440,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electromagnetics-radiation/em-compatibility",
         title: "Electromagnetic compatibility",
+        titleHe: "תאימות אלקטרומגנטית",
         unit: 5,
         brief: "Present how devices avoid disturbing one another, a real-world problem that decides product launches.",
         hebrewTerms: [],
@@ -408,6 +449,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "electromagnetics-radiation/emag-careers",
         title: "Where the track leads",
+        titleHe: "לאן המסלול מוביל",
         unit: 6,
         brief: "Survey satellite communication, radar and 5G antenna design as career paths.",
         hebrewTerms: [],
@@ -427,6 +469,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "devices-nanoelectronics/what-is-nano-track",
         title: "The smallest switches ever built",
+        titleHe: "המתגים הקטנים ביותר שנבנו אי פעם",
         unit: 1,
         brief: "Introduce the track with the idea that a modern transistor is a few dozen atoms wide.",
         hebrewTerms: [],
@@ -435,6 +478,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "devices-nanoelectronics/moores-law",
         title: "Moore's law and what limits it",
+        titleHe: "חוק מור ומה מגביל אותו",
         unit: 2,
         brief: "Tell the story of shrinking transistors and where the physics now fights back.",
         hebrewTerms: [],
@@ -443,6 +487,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "devices-nanoelectronics/quantum-devices",
         title: "Quantum effects in devices",
+        titleHe: "אפקטים קוונטיים בהתקנים",
         unit: 3,
         brief: "Show how tunnelling and confinement become design tools in nanoscale devices.",
         hebrewTerms: [],
@@ -451,6 +496,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "devices-nanoelectronics/fabrication-flow",
         title: "How a chip is made",
+        titleHe: "איך מייצרים שבב",
         unit: 4,
         brief: "Describe lithography, deposition and etching as the cycle that builds a chip layer by layer.",
         hebrewTerms: [],
@@ -459,6 +505,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "devices-nanoelectronics/new-materials",
         title: "Beyond silicon",
+        titleHe: "מעבר לסיליקון",
         unit: 5,
         brief: "Present graphene, compound semiconductors and 2D materials as ways forward.",
         hebrewTerms: [],
@@ -467,6 +514,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "devices-nanoelectronics/memory-tech",
         title: "Memory technologies",
+        titleHe: "טכנולוגיות זיכרון",
         unit: 6,
         brief: "Compare flash, DRAM and emerging memories and why memory is a bottleneck.",
         hebrewTerms: [],
@@ -486,6 +534,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "analog-ic/what-is-analog-ic",
         title: "The analog heart of every chip",
+        titleHe: "הלב האנלוגי של כל שבב",
         unit: 1,
         brief: "Show that every digital chip still needs analog blocks for power, clocks and the real world.",
         hebrewTerms: [],
@@ -494,6 +543,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "analog-ic/ic-amplifier-design",
         title: "Designing an amplifier on silicon",
+        titleHe: "תכנון מגבר על סיליקון",
         unit: 2,
         brief: "Explain how transistors are sized and combined inside an integrated amplifier.",
         hebrewTerms: [],
@@ -502,6 +552,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "analog-ic/bandgap-references",
         title: "Voltage references",
+        titleHe: "מקורות מתח ייחוס",
         unit: 3,
         brief: "Describe the bandgap reference, a circuit whose output does not move with temperature.",
         hebrewTerms: [],
@@ -510,6 +561,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "analog-ic/data-converters",
         title: "Data converters",
+        titleHe: "ממירי נתונים",
         unit: 4,
         brief: "Show how ADCs and DACs link digital chips to sensors and speakers.",
         hebrewTerms: [],
@@ -518,6 +570,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "analog-ic/ic-matching-noise",
         title: "Matching, noise and layout",
+        titleHe: "התאמה, רעש ופריסה",
         unit: 5,
         brief: "Explain why chip layout matters as much as the schematic.",
         hebrewTerms: [],
@@ -526,6 +579,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "analog-ic/analog-ic-industry",
         title: "Where analog IC design is done",
+        titleHe: "איפה מתכננים מעגלים משולבים אנלוגיים",
         unit: 6,
         brief: "Survey the Israeli and global analog and mixed-signal industry.",
         hebrewTerms: [],
@@ -545,6 +599,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "space-systems/what-is-space-systems",
         title: "Engineering a spacecraft as one system",
+        titleHe: "הנדסת חללית כמערכת אחת",
         unit: 1,
         brief: "Show how a satellite brings together power, comms, control and thermal design.",
         hebrewTerms: [],
@@ -553,6 +608,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "space-systems/orbits",
         title: "Orbits and mission design",
+        titleHe: "מסלולים ותכנון משימה",
         unit: 2,
         brief: "Explain how orbit choice decides what a satellite can see and how often.",
         hebrewTerms: [],
@@ -561,6 +617,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "space-systems/satellite-comms",
         title: "Satellite communication links",
+        titleHe: "קישורי תקשורת בלוויינים",
         unit: 3,
         brief: "Work through a link budget, the accounting of how much signal survives the trip.",
         hebrewTerms: [],
@@ -569,6 +626,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "space-systems/power-thermal",
         title: "Power and thermal design in space",
+        titleHe: "תכנון חשמלי ותרמי בחלל",
         unit: 4,
         brief: "Describe solar panels, batteries and radiators in a place without air.",
         hebrewTerms: [],
@@ -577,6 +635,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "space-systems/attitude-control",
         title: "Attitude control",
+        titleHe: "בקרת אוריינטציה",
         unit: 5,
         brief: "Show how a satellite points itself with wheels and magnetic torquers.",
         hebrewTerms: [],
@@ -585,6 +644,7 @@ export const TRACK_COURSES: Course[] = [
       {
         id: "space-systems/space-industry",
         title: "The space industry in Israel and beyond",
+        titleHe: "תעשיית החלל בישראל ובעולם",
         unit: 6,
         brief: "Survey small satellites and the opportunities they open for graduates.",
         hebrewTerms: [],

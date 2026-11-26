@@ -218,3 +218,31 @@ Against the production build on port 4102, signed in with the sample drop.
 **Files changed.** `src/app/globals.css` (slider focus halo, unlit star, capture sweep), `src/app/(app)/settings/page.tsx`, `src/app/(app)/archive/page.tsx`, `src/app/(app)/signal/[date]/page.tsx`, `src/components/TabBar.tsx`, `src/components/TodayView.tsx`, `src/components/today/{Stats,SparkHero,Chapter}.tsx`, `src/components/cards/{CardPlayer,CardView,QuizCard,FormulaStage}.tsx`, `src/components/AskBox.tsx`, `src/components/visuals/Plot.tsx`, `src/components/widgets/{parts,Slider,FourierSeries}.tsx` and the seven other widgets (`Trace`), `src/components/{MapView,QuestList,IdeaEditor,FounderProblem,SettingsView,MorningNotification}.tsx`, `src/components/keynote/{geometry,objects,starfield}.ts`, new `src/components/keynote/Filament.tsx` and `geometry.test.ts`, the three tests above, and a comment in `scripts/preview-shots.ts`.
 
 **Still open.** The answered quiz at 320×640 continues below the card's fold (now a little more, at 18px); it scrolls, with no fade to say so (known gap 4). The widget's slider at 320×640 also sits just below the fold of its card and scrolls into view. The big figures (Map, Quests, Ideas) use Geist Mono like Today's stats, so a lone zero shows the slashed zero.
+
+## Hebrew interface pass (2026-11-26)
+
+Part 2 of the [Hebrew brief](hebrew-brief.md): the whole interface in Hebrew, right to left ([design system](design-system.md#hebrew-right-to-left), [fonts](fonts.md)). Run against the production build on port 4104 with the Hebrew sample drop (`npm run seed`). The harnesses (Puppeteer, axe-core 4.14.1 with the same tags as section 3) were kept outside the repository, as before; their selectors were updated for Hebrew names (`aria-roledescription="כרטיס"`) and the reversed keys.
+
+| Check | Result |
+|---|---|
+| `npm test` / `tsc --noEmit` / `lint` / `build` | 820 tests pass; clean; clean; no warnings |
+| axe, every screen and lesson state at 390 and 1280 | **0 violations, 0 nodes** across 42 checks |
+| Horizontal overflow and clipped or off-viewport text, 14 screens and every lesson card × 320, 375, 768, 1280, 1920 | none (140 views) |
+| `scripts/preview-shots.ts 4104 preview` | "No console errors, page errors or horizontal overflow"; keyboard walkthrough 14 of 14 with the reversed arrows (Left forward, Right back, Right on the first card stays), every focus stop with a visible ring; the legacy English lesson plays left to right |
+| `scripts/launch-check.ts` | the launch lands on a normal and a 1.2s connection |
+| Today's first screen, 320×640 to 414×896 | the stats and their line end above the Start pill on every size |
+| Console | only the 404 document of the not-found page, which is expected |
+| Request hosts | `localhost:4104` and `data:` only |
+
+**Found and fixed during the pass.**
+
+- **The page slid sideways in RTL.** `overflow-x: clip` on `<body>` is handed to the viewport, where it becomes `hidden`: still scrollable by script, scroll anchoring and `scrollIntoView`. In LTR the spill (glows, the Quests capture sweep) is on the left, where a viewport cannot scroll; in RTL the left is the scrollable side, so Quests opened shifted by up to 438px and crept back as the sweep ran. The clip now sits on a wrapper inside `<body>` (`.page-clip`); the page's scroll width stays 390 throughout.
+- **`dir="auto"` picked the wrong side** for a Hebrew sentence that starts with a Latin name ("Python למהנדסים: NumPy…", "Intel מכריזה…"). Content blocks now take `dir={dirOf(text)}`, which counts Hebrew against Latin words; inside lesson cards blocks inherit the card area's direction.
+- **The SVG chart labels** inherited RTL `text-anchor`; one `svg { direction: ltr }` fixes every chart and plot. Inside those LTR drawings a Hebrew axis label ("זמן אחרי מדרגה של 1 V", "אנרגיה (eV, סקלה לוגריתמית)") came out in the wrong word order, so each axis label's `<text>` now carries `direction={dirOf(label)}`.
+- **Leftover English** found by the search: "v out", "|I| / peak" and the compare badge "vs" became "מתח מוצא (V)", "|I| ביחס לשיא" and "מול".
+- **A stale Turbopack cache** once built the old CSS; final builds were made from a clean `.next`.
+- Smaller: the slider value ("יחידה 2") reads right to left (`dir="auto"`, still LTR for "1 kΩ"); "Copy all" no longer wraps at 320; "AI-written" is a Hebrew sans label that stays RTL on an English card; the headline's size follows the height on short phones so the object keeps its room.
+
+**English left on purpose** (searched on every rendered screen, accessible names, placeholders and titles included): the brand *Engineeration*; *AI* as an acronym ("נכתב ב-AI", headlines); the English gloss after a Hebrew term (*Fourier series*); each course's English name as a quiet line under its Hebrew one on the Map; tool and product names in quests (Git, GitHub, LTspice, KiCad, FPGA, Verilog, UART, MATLAB, Python, NumPy, Matplotlib, Linux, Arduino, STM32, ESP32, LaTeX, PID, Wi-Fi); the news source name (*Sample Wire* in the sample); the keypad's letter legends (ABC … WXYZ, as on any phone keypad); units and symbols in widgets (Hz, kHz, ms, nm, eV, dB, Re, Im, fc, RC, RLC) and the term *aliasing* in its widget's title; and the widget ids shown only in the development gallery.
+
+**Known gaps.** Hebrew generation itself is untried until the first real build (no API key), so the step-through, glosses and RTL layout have been seen on the translated sample drop only; real model text may bring longer Latin runs or punctuation the sample does not have. No real phone yet: the swipe direction and the mirrored switch were checked with emulated touch and scripts, not by hand. The Hebrew face is preloaded on every page, which adds one font file to the first load.

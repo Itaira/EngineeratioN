@@ -29,7 +29,7 @@ async function run(latency: number, label: string) {
     const cdp = await page.createCDPSession();
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput: -1, uploadThroughput: -1 });
   }
-  await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>("a")].find((a) => (a.textContent ?? "").startsWith("Start"))?.click());
+  await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>("a")].find((a) => (a.textContent ?? "").includes("מתחילים"))?.click());
   const t0 = Date.now();
   for (const t of [80, 300, 600, 1000, 1600, 2400, 3400]) {
     await wait(t - (Date.now() - t0));

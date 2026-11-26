@@ -1,4 +1,5 @@
 import type { Visual } from "@/lib/content/schema";
+import { he } from "@/i18n/he";
 import { Bidi } from "../cards/Bidi";
 
 type BlocksVisual = Extract<Visual, { kind: "blocks" }>;
@@ -12,11 +13,11 @@ function Arrow({ label, down }: { label: string | null; down: boolean }) {
       aria-hidden={label ? undefined : true}
       className={`flex shrink-0 items-center justify-center gap-1 ${down ? "h-10 flex-row" : "w-9 flex-col"}`}
     >
-      <svg viewBox="0 0 24 12" className={`w-6 text-[var(--accent)] drop-shadow-[0_0_4px_var(--accent)] ${down ? "rotate-90" : ""}`} aria-hidden="true">
+      <svg viewBox="0 0 24 12" className={`w-6 text-[var(--accent)] drop-shadow-[0_0_4px_var(--accent)] ${down ? "rotate-90" : "rtl:-scale-x-100"}`} aria-hidden="true">
         <path d="M1 6h19M15 1.5L21 6l-6 4.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       {label && (
-        <span dir="auto" className="text-center font-mono text-[10px] leading-tight tracking-tight text-mute">
+        <span className="text-center font-mono text-[10px] leading-tight tracking-tight text-mute">
           <Bidi text={label} />
         </span>
       )}
@@ -24,7 +25,10 @@ function Arrow({ label, down }: { label: string | null; down: boolean }) {
   );
 }
 
-/** A block diagram: nodes in order with arrows between neighbours; any other edge is listed underneath. */
+/**
+ * A block diagram: nodes in order with arrows between neighbours; any other edge is listed underneath.
+ * Across, the chain runs in the reading direction (right to left in Hebrew) and its arrows point that way.
+ */
 export function Blocks({ nodes, edges }: Pick<BlocksVisual, "nodes" | "edges">) {
   const down = nodes.length > MAX_ACROSS;
   const label = (id: string) => nodes.find((n) => n.id === id)?.label ?? id;
@@ -41,7 +45,6 @@ export function Blocks({ nodes, edges }: Pick<BlocksVisual, "nodes" | "edges">) 
             i > 0 && <Arrow key={`a-${node.id}`} label={edge?.label ?? null} down={down} />,
             <li
               key={node.id}
-              dir="auto"
               className={`grid min-w-0 place-items-center rounded-2xl bg-white/[0.05] px-2 py-3 text-center text-[13px] leading-snug font-medium break-words shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_24px_-10px_var(--accent)] ${down ? "" : "flex-1"}`}
             >
               <Bidi text={node.label} />
@@ -52,8 +55,9 @@ export function Blocks({ nodes, edges }: Pick<BlocksVisual, "nodes" | "edges">) 
       {others.length > 0 && (
         <ul className="mt-4 space-y-1 text-sm text-mute">
           {others.map((e, i) => (
-            <li key={i} dir="auto">
-              <Bidi text={label(e.from)} /> → <Bidi text={label(e.to)} />
+            <li key={i}>
+              <Bidi text={label(e.from)} /> <span aria-hidden="true">←</span>
+              <span className="sr-only">{he.widget.to}</span> <Bidi text={label(e.to)} />
               {e.label && (
                 <>
                   : <Bidi text={e.label} />

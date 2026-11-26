@@ -5,14 +5,15 @@ import { fixed, sig } from "@/lib/widgets/format";
 import { rectConvolution } from "@/lib/widgets/math";
 import type { ParamSpec } from "@/lib/widgets/registry";
 import { Slider } from "./Slider";
-import { Chart, Controls, ParamSlider, Readout, Trace, faintTrace, linspace, toPoints, type Tick, type WidgetProps } from "./parts";
+import { he } from "@/i18n/he";
+import { Chart, Controls, Ltr, ParamSlider, Readout, Trace, faintTrace, linspace, toPoints, type Tick, type WidgetProps } from "./parts";
 
 const X: [number, number] = [-4, 4];
 const X_TICKS: Tick[] = [-4, -2, 0, 2, 4].map((at) => ({ at, label: at < 0 ? `−${-at}` : String(at) }));
 const TS = linspace(X[0], X[1], 320);
 
 /** The scrubber for the shift. Local to the widget: it is not a lesson parameter. */
-const SHIFT: ParamSpec = { label: "Shift t", min: -3.5, max: 3.5, default: -0.8, step: 0.05, unit: "" };
+const SHIFT: ParamSpec = { label: he.widgets.shift, min: -3.5, max: 3.5, default: -0.8, step: 0.05, unit: "" };
 
 const rect = (center: number, width: number, height = 1): [number, number][] => [
   [center - width / 2, 0],
@@ -36,7 +37,7 @@ export function Convolution(props: WidgetProps) {
 
   return (
     <>
-      <Chart label={`Pulse A of width ${sig(a)} and pulse B of width ${sig(b)} shifted to t = ${fixed(t, 2)}`} height={118} x={X} y={[0, 1.35]} xTicks={X_TICKS} xLabel="τ">
+      <Chart label={he.widgets.convolutionChart(sig(a), sig(b), fixed(t, 2))} height={118} x={X} y={[0, 1.35]} xTicks={X_TICKS} xLabel="τ">
         {(s) => (
           <>
             {area > 0 && <rect x={s.sx(lo)} y={s.sy(1)} width={s.sx(lo + area) - s.sx(lo)} height={s.sy(0) - s.sy(1)} fill="var(--accent)" fillOpacity="0.35" />}
@@ -53,7 +54,7 @@ export function Convolution(props: WidgetProps) {
       </Chart>
       <div className="mt-1">
         <Chart
-          label={`The output so far: overlap area ${sig(area)} at t = ${fixed(t, 2)}`}
+          label={he.widgets.convolutionOut(sig(area), fixed(t, 2))}
           height={124}
           x={X}
           y={[0, yMax]}
@@ -76,7 +77,7 @@ export function Convolution(props: WidgetProps) {
         </Chart>
       </div>
       <Readout>
-        Overlap area {sig(area)} at t = {fixed(t, 2)}
+        {he.widgets.overlap} <Ltr>{sig(area)}</Ltr> {he.widgets.at}<Ltr>{`t = ${fixed(t, 2)}`}</Ltr>
       </Readout>
       <Controls>
         <Slider spec={SHIFT} value={t} onChange={setT} />

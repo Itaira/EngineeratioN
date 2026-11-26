@@ -18,16 +18,16 @@ async function tap(user: ReturnType<typeof userEvent.setup>, digits: string) {
 
 beforeEach(() => {
   login.mockReset();
-  login.mockResolvedValue({ error: "Wrong passcode." });
+  login.mockResolvedValue({ error: "קוד שגוי." });
 });
 
 describe("PasscodePad", () => {
   it("shows one dot per digit and fills them as digits are tapped", async () => {
     const user = userEvent.setup();
     render(<PasscodePad length={6} />);
-    expect(screen.getByRole("status")).toHaveAccessibleName("0 of 6 digits entered");
+    expect(screen.getByRole("status")).toHaveAccessibleName("0 מתוך 6 ספרות הוזנו");
     await tap(user, "12");
-    expect(screen.getByRole("status")).toHaveAccessibleName("2 of 6 digits entered");
+    expect(screen.getByRole("status")).toHaveAccessibleName("2 מתוך 6 ספרות הוזנו");
     expect(login).not.toHaveBeenCalled();
   });
 
@@ -49,12 +49,12 @@ describe("PasscodePad", () => {
     expect(sentPasscode(0)).toBe("1234");
   });
 
-  it("Delete removes the last digit", async () => {
+  it("מחיקה (Delete) removes the last digit", async () => {
     const user = userEvent.setup();
     render(<PasscodePad length={4} />);
     await tap(user, "129");
-    await user.click(screen.getByRole("button", { name: "Delete" }));
-    expect(screen.getByRole("status")).toHaveAccessibleName("2 of 4 digits entered");
+    await user.click(screen.getByRole("button", { name: "מחיקה" }));
+    expect(screen.getByRole("status")).toHaveAccessibleName("2 מתוך 4 ספרות הוזנו");
     await tap(user, "34");
     await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
     expect(sentPasscode(0)).toBe("1234");
@@ -64,8 +64,8 @@ describe("PasscodePad", () => {
     const user = userEvent.setup();
     render(<PasscodePad length={4} />);
     await tap(user, "1111");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Wrong passcode.");
-    expect(screen.getByRole("status")).toHaveAccessibleName("0 of 4 digits entered");
+    expect(await screen.findByRole("alert")).toHaveTextContent("קוד שגוי.");
+    expect(screen.getByRole("status")).toHaveAccessibleName("0 מתוך 4 ספרות הוזנו");
     expect(screen.getByRole("status")).toHaveClass("passcode-shake");
 
     await tap(user, "2");
@@ -87,20 +87,30 @@ describe("PasscodePad", () => {
     const user = userEvent.setup();
     render(<PasscodePad length={4} />);
     await user.keyboard("a{Meta>}1{/Meta}b");
-    expect(screen.getByRole("status")).toHaveAccessibleName("0 of 4 digits entered");
+    expect(screen.getByRole("status")).toHaveAccessibleName("0 מתוך 4 ספרות הוזנו");
+  });
+});
+
+describe("keypad layout", () => {
+  it("keeps the keypad left to right (a keypad is not mirrored): 1 2 3 on the top row from the left", () => {
+    render(<PasscodePad length={6} />);
+    const one = screen.getByRole("button", { name: "1" });
+    const grid = one.closest("[dir]")!;
+    expect(grid).toHaveAttribute("dir", "ltr");
+    expect([...grid.querySelectorAll("button")].slice(0, 3).map((b) => b.textContent?.[0])).toEqual(["1", "2", "3"]);
   });
 });
 
 describe("LoginForm", () => {
   it("shows the number pad when given a length", () => {
     render(<LoginForm keypadLength={6} />);
-    expect(screen.getByText("Enter Passcode")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Passcode")).not.toBeInTheDocument();
+    expect(screen.getByText("הזינו קוד גישה")).toBeInTheDocument();
+    expect(screen.queryByLabelText("קוד גישה")).not.toBeInTheDocument();
   });
 
   it("shows the text field when the passcode is not all digits", () => {
     render(<LoginForm keypadLength={null} />);
-    expect(screen.getByLabelText("Passcode")).toBeInTheDocument();
-    expect(screen.queryByText("Enter Passcode")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("קוד גישה")).toBeInTheDocument();
+    expect(screen.queryByText("הזינו קוד גישה")).not.toBeInTheDocument();
   });
 });

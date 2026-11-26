@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { he } from "@/i18n/he";
 import type { Course, Topic } from "@/lib/curriculum/types";
 import type { Progress } from "@/lib/progress/types";
 import { IconChevronDown, IconClose, Spinner } from "./keynote/icons";
@@ -12,7 +13,7 @@ import { accentStyle } from "./sections";
 
 /** What the Map reads of a course; a full `Course` fits. The page sends only these fields to the client. */
 export type MapCourse = Pick<Course, "id" | "name" | "nameHe" | "kind" | "term"> & { topics: MapTopic[] };
-type MapTopic = Pick<Topic, "id" | "title" | "unit">;
+type MapTopic = Pick<Topic, "id" | "title" | "titleHe" | "unit">;
 
 type MapViewProps = {
   courses: MapCourse[];
@@ -45,11 +46,11 @@ export function mapGroups(courses: MapCourse[], currentCourseIds: string[]): Map
   const highest = terms.length > 0 ? Math.max(...terms) : 0;
   const rest = courses.filter((c) => !current.has(c.id));
   return [
-    { key: "now", name: "This semester", accent: MAP_LIGHT, courses: courses.filter((c) => current.has(c.id)) },
-    { key: "past", name: "Year 1", accent: MAP_LIGHT, courses: rest.filter((c) => c.kind === "mandatory" && (c.term ?? 0) < highest) },
-    { key: "next", name: "Coming up", accent: MAP_LIGHT, courses: rest.filter((c) => c.kind === "mandatory" && (c.term ?? 0) >= highest) },
-    { key: "tracks", name: "Tracks", accent: MAP_LIGHT, courses: rest.filter((c) => c.kind === "track") },
-    { key: "extras", name: "Industry skills", accent: MAP_LIGHT, courses: rest.filter((c) => c.kind === "extra") },
+    { key: "now", name: he.map.groups.now, accent: MAP_LIGHT, courses: courses.filter((c) => current.has(c.id)) },
+    { key: "past", name: he.map.groups.past, accent: MAP_LIGHT, courses: rest.filter((c) => c.kind === "mandatory" && (c.term ?? 0) < highest) },
+    { key: "next", name: he.map.groups.next, accent: MAP_LIGHT, courses: rest.filter((c) => c.kind === "mandatory" && (c.term ?? 0) >= highest) },
+    { key: "tracks", name: he.map.groups.tracks, accent: MAP_LIGHT, courses: rest.filter((c) => c.kind === "track") },
+    { key: "extras", name: he.map.groups.extras, accent: MAP_LIGHT, courses: rest.filter((c) => c.kind === "extra") },
   ];
 }
 
@@ -60,12 +61,7 @@ function stateOf(topicId: string, topics: Progress["topics"], requested: string 
   return topicId === requested ? "requested" : "dim";
 }
 
-const STATE_TEXT: Record<NodeState, string> = {
-  lit: "lit",
-  half: "started",
-  requested: "requested for your next Spark",
-  dim: "not lit yet",
-};
+const STATE_TEXT: Record<NodeState, string> = he.map.state;
 
 const doneCount = (course: MapCourse, topics: Progress["topics"]) => course.topics.filter((t) => topics[t.id]?.done).length;
 
@@ -87,7 +83,8 @@ function linkTone(a: NodeState, b: NodeState): "lit" | "half" | "dark" {
 }
 
 /**
- * One course as a constellation: its topics in teaching order as a path through 44px tap cells, in a
+ * One course as a constellation: its topics in teaching order as a path through 44px tap cells,
+ * starting at the right (the grid runs in the page's direction, and the drawing is mirrored to match), in a
  * shape of its own (`constellationShape`, seeded by the course id), each star nudged off its cell's
  * centre and joined to the next by a line of light. Lit and started stars open their lesson; any other
  * opens the sheet.
@@ -108,18 +105,20 @@ function Constellation({
   const states = course.topics.map((t) => stateOf(t.id, topics, requested));
   const shape = useMemo(() => constellationShape(course.id, total, COLUMNS), [course.id, total]);
   const rows = shape.rows;
-  const points = shape.stars.map((s) => ({ x: s.col + 0.5 + s.fx, y: s.row + 0.5 + s.dy / 44 }));
+  // Mirrored for right to left: column 0 is the rightmost cell, and a star's nudge flips with it.
+  const points = shape.stars.map((s) => ({ x: COLUMNS - (s.col + 0.5 + s.fx), y: s.row + 0.5 + s.dy / 44 }));
 
   return (
-    <section aria-label={course.name} className="py-5">
+    <section aria-label={course.nameHe} className="py-5">
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-[17px] leading-tight font-semibold tracking-[-0.02em]">{course.name}</h3>
-          <p dir="rtl" lang="he" className="mt-1 text-left text-[13px] leading-snug text-mute">
-            {course.nameHe}
+          <h3 className="text-[18px] leading-tight font-bold">{course.nameHe}</h3>
+          {/* The English name, as on papers and datasheets: a quiet left-to-right island under it. */}
+          <p dir="ltr" lang="en" className="mt-1 text-end text-[13px] leading-snug text-mute">
+            {course.name}
           </p>
         </div>
-        <span className={`shrink-0 pb-0.5 font-mono text-[12px] tracking-tight tabular-nums ${done > 0 ? "text-[var(--accent)]" : "text-mute"}`}>{`${done} / ${total}`}</span>
+        <span dir="ltr" className={`shrink-0 pb-0.5 font-mono text-[12px] tracking-tight tabular-nums ${done > 0 ? "text-[var(--accent)]" : "text-mute"}`}>{`${done} / ${total}`}</span>
       </div>
       <ol className="relative mt-2 grid" style={{ gridTemplateColumns: `repeat(${COLUMNS}, minmax(44px, 1fr))`, gridTemplateRows: `repeat(${rows}, 44px)` }}>
         <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible" viewBox={`0 0 ${COLUMNS} ${rows}`} preserveAspectRatio="none">
@@ -145,23 +144,23 @@ function Constellation({
         {course.topics.map((topic, i) => {
           const state = states[i];
           const { row, col, fx, dy } = shape.stars[i];
-          const label = `${topic.title}, ${STATE_TEXT[state]}`;
+          const label = `${topic.titleHe}, ${STATE_TEXT[state]}`;
           const served = topics[topic.id];
           // The whole cell is the target (at least 44px each way); the star sits where its shape puts it.
           const cell = "press relative z-10 block h-11 w-full rounded-full outline-offset-0";
           const star = (
-            <span aria-hidden="true" className="absolute grid size-4 -translate-1/2 place-items-center" style={{ left: `${(0.5 + fx) * 100}%`, top: `calc(50% + ${dy}px)` }}>
+            <span aria-hidden="true" className="absolute grid size-4 -translate-1/2 place-items-center" style={{ left: `${(0.5 - fx) * 100}%`, top: `calc(50% + ${dy}px)` }}>
               <Star state={state} />
             </span>
           );
           return (
             <li key={topic.id} className="relative h-11" style={{ gridRow: row + 1, gridColumn: col + 1 }}>
               {served ? (
-                <Link href={`/lesson/${served.dropDate}/spark`} aria-label={label} title={topic.title} data-state={state} className={cell}>
+                <Link href={`/lesson/${served.dropDate}/spark`} aria-label={label} title={topic.titleHe} data-state={state} className={cell}>
                   {star}
                 </Link>
               ) : (
-                <button type="button" aria-label={label} title={topic.title} data-state={state} onClick={(e) => onPick(topic, course, e.currentTarget)} className={`${cell} map-star-target`}>
+                <button type="button" aria-label={label} title={topic.titleHe} data-state={state} onClick={(e) => onPick(topic, course, e.currentTarget)} className={`${cell} map-star-target`}>
                   {star}
                 </button>
               )}
@@ -197,22 +196,18 @@ function Group({
     <div style={accentStyle(group.accent)} className="shadow-[inset_0_1px_0_rgb(255_255_255/0.07)]">
       {/* The toggle is the group's heading, so the course names inside (h3) sit under an h2. */}
       <h2>
-        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((o) => !o)} className="press group flex w-full items-center gap-4 py-5 text-left">
+        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((o) => !o)} className="press group flex w-full items-center gap-4 py-5 text-start">
         <span aria-hidden="true" className="relative grid size-3 shrink-0 place-items-center">
           <span className="size-2 rounded-full bg-[var(--accent)] shadow-[0_0_10px_2px_var(--accent)]" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-3">
-            <span className="text-[24px] leading-none font-semibold tracking-[-0.035em]">{group.name}</span>
-            <span className="shrink-0 font-mono text-[12px] tracking-tight text-mute tabular-nums">
-              {lit} of {total} lit
-            </span>
+            <span className="text-[25px] leading-[1.05] font-bold tracking-[-0.012em]">{group.name}</span>
+            <span className="shrink-0 text-[12px] text-mute tabular-nums">{he.map.groupLit(lit, total)}</span>
           </span>
-          <span className="mt-2 block text-[13px] text-mute">
-            {group.courses.length} {group.courses.length === 1 ? "course" : "courses"}
-          </span>
+          <span className="mt-2 block text-[13px] text-mute">{he.map.courses(group.courses.length)}</span>
           <span aria-hidden="true" className="relative mt-3 block h-[3px] overflow-hidden rounded-full bg-white/[0.08]">
-            <span className="absolute inset-y-0 left-0 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" style={{ width: `${pct}%` }} />
+            <span className="absolute inset-y-0 start-0 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" style={{ width: `${pct}%` }} />
           </span>
         </span>
         <IconChevronDown className={`size-5 shrink-0 text-mute transition-transform duration-300 group-hover:text-ink motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
@@ -314,7 +309,7 @@ function Sheet({
   const dialogRef = useRef<HTMLDivElement>(null);
   const isRequested = requested === topic.id;
   const other = requested && !isRequested ? requested : null;
-  const otherTitle = other ? course.topics.find((t) => t.id === other)?.title : undefined;
+  const otherTitle = other ? course.topics.find((t) => t.id === other)?.titleHe : undefined;
   const position = course.topics.indexOf(topic) + 1;
 
   // The latest onClose, so the focus and Escape effect below runs once per opening, not on every render.
@@ -369,19 +364,20 @@ function Sheet({
         <div className="relative flex items-start justify-between gap-3">
           <div className="min-w-0 pt-2">
             <p className="eyebrow">
-              <span className="text-ink">{course.name}</span>
+              <span className="text-ink">{course.nameHe}</span>
             </p>
-            <p className="mt-1.5 font-mono text-[12px] tracking-tight text-mute">
-              Unit {topic.unit} · topic {position} of {course.topics.length}
-            </p>
+            <p className="mt-1.5 text-[12px] text-mute">{he.map.unitOf(topic.unit, position, course.topics.length)}</p>
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="press -mr-3 grid size-11 shrink-0 place-items-center rounded-full text-mute hover:text-ink">
+          <button ref={closeRef} type="button" onClick={onClose} aria-label={he.common.close} className="press -me-3 grid size-11 shrink-0 place-items-center rounded-full text-mute hover:text-ink">
             <IconClose className="size-[18px]" strokeWidth={1.8} />
           </button>
         </div>
-        <h2 id="map-sheet-title" className="relative mt-4 text-[30px] leading-[1.02] font-bold tracking-[-0.04em] text-balance">
-          {topic.title}
+        <h2 id="map-sheet-title" className="relative mt-4 text-[31px] leading-[1.1] font-extrabold tracking-[-0.015em] text-balance">
+          {topic.titleHe}
         </h2>
+        <p dir="ltr" lang="en" className="relative mt-1.5 text-end text-[14px] text-mute">
+          {topic.title}
+        </p>
 
         {isRequested ? (
           <p role="status" className="relative mt-6 flex items-center gap-3.5 text-[17px] leading-snug">
@@ -389,23 +385,23 @@ function Sheet({
               <span className="map-star map-star-requested" />
             </span>
             <span>
-              Requested. <span className="tone-quiet">It will be your next Spark.</span>
+              {he.map.requestedLead} <span className="tone-quiet">{he.map.requestedQuiet}</span>
             </span>
           </p>
         ) : (
           <>
             <p className="relative mt-3 text-[17px] leading-snug text-mute">
-              Not lit yet. <span className="text-ink">Want it as your next Spark?</span>
+              {he.map.notLitLead} <span className="text-ink">{he.map.notLitAsk}</span>
             </p>
-            {otherTitle && <p className="relative mt-2 text-[14px] text-mute">This replaces your request for “{otherTitle}”.</p>}
-            {other && !otherTitle && <p className="relative mt-2 text-[14px] text-mute">This replaces the topic you requested before.</p>}
+            {otherTitle && <p className="relative mt-2 text-[14px] text-mute">{he.map.replaces(otherTitle)}</p>}
+            {other && !otherTitle && <p className="relative mt-2 text-[14px] text-mute">{he.map.replacesUnknown}</p>}
             <button type="button" onClick={onRequest} disabled={status === "sending"} className={`${PILL_INK} relative mt-7 w-full`}>
               {status === "sending" && <Spinner />}
-              Teach me this tomorrow
+              {he.map.request}
             </button>
             {status === "failed" && (
               <p role="alert" className="relative mt-3 text-[14px] text-wrong">
-                Couldn&apos;t request it. Try again.
+                {he.map.requestFailed}
               </p>
             )}
           </>
@@ -455,37 +451,33 @@ export function MapView({ courses, topics, currentCourseIds, requestedTopicId = 
     <div className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start lg:gap-x-20">
       <header className="lg:sticky lg:top-10" style={accentStyle("var(--color-spark)")}>
         <ScreenTop>
-          <span className="text-ink">Map</span> · Your degree
+          <span className="text-ink">{he.map.screen}</span> · {he.map.eyebrow}
         </ScreenTop>
-        <h1 className="sr-only">Map</h1>
+        <h1 className="sr-only">{he.map.screen}</h1>
         <div className="mt-5 flex items-end gap-4">
-          <p aria-hidden="true" className="text-[clamp(76px,23vw,104px)] leading-[0.8] font-medium tracking-[-0.05em] text-ink">
+          <p aria-hidden="true" dir="ltr" className="text-[clamp(76px,23vw,104px)] leading-[0.8] font-medium tracking-[-0.05em] text-ink">
             {lit > 0 ? <RollingNumber value={lit} pad={1} delay={0.2} /> : <span className="font-mono tabular-nums">0</span>}
           </p>
-          <p aria-hidden="true" className="pb-1 text-[20px] leading-[1.05] font-semibold tracking-[-0.03em]">
-            of {total}
+          <p aria-hidden="true" className="pb-1 text-[21px] leading-[1.1] font-bold">
+            {he.map.of(total)}
             <br />
-            <span className="text-mute">lit</span>
+            <span className="text-mute">{he.map.lit}</span>
           </p>
-          <p className="sr-only">{`${lit} of ${total} topics lit`}</p>
+          <p className="sr-only">{he.map.litSpoken(lit, total)}</p>
         </div>
         <p className="mt-4 max-w-[30ch] text-[15px] leading-snug text-mute">
-          {lit === 0 && started === 0
-            ? "Every star is a topic of your degree. Finish a Spark and its star lights up."
-            : started > 0
-              ? `${started} more started. Finish the lesson to light it.`
-              : "Every star is a topic of your degree. This semester burns at the centre."}
+          {lit === 0 && started === 0 ? he.map.introEmpty : started > 0 ? he.map.introStarted(started) : he.map.introLit}
         </p>
         <div className="relative -mx-4 -my-2 lg:mx-auto lg:my-0 lg:w-[min(100%,calc(100svh-22rem))]">
           <Sky groups={groups} topics={topics} requested={requested} />
         </div>
-        <ul aria-label="Legend" className="mt-2 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] tracking-tight text-mute">
+        <ul aria-label={he.map.legend} className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[12px] text-mute">
           {(["lit", "half", "requested", "dim"] as const).map((s) => (
             <li key={s} className="flex items-center gap-2">
               <span className="grid size-4 place-items-center">
                 <Star state={s} />
               </span>
-              {s === "lit" ? "Done" : s === "half" ? "Started" : s === "requested" ? "Requested" : "Not yet"}
+              {he.map.legendItems[s]}
             </li>
           ))}
         </ul>

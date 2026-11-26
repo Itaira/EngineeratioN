@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { GenerateResult } from "@/app/actions/drop";
+import { he } from "@/i18n/he";
 
 /**
  * Runs the "Generate now" action. The action arrives as a prop (the page passes the Server Action),
@@ -9,10 +10,10 @@ import type { GenerateResult } from "@/app/actions/drop";
  */
 export function GenerateNowButton({
   generate,
-  label = "Generate now",
+  label = he.today.generate,
 }: {
   generate: () => Promise<GenerateResult>;
-  /** The idle label; "Try again" when it repairs failed sections. */
+  /** The idle label; "לנסות שוב" when it repairs failed sections. */
   label?: string;
 }) {
   const [result, run, pending] = useActionState<GenerateResult>(() => generate(), null);
@@ -26,7 +27,7 @@ export function GenerateNowButton({
         {pending ? (
           <>
             <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />
-            Building your drop…
+            {he.common.building}
           </>
         ) : (
           <>
@@ -38,7 +39,7 @@ export function GenerateNowButton({
         )}
       </button>
       <p role="status" className="min-h-5 text-[14px] text-mute">
-        {pending ? "This takes a minute or two." : result?.message}
+        {pending ? he.common.takesAMinute : result?.message}
       </p>
     </form>
   );

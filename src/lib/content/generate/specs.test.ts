@@ -19,6 +19,7 @@ const plainDraft: LessonDraft = { title, teaser, minutes, cards };
 const topic: Topic = {
   id: "circuits-linear-systems/phasors",
   title: "Phasors",
+  titleHe: "פאזורים ועכבה",
   unit: 4,
   brief: "Sinusoids as rotating complex numbers turn differential equations into algebra.",
   hebrewTerms: [
@@ -57,9 +58,11 @@ function recording(script: unknown[]) {
 describe("sparkSpec", () => {
   it("names the course, carries the topic and requires Hebrew when the topic has terms", () => {
     const s = sparkSpec(pick, ["Why op-amps work", "The math of noise"], COURSE_NAMES);
-    expect(s).toMatchObject({ section: "spark", label: course.name, topicId: topic.id, requireHebrew: true, currentCourses: COURSE_NAMES });
+    expect(s).toMatchObject({ section: "spark", label: course.nameHe, topicId: topic.id, requireHebrew: true, currentCourses: COURSE_NAMES });
     for (const piece of [
       topic.title,
+      topic.titleHe,
+      course.nameHe,
       topic.brief,
       "phasor",
       "פאזור",
@@ -116,16 +119,16 @@ describe("the reader in the lesson prompts", () => {
 describe("widerSpec", () => {
   it("has the ten domains of the design", () => {
     expect(WIDER_DOMAINS).toEqual([
-      "History",
-      "Economics and finance",
-      "Psychology",
-      "Biology and medicine",
-      "Philosophy",
-      "Geopolitics",
-      "Art and design",
-      "Space and physics",
-      "Law",
-      "Language",
+      "היסטוריה",
+      "כלכלה ופיננסים",
+      "פסיכולוגיה",
+      "ביולוגיה ורפואה",
+      "פילוסופיה",
+      "גיאופוליטיקה",
+      "אמנות ועיצוב",
+      "חלל ופיזיקה",
+      "משפט",
+      "שפה",
     ]);
   });
 
@@ -192,6 +195,48 @@ describe("generateQuest", () => {
     expect(ai.calls[0].kind).toBe("drop");
     expect(ai.calls[0].user).toContain("Every wave is a stack of sines");
     expect(ai.calls[0].user).toContain("Learn Git");
+  });
+});
+
+describe("generateQuest with a Hebrew title", () => {
+  const hebrew = (title: string) => ({
+    title,
+    why: "בניית כלי משלכם הופכת את החומר למוחשי.",
+    steps: ["התקינו Python", "שרטטו מסנן מסדר ראשון", "השוו למדידה"],
+    resumeBullet: "כתיבת כלי ב-Python לשרטוט תגובת תדר של מסננים",
+    category: "project" as const,
+  });
+
+  it("gets a stable ascii id from the hash of the title, since a Hebrew title has no Latin letters to slug", async () => {
+    const a = await generateQuest(createFakeAi([hebrew("תבנו משרטט בודה ב-Python")]), [], []);
+    const again = await generateQuest(createFakeAi([hebrew("תבנו משרטט בודה ב-Python")]), [], []);
+    const other = await generateQuest(createFakeAi([hebrew("תבנו מנתח ספקטרום")]), [], []);
+    expect(a.id).toMatch(/^ai\/python-[a-z0-9]+$/);
+    expect(again.id).toBe(a.id);
+    expect(other.id).toMatch(/^ai\/[a-z0-9]+$/);
+    expect(other.id).not.toBe(a.id);
+    expect(a.source).toBe("ai");
+  });
+});
+
+describe("the Hebrew rules in the prompts", () => {
+  it("tells every lesson prompt the reader studies in Hebrew, the register, the glosses and what stays Latin", () => {
+    for (const section of ["spark", "wider", "founder"] as const) {
+      const p = lessonSystemPrompt(section, COURSE_NAMES);
+      expect(p).toContain("studies in Hebrew");
+      expect(p).toMatch(/No nikud/);
+      expect(p).toMatch(/teaching assistant/);
+      expect(p).toMatch(/Latin letters/);
+      expect(p).toMatch(/gloss/);
+      expect(p).toMatch(/examples of tone only/);
+      expect(p).toMatch(/Hebrew query/);
+      expect(p).toContain("V_{out}");
+    }
+  });
+
+  it("asks the fact-checker for Hebrew corrections and for wrong Hebrew terms", () => {
+    expect(FACTCHECK_SYSTEM).toMatch(/Write newValue in Hebrew/);
+    expect(FACTCHECK_SYSTEM).toMatch(/Hebrew technical terms/);
   });
 });
 

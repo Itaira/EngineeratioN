@@ -3,10 +3,10 @@ import { DropSchema } from "../src/lib/content/schema";
 import { getDrop } from "../src/lib/drop/read";
 import { getStore, KEYS } from "../src/lib/store";
 import { israelDate } from "../src/lib/time";
-import { sampleDrop } from "../src/test/fixtures/sample-drop";
+import { sampleDropHe } from "../src/test/fixtures/sample-drop-he";
 import { seedRefusal } from "./seed-guard";
 
-// `npm run seed`: writes the sample drop under today's date (Israel time) in the local store,
+// `npm run seed`: writes the Hebrew sample drop under today's date (Israel time) in the local store,
 // so the app has something to show without an API key. Replaces any drop already stored for today.
 // Refuses (exit 1) when cloud store credentials are set, so it can never overwrite a real drop.
 
@@ -22,5 +22,5 @@ if (refusal) {
 const store = getStore();
 const date = israelDate();
 const replacing = (await getDrop(store, date)) !== null;
-await store.set(KEYS.drop(date), DropSchema.parse({ ...sampleDrop, date, generatedAt: new Date().toISOString() }));
-console.log(`${replacing ? "Replaced" : "Wrote"} the sample drop for ${date}.`);
+await store.set(KEYS.drop(date), DropSchema.parse({ ...sampleDropHe, date, generatedAt: new Date().toISOString() }));
+console.log(`${replacing ? "Replaced" : "Wrote"} the Hebrew sample drop for ${date}.`);

@@ -31,16 +31,16 @@ export function sparkSpec(
   const { topic, course, bucket } = pick;
   const hebrew =
     topic.hebrewTerms.length > 0
-      ? `Hebrew terms to gloss, each once:\n${topic.hebrewTerms.map((t) => `- ${t.en} = ${t.he}`).join("\n")}`
-      : "Hebrew terms: none for this topic, so every hebrew field is null.";
+      ? `Hebrew terms from his course, to use in the lesson (the Hebrew is what the sentence says; the English goes in a gloss, one per idea card, each term once):\n${topic.hebrewTerms.map((t) => `- ${t.he} (English: ${t.en})`).join("\n")}`
+      : "Hebrew terms: none listed for this topic, so every hebrew field is null; still write the lesson in Hebrew, with the terms an Israeli university course would use.";
   const widgets =
     topic.widgets.length > 0
       ? `Widgets that illustrate this topic: ${topic.widgets.join(", ")}. Use one if it fits the lesson you write.`
       : "No widget is tied to this topic. Use one from the catalog only if it truly illustrates your idea.";
   const brief = [
-    `Course: ${course.name}`,
+    `Course: ${course.name} (in Hebrew: ${course.nameHe})`,
     `Where this topic comes from: ${origin(bucket, course)}.`,
-    `Topic: ${topic.title}`,
+    `Topic: ${topic.title} (in Hebrew: ${topic.titleHe})`,
     `What it covers: ${topic.brief}`,
     hebrew,
     widgets,
@@ -48,7 +48,8 @@ export function sparkSpec(
   ].join("\n\n");
   return {
     section: "spark",
-    label: course.name,
+    // The label shown above the lesson is the course's Hebrew name.
+    label: course.nameHe,
     topicId: topic.id,
     brief,
     requireHebrew: topic.hebrewTerms.length > 0,

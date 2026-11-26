@@ -238,3 +238,41 @@ describe("the retry limit", () => {
     );
   });
 });
+
+describe("a forced rewrite goes through the same lock and cap", () => {
+  const now = new Date("2026-11-26T12:00:00Z");
+
+  it("passes force through to buildDrop, and a plain build does not force", async () => {
+    const store = new MemoryStore();
+    buildDrop.mockReset().mockResolvedValue(sampleDrop);
+    const ai = createFakeAi([]);
+    await buildDropLocked({ ai, store, now, force: true }, () => T0);
+    expect(buildDrop).toHaveBeenLastCalledWith(expect.objectContaining({ force: true }));
+    await buildDropLocked({ ai, store, now }, () => T0 + 1);
+    expect(buildDrop.mock.calls.at(-1)?.[0].force).toBeUndefined();
+  });
+
+  it("counts as a build run, so a fifth run of the day is refused even when forced", async () => {
+    const store = new MemoryStore();
+    buildDrop.mockReset().mockResolvedValue(sampleDrop);
+    const ai = createFakeAi([]);
+    await buildDropLocked({ ai, store, now }, () => T0);
+    for (let i = 1; i <= 3; i++) expect(await buildDropLocked({ ai, store, now, force: true }, () => T0 + i)).toMatchObject({ ran: true });
+    expect(await store.get(KEYS.buildRuns(DATE))).toBe(4);
+    expect(await buildDropLocked({ ai, store, now, force: true }, () => T0 + 9)).toEqual({ date: DATE, ran: false, skipped: "retry limit reached" });
+    expect(buildDrop).toHaveBeenCalledTimes(4);
+  });
+
+  it("does not run while another build holds the lock", async () => {
+    const store = new MemoryStore();
+    await store.set(KEYS.building(DATE), T0);
+    buildDrop.mockReset();
+    expect(await buildDropLocked({ ai: createFakeAi([]), store, now, force: true }, () => T0 + 1)).toEqual({
+      date: DATE,
+      ran: false,
+      skipped: "build in progress",
+    });
+    expect(buildDrop).not.toHaveBeenCalled();
+  });
+});
+

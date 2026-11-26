@@ -19,7 +19,7 @@ export const PushSubSchema = z.object({
 export type PushSub = z.infer<typeof PushSubSchema>;
 
 export const MAX_SUBSCRIPTIONS = 5;
-const GENERIC_BODY = "Your daily drop is here";
+const GENERIC_BODY = "יש לך חומר חדש ללמוד";
 
 export type PushSender = (sub: PushSub, payload: string) => Promise<void>;
 
@@ -65,7 +65,7 @@ export async function notifyDropReady(store: Store, drop: Drop, send?: PushSende
   if (!sender) return 0;
 
   const payload = JSON.stringify({
-    title: "Today's drop is ready",
+    title: "החבילה של היום מוכנה",
     body: drop.spark.status === "ok" ? drop.spark.data.title : GENERIC_BODY,
     url: "/",
   });

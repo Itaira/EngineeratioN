@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { generateNow } from "@/app/actions/drop";
+import { generateNow, rewriteToday, type GenerateResult } from "@/app/actions/drop";
 import { requireSession } from "@/lib/auth/require-session";
 import { COURSES, getCourse } from "@/lib/curriculum";
 import { getDrop, sectionStatuses, type SectionStatuses } from "@/lib/drop/read";
@@ -54,7 +54,19 @@ export async function saveSemesterStartAction(date: string): Promise<void> {
  */
 export async function rebuildTodayAction(): Promise<RebuildResult> {
   await requireSession();
-  const result = await generateNow();
+  return withStatuses(await generateNow());
+}
+
+/**
+ * "Rewrite today's drop": `rewriteToday()` (every section rebuilt, under the same lock and the same
+ * four-a-day cap), then each section's status. Settings asks for a second tap before calling it.
+ */
+export async function rewriteTodayAction(): Promise<RebuildResult> {
+  await requireSession();
+  return withStatuses(await rewriteToday());
+}
+
+async function withStatuses(result: GenerateResult): Promise<RebuildResult> {
   revalidatePath("/settings");
   if (result) return { message: result.message, sections: null };
   return { message: null, sections: sectionStatuses(await getDrop(getStore(), israelDate())) };

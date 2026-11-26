@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { he } from "@/i18n/he";
 import { ScreenTop } from "@/components/keynote/stage";
 import { longDay } from "@/components/keynote/words";
 import { notFound } from "next/navigation";
@@ -11,7 +12,7 @@ import { isDateString, shortDay } from "@/lib/time";
 
 // Read the store on every request.
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Past drop · Engineeration" };
+export const metadata: Metadata = { title: he.title(he.archive.pastDrop) };
 
 /** `/archive/<date>`: one past day's drop as Today's tiles, without the streak or the generate controls. */
 export default async function ArchiveDayPage({ params }: PageProps<"/archive/[date]">) {
@@ -25,8 +26,8 @@ export default async function ArchiveDayPage({ params }: PageProps<"/archive/[da
   return (
     <div>
       <header className="mb-6 lg:mb-10">
-        <ScreenTop back={{ href: "/archive", label: "Back to past drops" }}>
-          <span className="text-ink">Past drop</span> · {longDay(date)}
+        <ScreenTop back={{ href: "/archive", label: he.archive.backToList }}>
+          <span className="text-ink">{he.archive.pastDrop}</span> · {longDay(date)}
         </ScreenTop>
         <h1 className="sr-only">{shortDay(date)}</h1>
       </header>

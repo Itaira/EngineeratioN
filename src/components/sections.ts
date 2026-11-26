@@ -1,12 +1,13 @@
 import type { CSSProperties } from "react";
+import { he } from "@/i18n/he";
 
-/** Each Today section's name and its light (accent token). Plain data, so server and client code can share it. */
+/** Each Today section's Hebrew name and its light (accent token). Plain data, so server and client code can share it. */
 export const SECTIONS = {
-  spark: { name: "Spark", accent: "var(--color-spark)" },
-  wider: { name: "Wider World", accent: "var(--color-wider)" },
-  signal: { name: "Signal", accent: "var(--color-signal)" },
-  founder: { name: "Founder", accent: "var(--color-founder)" },
-  levelup: { name: "Level Up", accent: "var(--color-levelup)" },
+  spark: { name: he.sections.spark, accent: "var(--color-spark)" },
+  wider: { name: he.sections.wider, accent: "var(--color-wider)" },
+  signal: { name: he.sections.signal, accent: "var(--color-signal)" },
+  founder: { name: he.sections.founder, accent: "var(--color-founder)" },
+  levelup: { name: he.sections.levelup, accent: "var(--color-levelup)" },
 } as const;
 
 export type SectionKey = keyof typeof SECTIONS;
