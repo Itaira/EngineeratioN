@@ -33,10 +33,16 @@ describe("SEED_QUESTS", () => {
     expect(ids).toContain("seed/git-basics");
   });
 
-  it("writes resume lines as a CV would: no first person, starting with a past-tense verb (or a skills line)", () => {
+  it("writes resume lines as a CV would: no first person, starting with a past-tense verb", () => {
     for (const q of SEED_QUESTS) {
-      expect(q.resumeBullet).toMatch(/^(?:[A-Z][a-z]+ed|Built|Wrote|Set up|Skills:)(?=[\s,])/);
+      expect(q.resumeBullet).toMatch(/^(?:[A-Z][a-z]+ed|Built|Wrote|Set up)(?=[\s,])/);
       expect(q.resumeBullet).not.toMatch(/\b(I|my|me)\b/);
     }
+  });
+
+  it("claims nothing the quest does not make true: no team size, no skills list", () => {
+    const line = (id: string) => SEED_QUESTS.find((q) => q.id === `seed/${id}`)!.resumeBullet;
+    expect(line("student-hackathon")).not.toMatch(/\b(two|three|four|five|\d+)\b|team of/i);
+    expect(line("student-position-prep")).toBe("Prepared a CV and interview material for student engineering positions");
   });
 });

@@ -231,7 +231,7 @@ export const SEED_QUESTS: Quest[] = [
       "Pick one problem you can demo in the time, and cut everything else.",
       "Present a working demo, even a rough one, and put the code on GitHub.",
     ],
-    resumeBullet: "Built a working prototype with a team of four at a student hackathon, from idea to live demo",
+    resumeBullet: "Built a working prototype with a team at a student hackathon, from idea to live demo",
     category: "competition",
   }),
   quest("engineering-competition-team", {
@@ -288,7 +288,7 @@ export const SEED_QUESTS: Quest[] = [
       "Practise explaining your best project in two minutes, and answer ten classic questions on circuits, digital logic and C.",
       "Do one mock interview with a friend or a student a year ahead, then apply to five roles.",
     ],
-    resumeBullet: "Skills: Python, C, MATLAB, LTspice, KiCad, Verilog, Git, Linux, oscilloscope and bench instruments",
+    resumeBullet: "Prepared a CV and interview material for student engineering positions",
     category: "career",
   }),
   quest("tutor-first-years", {
