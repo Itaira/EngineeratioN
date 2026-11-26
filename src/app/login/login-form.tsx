@@ -2,8 +2,14 @@
 
 import { useActionState } from "react";
 import { login } from "./actions";
+import { PasscodePad } from "./passcode-pad";
 
-export function LoginForm() {
+/** A number pad when the passcode is all digits (`keypadLength` set), otherwise a text field. */
+export function LoginForm({ keypadLength }: { keypadLength: number | null }) {
+  return keypadLength ? <PasscodePad length={keypadLength} /> : <PasscodeField />;
+}
+
+function PasscodeField() {
   const [state, action, pending] = useActionState(login, undefined);
   return (
     <form action={action} className="flex w-full flex-col gap-4">

@@ -23,4 +23,11 @@ The counter is global, not per client: anyone can lock the owner out for 15 minu
 
 ## Files
 
-`src/lib/auth/session.ts` (token and passcode helpers, no Next imports), `lockout.ts`, `login.ts`, `require-session.ts`; `src/app/login/` (page, form, actions); `src/proxy.ts`.
+`src/lib/auth/session.ts` (token and passcode helpers, no Next imports), `lockout.ts`, `login.ts`, `keypad.ts`, `require-session.ts`; `src/app/login/` (page, form, number pad, actions); `src/proxy.ts`.
+
+## The login screen
+
+- When `APP_PASSCODE` is 4 to 8 digits, the login page shows a phone lock-screen style number pad (`src/app/login/passcode-pad.tsx`): one dot per digit, round keys 0–9, and Delete. It submits by itself on the last digit; there is no Enter button. A wrong passcode clears the dots, shakes them once and shows "Wrong passcode.". A hardware keyboard works too (digits and Backspace).
+- For any other passcode the page shows a plain text field with an Enter button.
+- `keypadLength` (`src/lib/auth/keypad.ts`) makes that choice. The page is rendered per request and sends only the passcode's length to the browser, never the passcode. Showing the length to a visitor is the same trade a phone lock screen makes.
+- Each completed entry is one login attempt, so five mistyped passcodes in 15 minutes lock login for 15 minutes.

@@ -18,7 +18,7 @@ The signed-in screens and the visual language every later screen inherits. The o
 | `/settings` | `src/app/(app)/settings/page.tsx` | Courses, lecture markers, semester start, spend, today's drop, log out. `maxDuration = 300`. See [Settings](#settings). |
 | `/api/ask` | `src/app/api/ask/route.ts` | Streams the answer to a lesson question. See [Ask about this](#ask-about-this). |
 | `/dev/widgets` | `src/app/(app)/dev/widgets/page.tsx` | Development only: all eight interactive widgets with default parameters, for a visual check. `notFound()` when `NODE_ENV === 'production'` (the build prerenders it as a 404). See [Widgets](#widgets). |
-| `/login` | `src/app/login/` | Passcode form ([auth](auth.md)). Outside the `(app)` group, so no tab bar; restyled with the same tokens. |
+| `/login` | `src/app/login/` | Passcode screen ([auth](auth.md#the-login-screen)): a phone-style number pad for an all-digit passcode, a text field otherwise. Outside the `(app)` group, so no tab bar; same tokens. |
 
 Every route Today links to now exists.
 
