@@ -26,6 +26,10 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 - [Curriculum sources](curriculum-sources.md): Itai's current courses with their topics in teaching order, and where the rest of the degree's course list comes from.
 - [Known issues and unverified behaviour](known-issues.md): what has never been checked on a real phone, model or deployment, and the small issues left open.
 
+### Hebrew version (in progress)
+
+- [Hebrew version instructions](hebrew-brief.md): Itai asked on 2026-11-26 for the whole app, interface and AI-written content, in Hebrew. The decisions and the two parts of the work. Built in `../engineeration-variants/he/`, then moved here.
+
 ### Redesign (live since 2026-11-26, direction B · Keynote)
 
 - **State:** the whole app is rebuilt in the Keynote design (merged to `main` and deployed to https://engineeration.vercel.app on 2026-11-26): true black, Geist at extreme sizes, light as the only colour, every screen and state, desktop layouts, new icons. Behaviour, data and everything under `src/lib/` are unchanged. It passes the test suite, an axe run with 0 violations on every screen, and Lighthouse accessibility 100. The live site was checked from the command line after deployment (gated routes, black theme colour, cache version 2, `noindex`, no third-party hosts on the login page); it has not yet been tried on a real phone.
