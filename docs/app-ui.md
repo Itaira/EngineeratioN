@@ -22,6 +22,8 @@ The signed-in screens and the visual language every later screen inherits. The o
 
 Every route Today links to now exists.
 
+`src/app/(app)/error.tsx` (client) is the error boundary for every signed-in screen: a Founder-orange tile, "Something went wrong", a line saying the drops and progress are safe, **Try again** (calls the `retry` prop, which re-fetches and re-renders the segment) and a "Back to Today" link; it logs the error with `console.error` and never shows its message. `src/app/(app)/loading.tsx` is a light skeleton in Today's shape (a hero tile and a two-by-two grid of pulsing tiles in the section colours, no pulse under reduced motion) inside a `role="status"` "Loading" region, shown while a signed-in screen streams in. Both follow the bundled Next 16 docs (`error.js` takes `error` and `retry`; `loading.js` takes no props). Tested in `src/app/(app)/error.test.tsx`; not seen in a browser.
+
 `src/app/(app)/layout.tsx` is the shell for every signed-in page: a centred column at most 430px wide with a 16px gutter, top padding clear of the notch (`env(safe-area-inset-top)`), bottom padding clear of the tab bar plus the home indicator, wrapped in `MotionProvider`. The root layout (`src/app/layout.tsx`) loads the fonts, sets the title and description, and the viewport (`viewportFit: 'cover'`, dark colour scheme, theme colour `#0B0F1A`).
 
 ## Design tokens (`src/app/globals.css`)
