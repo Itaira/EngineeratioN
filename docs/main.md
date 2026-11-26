@@ -33,6 +33,7 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 - [Three design directions](directions/a.md): [A · Bench Instrument](directions/a.md), [B · Keynote](directions/b.md), [C · Playable Lab](directions/c.md).
 - [Redesign architecture](architecture.md): what every variation shares, and what a redesign may and may not change.
 - [Variation build instructions](variant-brief.md): how the three variations are built and verified. They live outside the repository, in `../engineeration-variants/`.
+- **Variations built (2026-11-26):** A, B and C exist in `../engineeration-variants/{a,b,c}/` with previews in each `preview/` folder and a side-by-side page at `../engineeration-variants/compare/index.html`. Waiting for Itai to pick one or a mix.
 - [Inspiration research](research/inspiration.md): ten reference products (Apple, Nothing, Linear, Raycast, Brilliant, Duolingo, Imprint, Family, Opal, Teenage Engineering), conventions, clichés, the gap, a ranked motion inventory and three style directions (Bench Instrument, Keynote, Playable Lab). Screenshots in `research/shots/`.
 - [Storage and time](storage.md): the `Store` interface, key layout, file, memory and Redis stores (atomic update), the production guard, date helpers.
 - [Content engine](content-engine.md): card types and caps, lesson rules, the two lesson schemas, the widget catalog, curriculum, picker, news, and how lessons are generated and fact-checked.
