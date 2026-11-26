@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useDragControls, useIsPresent, type PanInfo } from "motion/react";
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { Lesson } from "@/lib/content/schema";
+import { AskBox, type AskGate } from "../AskBox";
 import { SECTIONS, accentStyle } from "../sections";
 import { CardView } from "./CardView";
 
@@ -14,6 +15,8 @@ type CardPlayerProps = {
   onComplete: () => Promise<{ streak: number } | void>;
   /** Reports one card as wrong or broken. */
   onFlag: (cardIndex: number) => Promise<void>;
+  /** When given, the last card offers "Ask about this" for this lesson. `gate` is the on-demand budget at render time. */
+  ask?: { section: "spark" | "wider" | "founder"; gate: AskGate };
 };
 
 /** Pointer-downs on these start no swipe and taps on them do not turn the card. */
@@ -238,7 +241,7 @@ type Finish = { state: "idle" } | { state: "saving" } | { state: "done"; streak:
  * for next, left third or swipe right for back, arrow keys on desktop. A quiz holds "next" until it is
  * answered. The last card's Done completes the lesson once and shows a short celebration.
  */
-export function CardPlayer({ lesson, date, onComplete, onFlag }: CardPlayerProps) {
+export function CardPlayer({ lesson, date, onComplete, onFlag, ask }: CardPlayerProps) {
   const total = lesson.cards.length;
   const last = total - 1;
   const [index, setIndex] = useState(0);
@@ -270,7 +273,7 @@ export function CardPlayer({ lesson, date, onComplete, onFlag }: CardPlayerProps
     function onKey(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.closest('input, textarea, select, [role="slider"]') || t.isContentEditable)) return;
+      if (t && (t.closest('input, textarea, select, [role="slider"], [data-no-swipe]') || t.isContentEditable)) return;
       if (e.key === "ArrowRight") stepRef.current(1);
       else if (e.key === "ArrowLeft") stepRef.current(-1);
       else return;
@@ -361,6 +364,8 @@ export function CardPlayer({ lesson, date, onComplete, onFlag }: CardPlayerProps
             </SwipeCard>
           </AnimatePresence>
         </div>
+
+        {ask && index === last && !done && <AskBox date={date} section={ask.section} gate={ask.gate} />}
 
         {done && <Celebration streak={finish.streak} date={date} />}
         {finish.state === "error" && (

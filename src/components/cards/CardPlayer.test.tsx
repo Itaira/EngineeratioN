@@ -309,4 +309,36 @@ describe("swipeStep", () => {
     expect(swipeStep(-30, -100)).toBe(0);
     expect(swipeStep(-5, -900)).toBe(0);
   });
+
+  describe("Ask about this", () => {
+    const ask = { section: "spark" as const, gate: { remaining: 30 } };
+    const toLast = async (user: ReturnType<typeof userEvent.setup>) => {
+      await goTo(user, indexOf("quiz"));
+      await user.click(screen.getByRole("button", { name: quiz.options[0] }));
+      for (let i = indexOf("quiz"); i < total - 1; i++) await user.keyboard("{ArrowRight}");
+    };
+
+    it("is offered on the last card only", async () => {
+      const { user } = setup({ ask });
+      expect(screen.queryByRole("button", { name: "Ask about this" })).toBeNull();
+      await toLast(user);
+      expect(screen.getByRole("button", { name: "Ask about this" })).toBeInTheDocument();
+    });
+
+    it("is not offered when no ask prop is given", async () => {
+      const { user } = setup();
+      await toLast(user);
+      expect(screen.queryByRole("button", { name: "Ask about this" })).toBeNull();
+    });
+
+    it("typing and pressing its buttons never turns the card", async () => {
+      const { user } = setup({ ask });
+      await toLast(user);
+      await user.click(screen.getByRole("button", { name: "Ask about this" }));
+      await user.type(screen.getByRole("textbox", { name: "Your question" }), "ab{ArrowLeft}{ArrowLeft}{ArrowRight}");
+      await user.click(screen.getByRole("button", { name: "Close questions" }));
+      await user.click(screen.getByRole("button", { name: "Ask about this" }));
+      expect(current()).toHaveAccessibleName(`Card ${total} of ${total}`);
+    });
+  });
 });

@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
+import { onDemandGate } from "@/lib/ai/budget";
 import { completeLessonAction, flagCardAction } from "@/app/actions/lessons";
 import { CardPlayer } from "@/components/cards/CardPlayer";
 import type { Drop, Lesson } from "@/lib/content/schema";
 import { getDrop } from "@/lib/drop/read";
 import { getStore } from "@/lib/store";
-import { isDateString } from "@/lib/time";
+import { isDateString, israelDate } from "@/lib/time";
 
 // Read the store on every request.
 export const dynamic = "force-dynamic";
@@ -25,9 +26,12 @@ function lessonIn(drop: Drop, section: LessonSection): Lesson | null {
 export default async function LessonPage({ params }: PageProps<"/lesson/[date]/[section]">) {
   const { date, section } = await params;
   if (!isDateString(date) || !isLessonSection(section)) notFound();
-  const drop = await getDrop(getStore(), date);
+  const store = getStore();
+  const drop = await getDrop(store, date);
   const lesson = drop && lessonIn(drop, section);
   if (!lesson) notFound();
+  const budget = await onDemandGate(store, israelDate());
+  const gate = budget.allowed ? { remaining: budget.remainingToday } : { paused: budget.reason };
 
   return (
     <CardPlayer
@@ -35,6 +39,7 @@ export default async function LessonPage({ params }: PageProps<"/lesson/[date]/[
       date={date}
       onComplete={completeLessonAction.bind(null, date, section)}
       onFlag={flagCardAction.bind(null, date, section)}
+      ask={{ section, gate }}
     />
   );
 }

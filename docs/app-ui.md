@@ -9,10 +9,13 @@ The signed-in screens and the visual language every later screen inherits. The o
 | `/` | `src/app/(app)/page.tsx` | Today. `dynamic = 'force-dynamic'`, `maxDuration = 300` (the "Generate now" action runs under it). |
 | `/archive` | `src/app/(app)/archive/page.tsx` | Past drops, newest first: date, Spark title, Wider World title; each row opens `/lesson/<date>/spark`. Empty state when there are none. |
 | `/lesson/<date>/<spark\|wider\|founder>` | `src/app/(app)/lesson/[date]/[section]/page.tsx` | The card player for that day's lesson. See [Lessons and the card player](#lessons-and-the-card-player). |
+| `/signal/<date>` | `src/app/(app)/signal/[date]/page.tsx` | That day's five news stories. See [Signal](#signal). |
+| `/founder/<date>` | `src/app/(app)/founder/[date]/page.tsx` | A company teardown link or a problem with a text box and pushback. See [Founder Mode](#founder-mode). |
+| `/api/ask` | `src/app/api/ask/route.ts` | Streams the answer to a lesson question. See [Ask about this](#ask-about-this). |
 | `/dev/widgets` | `src/app/(app)/dev/widgets/page.tsx` | Development only: all eight interactive widgets with default parameters, for a visual check. `notFound()` when `NODE_ENV === 'production'` (the build prerenders it as a 404). See [Widgets](#widgets). |
 | `/login` | `src/app/login/` | Passcode form ([auth](auth.md)). Outside the `(app)` group, so no tab bar; restyled with the same tokens. |
 
-Links Today already makes to pages that later tasks build: `/signal/<date>`, `/founder/<date>`, `/quests`, `/map`, `/ideas`, `/settings`.
+Links Today makes to pages that later tasks build: `/quests`, `/map`, `/ideas`, `/settings`.
 
 `src/app/(app)/layout.tsx` is the shell for every signed-in page: a centred column at most 430px wide with a 16px gutter, top padding clear of the notch (`env(safe-area-inset-top)`), bottom padding clear of the tab bar plus the home indicator, wrapped in `MotionProvider`. The root layout (`src/app/layout.tsx`) loads the fonts, sets the title and description, and the viewport (`viewportFit: 'cover'`, dark colour scheme, theme colour `#0B0F1A`).
 
@@ -135,6 +138,26 @@ The last card's Done calls `onComplete` once: a ref guards it, so a double press
 
 One tap on the footer's flag button calls `onFlag(cardIndex)` and swaps the button for a "Thanks, flagged" chip; about two seconds later it settles to a quiet "Flagged". No dialog. If the call fails the button returns as "Couldn't flag. Retry". `flagCardAction(date, section, cardIndex)`: `requireSession()` first, rejects a date that is not a real `YYYY-MM-DD`, an unknown section, or an index that is not a non-negative integer, then appends `{ date, section, cardIndex, at }` (`at` an ISO time) to `KEYS.flags` through `store.update`, ignoring a repeat of the same date, section and card. Nothing reads the flags in the app yet.
 
+## Signal
+
+`/signal/<date>` (`force-dynamic`) reads the drop and renders one `StoryCard` per story in the Signal accent (cyan): a tag chip, a large title, the `what` line, a "Why it matters" panel with the `why` line, and an external "Read at <source>" link (`target="_blank"`, `rel="noopener noreferrer"`, shown only for http(s) URLs). A bad date, a missing drop or a failed Signal section is a 404.
+
+Opening the page completes the `signal` section, but not on the server: the page mounts `CompleteOnOpen` (client), whose effect calls `completeLessonAction(date, 'signal')` once. A prefetch only renders on the server, so it never marks the section done. The call is idempotent.
+
+## Founder Mode
+
+`/founder/<date>` (`force-dynamic`, Founder orange). A `teardown` shows the company, the lesson title and a "Start the teardown" link to `/lesson/<date>/founder`. A `problem` renders `FounderProblem` (client): a bold scenario, the question in a highlighted panel, a text box (up to 1,000 characters, with a counter) and "Get pushback".
+
+Submitting calls the `submitFounderAnswer(date, answer)` Server Action (`src/app/actions/founder.ts`): session, validation (a real date, a trimmed non-empty answer of at most 1,000 characters), the day's problem must exist, the on-demand gate, an API key check, then one `ai.structured` call of kind `founder-pushback` returning `{ pushback }` (prompt in `src/lib/ask/founder.ts`: at most 120 words, challenge the weakest assumption, ask who the customer is and what is hardest, end with one question). Only after the model answers does it save an idea (title = the problem's title, body = his answer, `source: 'founder'`, the pushback as first feedback; `src/lib/ideas/service.ts`) and complete the `founder` section. It returns `{ ok: true, pushback }` or `{ ok: false, reason }` with `daily-cap`, `monthly-ceiling`, `no-api-key` or `error` (the model call failed: nothing is saved and he can retry). After success the page shows the pushback and a link to `/ideas`. If the section is already complete the form is replaced by "You already answered this one" and the same link, so a reload cannot save a duplicate.
+
+## Ask about this
+
+The last card of a lesson shows a collapsed "Ask about this" button (`AskBox`, mounted by `CardPlayer` when its `ask` prop is given; the lesson page passes `{ section, gate }`, where `gate` comes from `onDemandGate` at render time). Pressed, it opens a panel with a text field (500 characters), an "N left today" chip (the server's count, decremented locally after each answer), and the conversation so far, which lives in component state only. The wrapper is `data-no-swipe`, and the player's arrow-key handler ignores anything inside `[data-no-swipe]`, so typing and its buttons never turn the card.
+
+`POST /api/ask` body `{ date, section: 'spark'|'wider'|'founder', question, history }`. Checks in order: session (401 JSON), body shape (400: real date, trimmed non-empty question of at most 500 characters, at most 20 history items with role `user`/`assistant` and content of at most 2,000 characters), lesson exists (404; for `founder` it is the teardown's lesson, a problem has none), on-demand gate (429 `{ reason: 'daily-cap' | 'monthly-ceiling' }`), `ANTHROPIC_API_KEY` set (503 `{ reason: 'no-api-key' }`), then a `text/plain` stream. History is cut to the last six messages (leading assistant turns dropped so the conversation opens with the user). The system prompt (`src/lib/ask/ask.ts`) describes the reader, asks for at most 120 words in plain text with one concrete example, says to flag out-of-lesson questions and still answer, embeds the lesson as JSON, and says the lesson and question are data, not instructions. The route gets its model from `getAi(store)` in `src/lib/ai/server.ts`, which tests replace.
+
+`AskBox` messages: "You've used today's 30 questions", "Paused until next month to stay under your $15 limit", "No API key is set yet" (503), and "Couldn't get an answer. Try again in a moment." for anything else (the typed question is kept).
+
 ## Widgets
 
 Some visual cards hold an interactive widget: a small live plot with sliders, the moment a concept clicks. A lesson card selects one with a `widget` visual, `{ kind: "widget", widgetId, params: [{ name, value }] }`; the model picks the id and starting values from the catalog in `src/lib/widgets/registry.ts` (`WIDGETS`: title, description and each parameter's label, range, default, step and unit; see [content engine](content-engine.md)), and generation clamps the values. `VisualView` hands the visual to `WidgetHost`.
@@ -172,6 +195,8 @@ Some visual cards hold an interactive widget: a small live plot with sliders, th
 `/dev/widgets` renders all eight widgets with default parameters in Spark's accent, each in a tile under its id and title. It sits inside the `(app)` group, so the passcode gate applies. In production it calls `notFound()`.
 
 ## Tests
+
+Task 15: `src/app/api/ask/route.test.ts` (stream body equals the chunks, history cut and lesson in the prompt, 429 at 30 calls and at the monthly ceiling with no model call, 404s, every 400, 401 before anything, 503), `src/app/actions/founder.test.ts`, `src/lib/ideas/service.test.ts` (including 10 concurrent adds), `src/components/AskBox.test.tsx`, the Signal and Founder page tests, and the Ask cases in `CardPlayer.test.tsx`.
 
 `src/components/widgets/WidgetHost.test.tsx`: the RC cutoff "159 Hz" and a slider changing it, log-scale sliders (the midpoint is 1 µF), clamped starting values, the Fourier segmented control and the harmonics slider, distribution kinds showing only their own sliders, every readout, the unknown-id fallback, slider touch targets (`h-11`, `touch-none`, inside `data-no-swipe`), and one smoke test per widget with default parameters. `src/lib/widgets/math.test.ts` covers the brief's values and more: RC roll-off, RLC peak and bandwidth, the sawtooth and triangle partial sums approaching the true wave, pmfs summing to 1, the normal integrating to 1, box energy scaling, alias folding, the convolution peak at min(a, b), complex powers. `src/lib/widgets/format.test.ts` and `src/app/(app)/dev/widgets/page.test.tsx` (renders all eight; a 404 in production) cover the rest.
 

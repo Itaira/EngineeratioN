@@ -38,3 +38,14 @@ The ledger lives at `KEYS.usage(month)` as `{ costUsd, byKind, onDemandByDay }`.
 2. `daily-cap` when `onDemandByDay[date] >= 30`.
 
 Otherwise it returns `{ allowed: true, remainingToday: 30 - used }`. The daily drop never goes through the gate.
+
+## On-demand calls
+
+Every call a person triggers counts toward the 30-a-day cap and goes through `onDemandGate` first. Today there are two (a third, `stress-test`, arrives with Ideas):
+
+| Call | Kind | Where | Gate result |
+|---|---|---|---|
+| Lesson follow-up question | `ask` (stream) | `POST /api/ask`, [Ask about this](app-ui.md#ask-about-this) | 429 `{ reason }` |
+| Founder answer pushback | `founder-pushback` (structured) | `submitFounderAnswer`, [Founder Mode](app-ui.md#founder-mode) | `{ ok: false, reason }` |
+
+Both gate first, then check `ANTHROPIC_API_KEY` (503 or `no-api-key`), then call the model. Request-time code gets its `Ai` from `getAi(store)` in `src/lib/ai/server.ts` (tests replace that module). The gate only checks; the usage that `createClaudeAi` records after the call is what counts, so two simultaneous requests can both pass at 29 of 30. That overshoot is at most the number of requests in flight and is accepted for a single user.
