@@ -26,10 +26,8 @@ const DISABLED = [
   "random",
   "randomInt",
   "pickRandom",
-  "factorial",
   "combinations",
   "permutations",
-  "gamma",
   "bignumber",
   "fraction",
   "kron",
@@ -40,7 +38,17 @@ const DISABLED = [
   "concat",
   "resize",
   "diag",
+  // Build matrices or arrays from sizes or other arrays.
+  "matrixFromFunction",
+  "matrixFromRows",
+  "matrixFromColumns",
+  "reshape",
+  "rotationMatrix",
+  "setCartesian",
+  "setPowerset",
 ] as const;
+// factorial and gamma stay on: on plain numbers they are a closed-form approximation (cheap, and
+// Infinity past 171), natural for probability plots. bignumber, which would make them slow, is off.
 const disabled = (name: string) => () => {
   throw new Error(`${name} is disabled in plot expressions`);
 };

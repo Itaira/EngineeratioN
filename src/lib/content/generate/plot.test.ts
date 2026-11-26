@@ -54,16 +54,32 @@ describe("samplePlot", () => {
       "sum(ones(3000, 3000)) + x",
       "sum(range(0, 1e9)) + x",
       "det(identity(500)) + x",
-      "factorial(170) * 0 + x",
       "random() * 0 + x",
       "size(matrix([1, 2]))[1] + x",
-      "gamma(x + 1)",
       "sum(concat([1], [2])) + x",
+      "sum(matrixFromFunction(size(1), f(i) = 1)) + x",
+      "sum(matrixFromRows(size(1))) + x",
+      "sum(matrixFromColumns(size(1))) + x",
+      "sum(reshape(size(1), size(1))) + x",
+      "det(rotationMatrix(1)) + x",
+      "size(setCartesian(size(1), size(1)))[1] + x",
+      "size(setPowerset(size(1)))[1] + x",
       "sum(resize([1], [5])) + x",
       "combinations(10, 2) * 0 + x",
     ]) {
       expect(() => samplePlot(expr, 0, 1), expr).toThrow(/is disabled in plot expressions/);
     }
+  });
+
+  it("allows factorial and gamma on plain numbers, cheap even for huge arguments", () => {
+    const pts = samplePlot("gamma(x + 1)", 0, 5);
+    expect(pts).toHaveLength(60);
+    expect(pts[59][1]).toBeCloseTo(120, 6);
+    const pmf = samplePlot("factorial(10) / (factorial(3) * factorial(7)) * x", 0, 1, 2);
+    expect(pmf[1][1]).toBe(120);
+    const started = performance.now();
+    expect(() => samplePlot("factorial(1e9) * 0 + x", 0, 1)).toThrow(); // Infinity * 0 is NaN on every sample
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it("rejects an expression longer than 200 characters", () => {

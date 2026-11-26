@@ -219,6 +219,10 @@ describe("prompts", () => {
       expect(p).toContain(widgetCatalog());
       expect(p).toMatch(/never write a URL/i);
     }
+    const plotGuide = lessonSystemPrompt("wider", COURSE_NAMES);
+    expect(plotGuide).toContain("log(x), not ln(x)");
+    expect(plotGuide).toContain("^ for powers, not **");
+    expect(plotGuide).toContain("under 200 characters");
     expect(lessonSystemPrompt("spark", COURSE_NAMES)).toMatch(/gloss/i);
     expect(lessonSystemPrompt("founder", COURSE_NAMES)).toMatch(/hardware or deep-tech/);
   });
