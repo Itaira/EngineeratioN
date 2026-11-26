@@ -6,11 +6,11 @@ Recorded on 2026-11-27 at the end of the build, from the per-task reviews and th
 
 These need a real phone, a real API key or a real deployment. The [deployment guide](deploy.md) has the steps that check them.
 
-- **Real lessons.** No model call has ever been made. The lesson, fact-check, news, founder and quest prompts are unproven, and so is the live request shape (`fallbacks`, `effort`). The first `npm run drop:generate` with a key is the test.
+- **Real lessons.** The live request shape works (2026-11-26: `fallbacks`, `effort` and small strict schemas were accepted, and news and the founder item were built). Lessons had to move to json mode because the API rejected their schema as too large. The second production run reported no failed sections, but nobody has yet read a model-written lesson for quality, and the quest prompt has not run.
 - **Cost.** The $5–7 a month estimate and the per-drop reserve (`DROP_RESERVE_USD_PER_DAY`) are estimates until the first real week.
 - **Phone behaviour.** Finger swiping between cards, slider dragging in iPhone Safari, the layout at true phone width, the question box with the keyboard open, installing to the home screen, offline reading, and the morning notification.
 - **Offline lessons.** Today's lesson pages are saved for offline use, but a lesson never opened while online may show without working sliders, because its scripts are not saved in advance.
-- **Cloud.** The Redis store's compare-and-set script has only run against a test fake. Which environment variable names the Marketplace store injects, whether Vercel's scheduler sends the bearer secret to the cron route, and the guide's Vercel CLI commands are all unconfirmed.
+- **Cloud.** Confirmed on 2026-11-26: the store injects `KV_REST_API_URL` and `KV_REST_API_TOKEN`, a manually invoked schedule reaches the cron route and gets a 200, and functions run in `fra1`. Still unconfirmed: that the 05:00 schedule fires by itself, and the compare-and-set script under real contention (the two-tab check in the deploy guide).
 - **Later-semester topics.** Topic breakdowns outside the five current courses were written from standard course content, not from syllabi.
 
 ## Known small issues

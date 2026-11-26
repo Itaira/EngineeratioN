@@ -54,3 +54,14 @@ These three calls are capped by the app: each counts toward the 30-a-day cap and
 | Idea stress-test | `stress-test` (structured, `{ text }`) | `stressTestIdea`, [Ideas](app-ui.md#ideas) | `{ ok: false, reason }` |
 
 All three gate first, then check `ANTHROPIC_API_KEY` (503 or `no-api-key`), then call the model. Request-time code gets its `Ai` from `getAi(store)` in `src/lib/ai/server.ts` (tests replace that module). The gate only checks; the usage that `createClaudeAi` records after the call is what counts, so two simultaneous requests can both pass at 29 of 30. That overshoot is at most the number of requests in flight and is accepted for a single user.
+
+## Strict mode and JSON mode
+
+`ai.structured` has two modes.
+
+- **strict** (default): the schema is sent as `output_config.format`, so the API constrains the reply to it. Used for every small schema: the news digest, fact-check corrections, the founder problem, the teardown company pick, quests, founder pushback and idea stress-tests.
+- **json**: the schema is written into the system prompt as JSON Schema, the reply is plain text, and the client extracts the JSON object and validates it with the same zod schema. Used for lessons only.
+
+Lessons use json mode because the API refuses the lesson schema as a strict format. The first production run on 2026-11-26 returned `400 invalid_request_error: The compiled grammar is too large` for Spark and Wider World, while the small strict schemas in the same run worked. In json mode nothing guarantees valid JSON, so `generateLesson` retries once when the reply is not usable (`AiOutputError`), the same single retry a rule-breaking lesson gets.
+
+`AiOutputError` is thrown in both modes when a reply arrives but cannot be used (cut off at `max_tokens`, no text, not JSON, or not matching the schema). Usage is recorded before it is thrown.

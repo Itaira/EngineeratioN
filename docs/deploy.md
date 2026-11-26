@@ -166,3 +166,19 @@ Data lives in Redis, not in the deployment, so a rollback never loses drops or p
 ## Morning notification keys
 
 No VAPID keys are committed. Generate a pair once, at deployment (step 4). The public key reaches the browser only through the Settings page (a server-rendered prop), so there is no `NEXT_PUBLIC_` variable. Changing the keys later invalidates every saved subscription: turn the notification off and on again in Settings (turning it on removes the old browser subscription first, so it does not get stuck). Push needs HTTPS (the Vercel URL is). To check offline behaviour, see step 7. Log out clears the saved pages ([auth](auth.md)).
+
+## What was actually run (2026-11-26)
+
+The first deployment was done on 2026-11-26. This is what happened, including where it differed from the steps above.
+
+- **Production URL:** https://engineeration.vercel.app (project `engineeration`, scope `itairas-projects`, Hobby plan).
+- **CLI:** upgraded from 54.21.1 to 67.0.0 with `npm i -g vercel@latest`.
+- **Link:** `vercel link --yes --project engineeration --scope itairas-projects`. It created the project. Its attempt to connect the private GitHub repository failed (the Vercel GitHub app has no access to it), so deployments are made from this folder with `vercel deploy --prod`, not from pushes. `vercel link` also wrote a local `.env.local` holding only a `VERCEL_OIDC_TOKEN`.
+- **Redis:** `vercel integration add upstash/upstash-kv --name engineeration-redis --billing-plan free --meta primaryRegion=fra1 --meta autoUpgrade=false -e production --no-env-pull --no-claim`. The first attempt stopped until the Upstash marketplace terms were accepted in the browser; the same command then succeeded. `autoUpgrade=false` matters: the default is to move to a paid plan automatically at the free plan's limits.
+- **Variables the store injected (Production only):** `KV_REST_API_URL`, `KV_REST_API_TOKEN`, `KV_REST_API_READ_ONLY_TOKEN`, `KV_URL`, `REDIS_URL`. The app uses the first two. Preview and Development have none, so only production touches the store.
+- **Secrets:** `SESSION_SECRET`, `CRON_SECRET` and the VAPID pair were generated and piped straight into `vercel env add <NAME> -e production --sensitive` (the public VAPID key with `--no-sensitive`); nobody has seen their values. `VAPID_SUBJECT` is the production URL. `ANTHROPIC_API_KEY` and `APP_PASSCODE` were typed by the owner at the CLI's prompt. In CLI 67 the environment flag is `-e production`, and a value can be piped on stdin.
+- **Schedules:** `vercel schedules list` shows `daily-drop` (`0 5 * * *`) and `daily-drop-repair` (`30 5 * * *`), both `Asia/Jerusalem`, both path targets on `/api/cron/daily`.
+- **Triggering a build by hand:** `vercel schedules invoke daily-drop` runs the job with Vercel's own credentials, so `CRON_SECRET` is not needed and step 6's curl is unnecessary. `vercel schedules executions list daily-drop` shows whether it succeeded; `vercel logs -e production --since 15m` shows the job's warning line when any section failed (no line means every section built).
+- **Region:** function invocations report `functionRegion: fra1`.
+- **First run:** the API key authenticated and Signal and the founder item were built. Spark and Wider World failed with `The compiled grammar is too large`; see [AI and budget](ai-and-budget.md#strict-mode-and-json-mode). After the fix was deployed, the second run returned 200 in 14 seconds and logged no failed sections.
+- **Not yet checked:** everything in step 7's on-phone list, and whether the 05:00 schedule fires on its own (the first scheduled run is the morning after deployment).
