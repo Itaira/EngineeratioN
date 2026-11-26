@@ -25,6 +25,15 @@ A personal daily companion that keeps a second-year TAU Electrical Engineering s
 - [Implementation plan](superpowers/plans/2026-11-26-engineeration.md): 18 tasks, each with its tests and the interfaces it shares with the others.
 - [Curriculum sources](curriculum-sources.md): Itai's current courses with their topics in teaching order, and where the rest of the degree's course list comes from.
 - [Known issues and unverified behaviour](known-issues.md): what has never been checked on a real phone, model or deployment, and the small issues left open.
+
+### Redesign (in progress)
+
+- [Redesign brief](brief.md): what Itai asked for, in his words, and the setup choices.
+- [Legal and compliance](compliance.md): what applies to a private single-user app (nothing as a legal duty) and the good practice the redesign follows.
+- [Three design directions](directions/a.md): [A · Bench Instrument](directions/a.md), [B · Keynote](directions/b.md), [C · Playable Lab](directions/c.md).
+- [Redesign architecture](architecture.md): what every variation shares, and what a redesign may and may not change.
+- [Variation build instructions](variant-brief.md): how the three variations are built and verified. They live outside the repository, in `../engineeration-variants/`.
+- [Inspiration research](research/inspiration.md): ten reference products (Apple, Nothing, Linear, Raycast, Brilliant, Duolingo, Imprint, Family, Opal, Teenage Engineering), conventions, clichés, the gap, a ranked motion inventory and three style directions (Bench Instrument, Keynote, Playable Lab). Screenshots in `research/shots/`.
 - [Storage and time](storage.md): the `Store` interface, key layout, file, memory and Redis stores (atomic update), the production guard, date helpers.
 - [Content engine](content-engine.md): card types and caps, lesson rules, the two lesson schemas, the widget catalog, curriculum, picker, news, and how lessons are generated and fact-checked.
 - [AI and budget](ai-and-budget.md): the `Ai` interface, request shape, prices, the usage ledger and the on-demand gate.
