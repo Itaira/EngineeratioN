@@ -9,7 +9,7 @@ import { sampleDrop } from "@/test/fixtures/sample-drop";
 const buildDrop = vi.fn();
 vi.mock("./build", () => ({ buildDrop: (...a: unknown[]) => buildDrop(...a) }));
 
-const { BUILD_LOCK_STALE_MS, buildDropLocked, withBuildLock } = await import("./build-lock");
+const { BUILD_LOCK_STALE_MS, MAX_BUILD_RUNS_PER_DATE, buildDropLocked, skipLine, withBuildLock } = await import("./build-lock");
 
 const DATE = "2026-11-26";
 const T0 = Date.parse("2026-11-26T05:00:00Z");
@@ -53,10 +53,10 @@ describe("withBuildLock", () => {
     const second = await withBuildLock(store, DATE, () => T0 + 60_000, async () => {
       runs++;
     });
-    expect(second).toEqual({ ran: false });
-    expect(runs).toBe(1);
+    expect(second).toEqual({ ran: false, skipped: "build in progress" });
     job.resolve();
     expect(await first).toEqual({ ran: true, value: undefined });
+    expect(runs).toBe(1);
   });
 
   it("ignores a stale lock older than six minutes", async () => {
@@ -64,7 +64,7 @@ describe("withBuildLock", () => {
     await store.set(KEYS.building(DATE), T0);
     expect(BUILD_LOCK_STALE_MS).toBe(6 * 60_000);
     const fresh = await withBuildLock(store, DATE, () => T0 + BUILD_LOCK_STALE_MS - 1, async () => "x");
-    expect(fresh).toEqual({ ran: false });
+    expect(fresh).toEqual({ ran: false, skipped: "build in progress" });
     const stale = await withBuildLock(store, DATE, () => T0 + BUILD_LOCK_STALE_MS, async () => "x");
     expect(stale).toEqual({ ran: true, value: "x" });
   });
@@ -127,7 +127,7 @@ describe("buildDropLocked", () => {
     const store = new MemoryStore();
     await store.set(KEYS.building(DATE), T0);
     buildDrop.mockReset();
-    expect(await buildDropLocked({ ai: createFakeAi([]), store, now }, () => T0 + 1)).toEqual({ date: DATE, ran: false });
+    expect(await buildDropLocked({ ai: createFakeAi([]), store, now }, () => T0 + 1)).toEqual({ date: DATE, ran: false, skipped: "build in progress" });
     expect(buildDrop).not.toHaveBeenCalled();
   });
 });
@@ -172,5 +172,69 @@ describe("the build lock on the Redis store (compare-and-set retries re-run the 
     const results = await Promise.all([a, b]);
     expect(buildDrop).toHaveBeenCalledTimes(1);
     expect(results.filter((r) => r.ran)).toHaveLength(1);
+  });
+});
+
+describe("the retry limit", () => {
+  it("allows four build runs per date, then refuses without running the job and leaves no lock", async () => {
+    const store = new MemoryStore();
+    expect(MAX_BUILD_RUNS_PER_DATE).toBe(4);
+    let runs = 0;
+    const job = async () => ++runs;
+    for (let i = 1; i <= 4; i++) expect(await withBuildLock(store, DATE, () => T0 + i, job)).toEqual({ ran: true, value: i });
+    expect(await store.get(KEYS.buildRuns(DATE))).toBe(4);
+    expect(await withBuildLock(store, DATE, () => T0 + 5, job)).toEqual({ ran: false, skipped: "retry limit reached" });
+    expect(runs).toBe(4);
+    expect(await store.get(KEYS.building(DATE))).toBeNull();
+    expect(await store.get(KEYS.buildRuns(DATE))).toBe(4);
+    // Another date has its own count.
+    expect(await withBuildLock(store, "2026-11-27", () => T0, job)).toEqual({ ran: true, value: 5 });
+  });
+
+  it("does not count a call skipped because a build was in flight", async () => {
+    const store = new MemoryStore();
+    const job = deferred();
+    const first = withBuildLock(store, DATE, () => T0, () => job.promise);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(await withBuildLock(store, DATE, () => T0 + 1, async () => 0)).toEqual({ ran: false, skipped: "build in progress" });
+    job.resolve();
+    await first;
+    expect(await store.get(KEYS.buildRuns(DATE))).toBe(1);
+  });
+
+  it("counts a run whose job threw", async () => {
+    const store = new MemoryStore();
+    await expect(withBuildLock(store, DATE, () => T0, async () => Promise.reject(new Error("boom")))).rejects.toThrow("boom");
+    expect(await store.get(KEYS.buildRuns(DATE))).toBe(1);
+  });
+
+  it("buildDropLocked does not call buildDrop at the limit", async () => {
+    const store = new MemoryStore();
+    await store.set(KEYS.buildRuns(DATE), 4);
+    buildDrop.mockReset();
+    const now = new Date("2026-11-26T12:00:00Z");
+    expect(await buildDropLocked({ ai: createFakeAi([]), store, now }, () => T0)).toEqual({
+      date: DATE,
+      ran: false,
+      skipped: "retry limit reached",
+    });
+    expect(buildDrop).not.toHaveBeenCalled();
+  });
+
+  it("counts each run once on the Redis store, however many compare-and-set retries", async () => {
+    const store = new RedisStore(new FakeRedis(), { backoffMs: 1 });
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, i) => withBuildLock(store, DATE, () => T0 + i, async () => "x")),
+    );
+    const ran = results.filter((r) => r.ran).length;
+    expect(ran).toBeGreaterThanOrEqual(1);
+    expect(await store.get(KEYS.buildRuns(DATE))).toBe(ran);
+  });
+
+  it("skipLine says in one line why the script did nothing", () => {
+    expect(skipLine(DATE, "build in progress")).toBe("A build of the 2026-11-26 drop is already in progress; nothing to do.");
+    expect(skipLine(DATE, "retry limit reached")).toBe(
+      "The 2026-11-26 drop has been retried the maximum number of times (4); nothing to do. It will try again tomorrow.",
+    );
   });
 });

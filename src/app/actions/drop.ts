@@ -11,7 +11,8 @@ export type GenerateResult = { message: string } | null;
 
 /**
  * "Generate now": builds (or repairs) today's drop, then re-renders `/`. A second press while a
- * build for today is in flight starts nothing and only re-renders. Without an API key it returns a
+ * build for today is in flight starts nothing and only re-renders; so does a press once today's
+ * drop has used its build runs (the retry limit, `MAX_BUILD_RUNS_PER_DATE`). Without an API key it returns a
  * plain message instead of throwing. Runs under the Today page's 300-second `maxDuration`.
  */
 export async function generateNow(): Promise<GenerateResult> {
@@ -21,7 +22,11 @@ export async function generateNow(): Promise<GenerateResult> {
   const store = getStore();
   try {
     const run = await buildDropLocked({ ai: createClaudeAi(store, () => new Date()), store, now: new Date() });
-    if (!run.ran) return { message: "Already building today's drop. It will appear here when it's done." };
+    if (!run.ran) {
+      return run.skipped === "build in progress"
+        ? { message: "Already building today's drop. It will appear here when it's done." }
+        : { message: "Today's drop has been retried the maximum number of times. It will try again tomorrow." };
+    }
     return null;
   } catch (err) {
     console.error("generateNow failed", err);

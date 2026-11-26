@@ -26,6 +26,7 @@ beforeEach(() => {
 afterEach(async () => {
   vi.unstubAllEnvs();
   await getStore().set(lockKey(), null);
+  await getStore().set(KEYS.buildRuns(israelDate()), null);
 });
 
 describe("GET /api/cron/daily", () => {
@@ -100,5 +101,14 @@ describe("GET /api/cron/daily", () => {
     await expect(GET(withAuth("Bearer s3cret"))).rejects.toThrow("store down");
     expect(heldDuringBuild).toEqual(expect.any(Number));
     expect(await getStore().get(lockKey())).toBeNull();
+  });
+
+  it("skips with 200 and makes no model calls once the day's retry limit is reached", async () => {
+    vi.stubEnv("CRON_SECRET", "s3cret");
+    await getStore().set(KEYS.buildRuns(israelDate()), 4);
+    const res = await GET(withAuth("Bearer s3cret"));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ date: israelDate(), skipped: "retry limit reached" });
+    expect(buildDrop).not.toHaveBeenCalled();
   });
 });

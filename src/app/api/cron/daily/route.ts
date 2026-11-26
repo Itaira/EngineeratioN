@@ -27,8 +27,9 @@ export async function GET(request: Request): Promise<Response> {
 
   const store = getStore();
   const run = await buildDropLocked({ ai: createClaudeAi(store, () => new Date()), store, now: new Date() });
-  // Another build of today's drop (Generate now, the CLI, a retried cron) is still running.
-  if (!run.ran) return Response.json({ date: run.date, skipped: "build in progress" });
+  // Another build of today's drop (Generate now, the CLI, a retried cron) is still running, or
+  // today's drop has used its build runs ("retry limit reached"). Nothing was built either way.
+  if (!run.ran) return Response.json({ date: run.date, skipped: run.skipped });
   const drop = run.value;
 
   const statuses = {

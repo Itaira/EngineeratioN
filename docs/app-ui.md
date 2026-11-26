@@ -90,8 +90,9 @@ Server pages call `getStore()` and the readers, then pass plain props: Today rea
 1. `await requireSession()` first.
 2. No `ANTHROPIC_API_KEY`: returns `{ message: "No API key is set yet" }` (no throw, no build).
 3. Otherwise builds today's drop through `buildDropLocked` (`src/lib/drop/build-lock.ts`), the same locked entry point the cron route and `npm run drop:generate` use, so none of the three can start a build of a date another is already building. The lock is the store key `building:<date>` holding the start time in ms, taken atomically with `store.update`. A lock younger than 6 minutes (`BUILD_LOCK_STALE_MS`) means a build is in flight: nothing is started and the action returns "Already building today's drop…". An older one is treated as left over from a build that died and is taken over. The key is cleared when the build ends, also on failure, but only if it still holds this run's timestamp (a newer takeover is left alone). See [daily drop](daily-drop.md#one-build-at-a-time) for what the other two callers do when the lock is held.
-4. A thrown build becomes `{ message: "Couldn't build the drop: …" }`.
-5. `revalidatePath('/')` in every case after the session and key checks, so the page re-renders with whatever is stored.
+4. Once today's drop has had its 4 build runs (the retry limit, the scheduled runs included; see [daily drop](daily-drop.md#one-build-at-a-time)) nothing is built and it returns "Today's drop has been retried the maximum number of times. It will try again tomorrow."
+5. A thrown build becomes `{ message: "Couldn't build the drop: …" }`.
+6. `revalidatePath('/')` in every case after the session and key checks, so the page re-renders with whatever is stored.
 
 ## Lessons and the card player
 

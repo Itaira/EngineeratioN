@@ -37,11 +37,11 @@ The ledger lives at `KEYS.usage(month)` as `{ costUsd, byKind, onDemandByDay }`.
 1. `monthly-ceiling` when `ledger.costUsd + daysLeftInMonth(date) * 0.35 >= 15`. The reserve ($0.35 per remaining day, today excluded) keeps the daily drop affordable. Example: on 2026-11-26 (4 days left, $1.40 reserve) a ledger of $13.70 blocks, $13.50 does not.
 2. `daily-cap` when `onDemandByDay[date] >= 30`.
 
-Otherwise it returns `{ allowed: true, remainingToday: 30 - used }`. The daily drop never goes through the gate.
+Otherwise it returns `{ allowed: true, remainingToday: 30 - used }`. The daily drop never goes through the gate (design: the drop itself is never blocked by on-demand use); its spend is bounded by the retry limit of 4 build runs per date, not by this ceiling.
 
 ## On-demand calls
 
-Every call a person triggers counts toward the 30-a-day cap and goes through `onDemandGate` first. There are three:
+These three calls are capped by the app: each counts toward the 30-a-day cap and goes through `onDemandGate` (the cap and the $15 ceiling) first. Building the drop is not one of them: scheduled builds and manual ones ("Generate now", Settings' "Generate today's drop", `npm run drop:generate`) are kind `drop`, are never blocked by the dollar ceiling or the daily cap, and are capped per day by the build retry limit instead: at most 4 build runs per date ([daily drop](daily-drop.md#one-build-at-a-time)). The Anthropic console's monthly limit is the backstop for those. There are three on-demand calls:
 
 | Call | Kind | Where | Gate result |
 |---|---|---|---|

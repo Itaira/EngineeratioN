@@ -24,7 +24,10 @@ beforeEach(() => {
   revalidatePath.mockReset();
   vi.stubEnv("ANTHROPIC_API_KEY", "sk-test");
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await getStore().set(KEYS.buildRuns(israelDate()), null);
+});
 
 describe("generateNow", () => {
   it("checks the session before anything else", async () => {
@@ -60,6 +63,15 @@ describe("generateNow", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await generateNow()).toEqual({ message: "Couldn't build the drop: disk full" });
     expect(await getStore().get(KEYS.building(israelDate()))).toBeNull();
+    expect(revalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("does not build once today's drop has been retried the maximum number of times", async () => {
+    await getStore().set(KEYS.buildRuns(israelDate()), 4);
+    expect(await generateNow()).toEqual({
+      message: "Today's drop has been retried the maximum number of times. It will try again tomorrow.",
+    });
+    expect(buildDrop).not.toHaveBeenCalled();
     expect(revalidatePath).toHaveBeenCalledWith("/");
   });
 });

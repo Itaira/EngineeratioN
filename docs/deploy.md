@@ -84,7 +84,7 @@ Use your real URL and secret (typed in your own terminal, not saved anywhere):
 curl -s -H "Authorization: Bearer $CRON_SECRET" https://YOUR-APP.vercel.app/api/cron/daily
 ```
 
-This builds today's drop, so it takes a minute or two and spends real money (a few cents to well under a dollar). A good response is HTTP 200 with JSON like `{"date":"2026-..","statuses":{"spark":"ok","wider":"ok","signal":"ok","founder":"ok"},"quest":false}` (`quest` is `true` on Sundays). If a status is `failed`, run the same command again: it repairs only the failed section. `{"skipped":"build in progress"}` means another build is running; wait and retry. A 401 means the secret differs from the production one. Then open the app on the phone, log in, and confirm today's drop is there. You can also run `vercel schedules invoke daily-drop` to fire the schedule itself.
+This builds today's drop, so it takes a minute or two and spends real money (a few cents to well under a dollar). A good response is HTTP 200 with JSON like `{"date":"2026-..","statuses":{"spark":"ok","wider":"ok","signal":"ok","founder":"ok"},"quest":false}` (`quest` is `true` on Sundays). If a status is `failed`, run the same command again: it repairs only the failed section. `{"skipped":"build in progress"}` means another build is running; wait and retry. `{"skipped":"retry limit reached"}` means today's drop has already had its 4 build runs (the two schedules count); nothing more is built until tomorrow. A 401 means the secret differs from the production one. Then open the app on the phone, log in, and confirm today's drop is there. You can also run `vercel schedules invoke daily-drop` to fire the schedule itself.
 
 ## 7. On-phone checklist
 
@@ -113,7 +113,7 @@ vercel deploy --prod      # publishes the change
 
 ## 9. Set the monthly limit in Anthropic
 
-In the Anthropic console, open Settings, Limits, and set a monthly spend limit of $15. The app enforces the same ceiling itself ([AI and budget](ai-and-budget.md)); the console limit is the backstop.
+In the Anthropic console, open Settings, Limits, and set a monthly spend limit of $15. The app enforces that ceiling only on on-demand calls (Ask, pushback, stress-test; [AI and budget](ai-and-budget.md)). Scheduled and manual drop builds are never blocked by it; they are capped per day by the retry limit (at most 4 build runs per date), not by the dollar ceiling. The console limit is the backstop for everything.
 
 ## 10. Roll back a bad deploy
 
