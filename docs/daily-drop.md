@@ -50,7 +50,7 @@ Every caller builds through `buildDropLocked(deps)` (`src/lib/drop/build-lock.ts
 ## Running it by hand
 
 - `npm run drop:generate` builds or repairs today's drop (Israel time) with the real model against the local store and prints each section's status. `npm run drop:generate -- --date=2026-11-30` builds for that date (its `now` is noon Israel time on that date). It loads `.env.local` itself; without `ANTHROPIC_API_KEY` it prints one line and exits 1. It also exits 1 if any section failed, and running it again rebuilds only those. If another build of that date holds the lock, or the date has had its 4 build runs, it prints one line and exits 0 without building.
-- `npm run seed` writes the sample drop (`src/test/fixtures/sample-drop.ts`) under today's date in the local store, replacing any drop stored for today. No key needed.
+- `npm run seed` writes the sample drop (`src/test/fixtures/sample-drop.ts`) under today's date in the local store, replacing any drop stored for today. No key needed. It refuses with one line and exits 1 when any cloud store credential (`KV_REST_API_URL`, `KV_REST_API_TOKEN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) is set, from the environment or `.env.local`, so the sample can never overwrite a real drop (`seedRefusal` in `scripts/seed-guard.ts`, tested in `scripts/seed-guard.test.ts`).
 - To trigger the route locally: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/daily` with the dev server running.
 
 ## Status

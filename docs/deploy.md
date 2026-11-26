@@ -31,7 +31,7 @@ vercel storage status                             # shows the store and which en
 vercel env ls                                     # lists variable NAMES only (never values)
 ```
 
-Pick the free plan and a region near Israel (a Frankfurt or other EU region) when prompted; if the CLI asks for a billing plan id, `--help` lists them. If a prompt needs the browser, finish it there and rerun nothing: do not run `vercel install` a second time, which can create a second store.
+If the CLI offers a plan, pick the free one; if it offers a region, pick one near Israel (Frankfurt or another EU region). If it asks for a billing plan id, `--help` lists them. If a prompt needs the browser, finish it there and rerun nothing: do not run `vercel install` a second time, which can create a second store.
 
 The app reads either of these pairs, whichever the integration set: `KV_REST_API_URL` with `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` with `UPSTASH_REDIS_REST_TOKEN`. Check that `vercel env ls` shows one pair for Production. (`REDIS_URL` is a TCP address the app does not use.) With no pair set, the deployed app refuses to start rather than using the ephemeral filesystem.
 
@@ -41,25 +41,37 @@ The app reads either of these pairs, whichever the integration set: `KV_REST_API
 |---|---|
 | `ANTHROPIC_API_KEY` | The Anthropic console, API keys, create a key for this app. |
 | `APP_PASSCODE` | Your choice. Long enough that lockout (see [auth](auth.md)) is the only practical guard. |
-| `SESSION_SECRET` | Generate: `openssl rand -base64 48` (at least 32 characters). |
-| `CRON_SECRET` | Generate: `openssl rand -hex 32`. Vercel sends it as the bearer token on scheduled calls. |
+| `SESSION_SECRET` | Generated below into a shell variable (`openssl rand -base64 48`, at least 32 characters). Not needed again after it is added. |
+| `CRON_SECRET` | Generated below into a shell variable (`openssl rand -hex 32`). Vercel sends it as the bearer token on scheduled calls. **You need it again in step 6**, and Vercel will not show it back once it is marked sensitive. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | `npx web-push generate-vapid-keys` prints both. Keep the private one secret. |
 | `VAPID_SUBJECT` | `mailto:you@example.com` (your address) or an `https:` URL. |
 
-Add each one. The CLI asks for the value on standard input, so nothing lands in shell history:
+Add each one. Typed values: the CLI asks for the value, so nothing lands in shell history. The two generated secrets: generate each into a shell variable first, add it from the variable, and keep the one you need later:
 
 ```
 vercel env add ANTHROPIC_API_KEY production      # paste the key, mark it sensitive when asked
 vercel env add APP_PASSCODE production
-vercel env add SESSION_SECRET production
-vercel env add CRON_SECRET production
+
+SESSION_SECRET=$(openssl rand -base64 48)        # held only in this terminal
+printf '%s' "$SESSION_SECRET" | vercel env add SESSION_SECRET production
+unset SESSION_SECRET                             # never needed again
+
+CRON_SECRET=$(openssl rand -hex 32)              # held only in this terminal
+printf '%s' "$CRON_SECRET" | vercel env add CRON_SECRET production
+# Keep this terminal open until step 6, or save the value in your password manager now:
+#   printf '%s\n' "$CRON_SECRET"   (copy it into the password manager, then clear the screen)
+
 vercel env add VAPID_PUBLIC_KEY production
 vercel env add VAPID_PRIVATE_KEY production
 vercel env add VAPID_SUBJECT production
 vercel env ls production                         # confirm all seven plus the Redis pair are listed
 ```
 
+If the CLI does not take a piped value on your version, run `vercel env add CRON_SECRET production` and paste `$CRON_SECRET`'s value at its prompt (print it once with `printf '%s\n' "$CRON_SECRET"`). This guide has not been run against the CLI.
+
 Do not change VAPID keys later without re-enabling the notification in Settings ([details below](#morning-notification-keys)).
+
+**Preview deployments and local copies share the production store.** If `vercel storage status` shows the Redis variables in Preview too, every preview deployment reads and writes the same drops, progress, ideas and spend as production. The same goes for any local `.env.local` that holds the Redis pair: `npm run dev` and `npm run drop:generate` would then use the production store (`npm run seed` refuses to run while those variables are set, so the sample can never overwrite a real drop). So do not pull the production variables to this machine (`vercel env pull` writes them into a local file); keep local work on the file store in `.data/`.
 
 ## 5. Deploy to production
 
@@ -78,13 +90,29 @@ Vercel adds up to a few minutes of jitter (up to 15 on the Hobby plan), so runs 
 
 ## 6. Run the cron route once by hand
 
-Use your real URL and secret (typed in your own terminal, not saved anywhere):
+Use your real URL. `$CRON_SECRET` must hold the secret from step 4: in the same terminal it still does. In a new terminal, read it from your password manager without it showing or reaching shell history:
+
+```
+read -rs CRON_SECRET        # paste the secret, press Enter (nothing is echoed)
+```
+
+Then:
 
 ```
 curl -s -H "Authorization: Bearer $CRON_SECRET" https://YOUR-APP.vercel.app/api/cron/daily
 ```
 
-This builds today's drop, so it takes a minute or two and spends real money (a few cents to well under a dollar). A good response is HTTP 200 with JSON like `{"date":"2026-..","statuses":{"spark":"ok","wider":"ok","signal":"ok","founder":"ok"},"quest":false}` (`quest` is `true` on Sundays). If a status is `failed`, run the same command again: it repairs only the failed section. `{"skipped":"build in progress"}` means another build is running; wait and retry. `{"skipped":"retry limit reached"}` means today's drop has already had its 4 build runs (the two schedules count); nothing more is built until tomorrow. A 401 means the secret differs from the production one. Then open the app on the phone, log in, and confirm today's drop is there. You can also run `vercel schedules invoke daily-drop` to fire the schedule itself.
+This builds today's drop, so it takes a minute or two and spends real money (a few cents to well under a dollar). A good response is HTTP 200 with JSON like `{"date":"2026-..","statuses":{"spark":"ok","wider":"ok","signal":"ok","founder":"ok"},"quest":false}` (`quest` is `true` on Sundays). If a status is `failed`, run the same command again: it repairs only the failed section. `{"skipped":"build in progress"}` means another build is running; wait and retry. `{"skipped":"retry limit reached"}` means today's drop has already had its 4 build runs (the two schedules count); nothing more is built until tomorrow. A 401 means the secret differs from the production one (or `$CRON_SECRET` is empty in this terminal). Then open the app on the phone, log in, and confirm today's drop is there. You can also run `vercel schedules invoke daily-drop` to fire the schedule itself.
+
+### One-time check: the store's compare-and-set on the real Redis
+
+The build lock and the login lockout rely on the Redis store's atomic compare-and-set, which has only been tested against a fake Redis. Check it once, on a day whose drop has not been built yet (so a build takes a minute or more): instead of the single `curl` above, send two at the same moment:
+
+```
+for i in 1 2; do curl -s -H "Authorization: Bearer $CRON_SECRET" https://YOUR-APP.vercel.app/api/cron/daily & done; wait; echo
+```
+
+Expected: one response comes back within a second or two as `{"date":"…","skipped":"build in progress"}`, and the other a minute or two later with the statuses. That shows two function instances could not both take the lock. If both responses carry statuses, the lock did not hold: do not rely on it, compare Settings' spend for the two builds, and report it. Either way this is safe to run: the worst case is one extra drop build (well under a dollar), and both runs count toward the day's 4 build runs. If today's drop already exists and is complete, both calls return quickly and the check proves nothing; run it on a later day before 05:00, or after a failed section.
 
 ## 7. On-phone checklist
 
