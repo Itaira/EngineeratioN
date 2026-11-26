@@ -9,6 +9,11 @@ update<T>(key, fn): Promise<T>   // atomic read-modify-write, returns new value
 keys(prefix): Promise<string[]>
 ```
 
+## Rules for code that uses the store
+
+- **`update` callbacks must be pure.** The cloud store re-runs the function after a compare-and-set conflict, so it must compute its result from its `current` argument alone and leave no side effect behind. A flag set inside the callback has to be reset at its start (the build lock, the build run count and the login lockout do this), and nothing may be appended, sent or logged from inside it. `MemoryStore` and `FileStore` run it once, so only the cloud store exposes a mistake; `src/lib/store/cloud-callers.test.ts` and `src/lib/drop/build-lock.test.ts` run the lockout, `completeLesson`, `recordUsage`, idea feedback and the build lock against `RedisStore(FakeRedis)` for that reason.
+- **Schema changes must be additive, with defaults on read.** A stored drop that no longer parses as a `Drop` is treated as missing (`getDrop` logs a warning and returns `null`), so a breaking schema change would make every stored drop vanish from Today and the archive, and the next build would rebuild today's from scratch. Add fields as optional or nullable and fill them when reading; the progress service does this (`normalize`, including bringing old bare-number markers to `{ unit, setOn }`), as does the quests state (AI quests without a `week`).
+
 ## Key layout (`src/lib/store/keys.ts`)
 
 `drop:<YYYY-MM-DD>`, `progress`, `quests`, `ideas`, `usage:<YYYY-MM>`, `flags` (a list of `{ date, section, cardIndex, at }` card reports, see [app UI](app-ui.md#flagging)), `push`, `auth:fails`, `building:<YYYY-MM-DD>` (start time in ms of an in-flight drop build from any caller, `null` when none; see [app UI](app-ui.md#generate-now)), `buildRuns:<YYYY-MM-DD>` (how many drop builds have started for that date, the retry limit; see [daily drop](daily-drop.md#one-build-at-a-time)).
