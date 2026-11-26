@@ -114,4 +114,36 @@ describe("AskBox", () => {
     expect(screen.getByRole("button", { name: "Ask" })).toBeDisabled();
     await waitFor(() => expect(fetchMock).not.toHaveBeenCalled());
   });
+
+  it("sends at most six history items, so the 13th question in a session still succeeds", async () => {
+    fetchMock.mockImplementation(async () => streamOf("ok"));
+    const user = await open();
+    const box = screen.getByRole("textbox", { name: "Your question" });
+    for (let n = 1; n <= 13; n++) {
+      await user.type(box, `q${n}`);
+      await user.click(screen.getByRole("button", { name: "Ask" }));
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(n));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Ask" })).toBeDisabled());
+      await waitFor(() => expect(box).toHaveValue(""));
+    }
+    const histories = fetchMock.mock.calls.map((c) => JSON.parse(c[1].body).history as unknown[]);
+    expect(Math.max(...histories.map((h) => h.length))).toBe(6);
+    expect(histories[12]).toHaveLength(6);
+    expect(screen.queryByText(/Try again/)).toBeNull();
+    expect(screen.getAllByText("ok")).toHaveLength(13);
+  });
+
+  it("cuts a long earlier answer to 2,000 characters in the history it sends", async () => {
+    fetchMock.mockResolvedValueOnce(streamOf("a".repeat(3000))).mockResolvedValueOnce(streamOf("ok"));
+    const user = await open();
+    const box = screen.getByRole("textbox", { name: "Your question" });
+    await user.type(box, "one");
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    await waitFor(() => expect(box).toHaveValue(""));
+    await user.type(box, "two");
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const history = JSON.parse(fetchMock.mock.calls[1][1].body).history;
+    expect(history[1].content).toHaveLength(2000);
+  });
 });

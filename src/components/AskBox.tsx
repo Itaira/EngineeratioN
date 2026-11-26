@@ -16,6 +16,9 @@ type Message = { role: "user" | "assistant"; content: string };
 type Problem = "daily-cap" | "monthly-ceiling" | "no-api-key" | "error";
 
 const MAX_QUESTION = 500;
+/** What /api/ask accepts: it keeps the last six messages anyway, and each may be at most 2,000 characters. */
+const HISTORY_SENT = 6;
+const MAX_HISTORY_CONTENT = 2000;
 
 const PROBLEM_TEXT: Record<Problem, string> = {
   "daily-cap": "You've used today's 30 questions",
@@ -52,7 +55,7 @@ export function AskBox({ date, section, gate }: AskBoxProps) {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date, section, question: q, history: messages }),
+        body: JSON.stringify({ date, section, question: q, history: messages.slice(-HISTORY_SENT).map((m) => ({ ...m, content: m.content.slice(0, MAX_HISTORY_CONTENT) })) }),
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { reason?: string } | null;

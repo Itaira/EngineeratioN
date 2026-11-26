@@ -38,6 +38,11 @@ describe("completeLessonAction", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/");
   });
 
+  it.each(["spark", "wider", "signal", "founder"] as const)("accepts and records the %s section", async (section) => {
+    await completeLessonAction("2026-11-26", section);
+    expect((await getProgress(store)).completed[`2026-11-26:${section}`]).toEqual({ at: israelDate() });
+  });
+
   it("is idempotent", async () => {
     await completeLessonAction("2026-11-26", "spark");
     expect(await completeLessonAction("2026-11-26", "spark")).toEqual({ streak: 1 });
