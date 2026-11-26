@@ -9,10 +9,19 @@ const WEIGHTS = { current: 0.5, review: 0.2, preview: 0.15, extra: 0.15 } as con
 type WeightedBucket = keyof typeof WEIGHTS;
 const ORDER: WeightedBucket[] = ["current", "review", "preview", "extra"];
 
-/** Unit the lectures have reached: the explicit marker, else the semester week scaled to the course. */
+/**
+ * Unit the lectures have reached. A marker he set keeps advancing at the course's pace (maxUnit / 13
+ * units a week) from the day he set it, rounded up and kept within 1..maxUnit; without one it is the
+ * semester week scaled to the course.
+ */
 export function markerFor(course: Course, settings: Settings, today: string): number {
   const set = settings.markers[course.id];
-  if (set !== undefined) return set;
+  if (set !== undefined) {
+    const weeks = Math.max(0, Math.floor(daysBetween(set.setOn, today) / 7));
+    // Multiply before dividing so a whole number of units stays exact before the round up.
+    const unit = Math.ceil(set.unit + (weeks * course.maxUnit) / 13);
+    return Math.min(Math.max(unit, 1), course.maxUnit);
+  }
   const week = Math.min(Math.max(Math.floor(daysBetween(settings.semesterStart, today) / 7) + 1, 1), 13);
   return Math.ceil((week / 13) * course.maxUnit);
 }

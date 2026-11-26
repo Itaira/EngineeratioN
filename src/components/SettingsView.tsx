@@ -6,6 +6,7 @@ import type { PushSub } from "@/lib/push/service";
 import { clearOfflineCaches } from "@/lib/pwa/client";
 import type { SectionId } from "@/lib/content/schema";
 import type { SectionStatuses } from "@/lib/drop/read";
+import { shortDay } from "@/lib/time";
 import { MorningNotification } from "./MorningNotification";
 import { Panel } from "./Panel";
 import { SECTIONS, accentStyle } from "./sections";
@@ -20,14 +21,15 @@ type SettingsViewProps = {
   currentCourseIds: string[];
   /** Each current course's marker as the picker sees it (`markerFor`). */
   markers: Record<string, number>;
-  /** Courses whose marker he set; the rest are estimated from the semester start. */
-  explicitMarkerIds: string[];
+  /** The day he set each marker he set (course id to date); the rest are estimated from the semester start. */
+  markerSetOn: Record<string, string>;
   semesterStart: string;
   spend: { costUsd: number; ceilingUsd: number; onDemandToday: number; dailyCap: number };
   /** Today's drop, section by section; null when there is none yet. */
   dropSections: SectionStatuses | null;
   onSaveCourses: (ids: string[]) => Promise<void>;
-  onSaveMarkers: (markers: Record<string, number>) => Promise<void>;
+  /** A unit sets that course's marker; null goes back to the estimate. */
+  onSaveMarkers: (markers: Record<string, number | null>) => Promise<void>;
   onSaveSemesterStart: (date: string) => Promise<void>;
   onRebuild: () => Promise<RebuildResult>;
   /** The server's VAPID public key, or null when notifications are not configured. */
@@ -141,18 +143,28 @@ function CoursesPanel({ courses, currentCourseIds, onSave }: { courses: Settings
 function MarkersPanel({
   courses,
   markers,
-  explicitMarkerIds,
+  markerSetOn,
   onSave,
 }: {
   courses: SettingsCourse[];
   markers: Record<string, number>;
-  explicitMarkerIds: string[];
+  markerSetOn: Record<string, string>;
   onSave: SettingsViewProps["onSaveMarkers"];
 }) {
   const [values, setValues] = useState(markers);
   const [moved, setMoved] = useState<Set<string>>(new Set());
   const [state, run] = useSave();
-  const explicit = new Set(explicitMarkerIds);
+
+  function backToEstimate(id: string) {
+    void run(async () => {
+      await onSave({ [id]: null });
+      setMoved((s) => {
+        const next = new Set(s);
+        next.delete(id);
+        return next;
+      });
+    });
+  }
 
   function save() {
     const changed = Object.fromEntries([...moved].map((id) => [id, values[id]]));
@@ -172,11 +184,17 @@ function MarkersPanel({
           {courses.map((c) => {
             const unit = values[c.id] ?? 1;
             const here = c.topics.filter((t) => t.unit === unit);
+            const setOn = markerSetOn[c.id];
             return (
               <div key={c.id} role="group" aria-label={c.name} className="py-4">
                 <div className="mb-2 flex items-start justify-between gap-3">
                   <h3 className="font-display text-[16px] leading-tight font-bold">{c.name}</h3>
-                  {!explicit.has(c.id) && !moved.has(c.id) && <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] font-semibold text-ink/55">Estimated</span>}
+                  {!moved.has(c.id) &&
+                    (setOn ? (
+                      <span className="chip shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold">Set by you on {shortDay(setOn)}</span>
+                    ) : (
+                      <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] font-semibold text-ink/55">Estimated</span>
+                    ))}
                 </div>
                 <Slider
                   spec={{ label: "I'm about here: ", min: 1, max: c.maxUnit, default: unit, step: 1, unit: "" }}
@@ -201,6 +219,16 @@ function MarkersPanel({
                     ))
                   )}
                 </ul>
+                {setOn && (
+                  <button
+                    type="button"
+                    onClick={() => backToEstimate(c.id)}
+                    disabled={state === "saving"}
+                    className="press mt-2 inline-flex min-h-11 items-center rounded-full bg-white/[0.05] px-4 text-sm font-semibold text-ink/80 ring-1 ring-white/10 hover:bg-white/[0.08] disabled:opacity-60"
+                  >
+                    Use estimate
+                  </button>
+                )}
               </div>
             );
           })}
@@ -321,12 +349,13 @@ export function SettingsView(props: SettingsViewProps) {
   return (
     <div className="flex flex-col gap-4">
       <CoursesPanel courses={props.courses} currentCourseIds={props.currentCourseIds} onSave={props.onSaveCourses} />
-      {/* Remounts when the course list changes, so a newly ticked course gets its slider at the server's value. */}
+      {/* Remounts when the course list or a marker's origin changes, so the sliders show the server's
+          values (a newly ticked course, or the estimate after "Use estimate"). */}
       <MarkersPanel
-        key={props.currentCourseIds.join(",")}
+        key={`${props.currentCourseIds.join(",")}|${JSON.stringify(props.markerSetOn)}`}
         courses={current}
         markers={props.markers}
-        explicitMarkerIds={props.explicitMarkerIds}
+        markerSetOn={props.markerSetOn}
         onSave={props.onSaveMarkers}
       />
       <SemesterPanel semesterStart={props.semesterStart} onSave={props.onSaveSemesterStart} />

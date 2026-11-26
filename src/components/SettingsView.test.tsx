@@ -18,7 +18,7 @@ function view(over: Partial<Parameters<typeof SettingsView>[0]> = {}) {
     courses: COURSES,
     currentCourseIds: ["harm", "circ"],
     markers: { harm: 2, circ: 4 },
-    explicitMarkerIds: ["harm"],
+    markerSetOn: { harm: "2026-11-20" },
     semesterStart: "2026-10-25",
     spend: { costUsd: 3.2, ceilingUsd: 15, onDemandToday: 4, dailyCap: 30 },
     dropSections: null,
@@ -73,6 +73,25 @@ describe("SettingsView", () => {
     expect(within(where).getByText("Circuits topic 5")).toBeInTheDocument();
     await user.click(within(where).getByRole("button", { name: "Save" }));
     expect(onSaveMarkers).toHaveBeenCalledWith({ circ: 5 });
+    expect(await within(where).findByText("Saved")).toBeInTheDocument();
+  });
+
+  it("says whether each marker is estimated or set by him, and when", () => {
+    view();
+    const where = section("Where I am");
+    const harm = within(where).getByRole("group", { name: "Harmonic Analysis" });
+    expect(harm).toHaveTextContent("Set by you on Fri 20 Nov");
+    expect(within(harm).queryByText("Estimated")).toBeNull();
+    const circ = within(where).getByRole("group", { name: "Circuits" });
+    expect(within(circ).getByText("Estimated")).toBeInTheDocument();
+    expect(within(circ).queryByRole("button", { name: "Use estimate" })).toBeNull();
+  });
+
+  it("'Use estimate' removes a marker he set", async () => {
+    const { onSaveMarkers, user } = view();
+    const where = section("Where I am");
+    await user.click(within(within(where).getByRole("group", { name: "Harmonic Analysis" })).getByRole("button", { name: "Use estimate" }));
+    expect(onSaveMarkers).toHaveBeenCalledWith({ harm: null });
     expect(await within(where).findByText("Saved")).toBeInTheDocument();
   });
 

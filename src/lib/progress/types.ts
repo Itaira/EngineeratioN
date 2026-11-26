@@ -5,9 +5,13 @@ export type Streak = {
   freezeWeek: string | null;
 };
 
+/** "I'm about here", set by him: the unit and the Israel date he set it, so it keeps advancing from there. */
+export type Marker = { unit: number; setOn: string };
+
 export type Settings = {
   currentCourseIds: string[];
-  markers: Record<string, number>;
+  /** Only courses whose marker he set; the others follow the semester estimate. */
+  markers: Record<string, Marker>;
   semesterStart: string;
 };
 

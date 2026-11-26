@@ -20,9 +20,36 @@ describe("markerFor", () => {
   });
   it("prefers an explicit marker and clamps the week to 1..13", () => {
     const c = getCourse("circuits-linear-systems")!;
-    expect(markerFor(c, { ...settings, markers: { [c.id]: 8 } }, today)).toBe(8);
+    expect(markerFor(c, { ...settings, markers: { [c.id]: { unit: 8, setOn: today } } }, today)).toBe(8);
     expect(markerFor(c, settings, "2026-10-01")).toBe(1);
     expect(markerFor(c, settings, "2027-06-01")).toBe(c.maxUnit);
+  });
+});
+
+describe("markerFor with a marker he set", () => {
+  const circuits = getCourse("circuits-linear-systems")!; // maxUnit 13: one unit a week
+  const harmonic = getCourse("harmonic-analysis")!; // maxUnit 3
+  const at = (course: typeof circuits, unit: number, setOn: string, on: string) =>
+    markerFor(course, { ...settings, markers: { [course.id]: { unit, setOn } } }, on);
+
+  it("keeps advancing at the course's pace from the day it was set", () => {
+    expect(circuits.maxUnit).toBe(13);
+    expect(at(circuits, 8, "2026-11-26", "2026-11-26")).toBe(8);
+    expect(at(circuits, 8, "2026-11-26", "2026-12-02")).toBe(8); // six days: no full week yet
+    expect(at(circuits, 8, "2026-11-26", "2026-12-03")).toBe(9);
+    expect(at(circuits, 8, "2026-11-26", "2026-12-17")).toBe(11);
+  });
+
+  it("rounds a fractional advance up to a whole unit", () => {
+    expect(harmonic.maxUnit).toBe(3);
+    // 3 weeks * 3/13 = 0.69 of a unit
+    expect(at(harmonic, 1, "2026-11-01", "2026-11-22")).toBe(2);
+    expect(at(harmonic, 1, "2026-11-01", "2026-11-01")).toBe(1);
+  });
+
+  it("stays within 1..maxUnit, and never goes back for a date before it was set", () => {
+    expect(at(circuits, 12, "2026-11-26", "2027-03-01")).toBe(13);
+    expect(at(circuits, 5, "2026-11-26", "2026-11-01")).toBe(5);
   });
 });
 

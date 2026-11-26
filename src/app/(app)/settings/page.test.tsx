@@ -18,7 +18,7 @@ const { default: SettingsPage } = await import("./page");
 const { recordUsage } = await import("@/lib/ai/budget");
 const { updateSettings } = await import("@/lib/progress/service");
 const { KEYS } = await import("@/lib/store");
-const { israelDate } = await import("@/lib/time");
+const { israelDate, shortDay } = await import("@/lib/time");
 
 beforeEach(() => {
   store = new MemoryStore();
@@ -34,12 +34,15 @@ describe("settings page", () => {
     expect(within(courses).queryByRole("checkbox", { name: "Communications" })).toBeNull();
   });
 
-  it("prefills each marker from markerFor, and a saved one as saved", async () => {
+  it("prefills each marker from markerFor, and a saved one as saved, with the day he set it", async () => {
     await updateSettings(store, { markers: { "quantum-solid-state": 7 } });
     render(await SettingsPage());
     const where = screen.getByRole("region", { name: "Where I am" });
-    expect(within(within(where).getByRole("group", { name: "Quantum Physics of Atoms and Solid State" })).getByRole("slider")).toHaveValue("7");
+    const quantum = within(where).getByRole("group", { name: "Quantum Physics of Atoms and Solid State" });
+    expect(within(quantum).getByRole("slider")).toHaveValue("7");
+    expect(quantum).toHaveTextContent(`Set by you on ${shortDay(israelDate())}`);
     expect(within(where).getAllByRole("slider")).toHaveLength(5);
+    expect(within(where).getAllByText("Estimated")).toHaveLength(4);
   });
 
   it("shows this month's spend, today's count and today's drop sections", async () => {

@@ -55,7 +55,7 @@ export default async function SettingsPage() {
         courses={courses}
         currentCourseIds={settings.currentCourseIds}
         markers={markers}
-        explicitMarkerIds={Object.keys(settings.markers)}
+        markerSetOn={Object.fromEntries(Object.entries(settings.markers).map(([id, m]) => [id, m.setOn]))}
         semesterStart={settings.semesterStart}
         spend={{
           costUsd: usage.costUsd,

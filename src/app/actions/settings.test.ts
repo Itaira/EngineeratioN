@@ -54,9 +54,19 @@ describe("settings actions", () => {
     expect((await getProgress(store)).settings.currentCourseIds).toHaveLength(5);
   });
 
-  it("saves markers for current courses", async () => {
+  it("saves markers for current courses, dated today", async () => {
     await saveMarkersAction({ "harmonic-analysis": 3, "complex-functions": 9 });
-    expect((await getProgress(store)).settings.markers).toEqual({ "harmonic-analysis": 3, "complex-functions": 9 });
+    const setOn = israelDate();
+    expect((await getProgress(store)).settings.markers).toEqual({
+      "harmonic-analysis": { unit: 3, setOn },
+      "complex-functions": { unit: 9, setOn },
+    });
+  });
+
+  it("removes a marker given null, so the estimate applies again", async () => {
+    await saveMarkersAction({ "harmonic-analysis": 3, "complex-functions": 9 });
+    await saveMarkersAction({ "harmonic-analysis": null });
+    expect(Object.keys((await getProgress(store)).settings.markers)).toEqual(["complex-functions"]);
   });
 
   it.each([
@@ -66,6 +76,8 @@ describe("settings actions", () => {
     ["a fractional unit", { "harmonic-analysis": 1.5 }],
     ["NaN", { "harmonic-analysis": Number.NaN }],
     ["a string unit", { "harmonic-analysis": "2" }],
+    ["an object unit", { "harmonic-analysis": { unit: 2, setOn: "2026-11-26" } }],
+    ["null for a course he is not taking", { "calculus-1": null }],
     ["a non-object", null],
   ])("rejects a marker for %s", async (_, markers) => {
     await expect(saveMarkersAction(markers as never)).rejects.toThrow();

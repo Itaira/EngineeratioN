@@ -10,6 +10,7 @@ import {
   updateSettings,
 } from "./service";
 import { DEFAULT_SEMESTER_START } from "./types";
+import { israelDate } from "@/lib/time";
 
 const a = { date: "2026-11-26", section: "spark" as const, today: "2026-11-26" };
 
@@ -75,22 +76,46 @@ describe("progress service", () => {
     expect((await getProgress(store)).requestedTopicId).toBeNull();
   });
 
-  it("updateSettings ignores unknown courses and clamps markers", async () => {
+  it("updateSettings ignores unknown courses, clamps markers and dates them", async () => {
     const store = new MemoryStore();
-    const p = await updateSettings(store, {
-      currentCourseIds: ["harmonic-analysis", "bogus"],
-      markers: { "harmonic-analysis": 99, "complex-functions": 0, bogus: 3 },
-    });
+    const p = await updateSettings(
+      store,
+      {
+        currentCourseIds: ["harmonic-analysis", "bogus"],
+        markers: { "harmonic-analysis": 99, "complex-functions": 0, bogus: 3 },
+      },
+      "2026-11-20",
+    );
     expect(p.settings.currentCourseIds).toEqual(["harmonic-analysis"]);
-    expect(p.settings.markers).toEqual({ "harmonic-analysis": 3, "complex-functions": 1 });
+    expect(p.settings.markers).toEqual({
+      "harmonic-analysis": { unit: 3, setOn: "2026-11-20" },
+      "complex-functions": { unit: 1, setOn: "2026-11-20" },
+    });
   });
 
   it("updateSettings ignores a NaN or infinite marker and keeps the one already set", async () => {
     const store = new MemoryStore();
-    await updateSettings(store, { markers: { "harmonic-analysis": 2 } });
+    await updateSettings(store, { markers: { "harmonic-analysis": 2 } }, "2026-11-20");
     const p = await updateSettings(store, {
       markers: { "harmonic-analysis": Number.NaN, "complex-functions": Number.POSITIVE_INFINITY, "probability-statistics": -Infinity },
     });
-    expect(p.settings.markers).toEqual({ "harmonic-analysis": 2 });
+    expect(p.settings.markers).toEqual({ "harmonic-analysis": { unit: 2, setOn: "2026-11-20" } });
+  });
+
+  it("updateSettings removes a marker given null, so the estimate applies again", async () => {
+    const store = new MemoryStore();
+    await updateSettings(store, { markers: { "harmonic-analysis": 2, "complex-functions": 4 } }, "2026-11-20");
+    const p = await updateSettings(store, { markers: { "harmonic-analysis": null } }, "2026-11-21");
+    expect(p.settings.markers).toEqual({ "complex-functions": { unit: 4, setOn: "2026-11-20" } });
+  });
+
+  it("reads an old bare-number marker as set today, and the next write stores that form", async () => {
+    const store = new MemoryStore();
+    await store.set(KEYS.progress, { settings: { markers: { "harmonic-analysis": 2, bogus: { nope: 1 } } } });
+    const today = israelDate();
+    expect((await getProgress(store)).settings.markers).toEqual({ "harmonic-analysis": { unit: 2, setOn: today } });
+    await completeLesson(store, { date: today, section: "wider", today });
+    const stored = await store.get<{ settings: { markers: unknown } }>(KEYS.progress);
+    expect(stored?.settings.markers).toEqual({ "harmonic-analysis": { unit: 2, setOn: today } });
   });
 });

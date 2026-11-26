@@ -22,8 +22,11 @@ export async function saveCoursesAction(courseIds: string[]): Promise<void> {
   revalidatePath("/settings");
 }
 
-/** "Where I am": a whole unit from 1 to the course's last, for courses he is taking now. Anything else throws and saves nothing. */
-export async function saveMarkersAction(markers: Record<string, number>): Promise<void> {
+/**
+ * "Where I am": per course he is taking now, a whole unit from 1 to the course's last (set today, it
+ * then advances with the course) or null ("Use estimate"). Anything else throws and saves nothing.
+ */
+export async function saveMarkersAction(markers: Record<string, number | null>): Promise<void> {
   await requireSession();
   if (typeof markers !== "object" || markers === null || Array.isArray(markers)) throw new Error("invalid markers");
   const store = getStore();
@@ -31,6 +34,7 @@ export async function saveMarkersAction(markers: Record<string, number>): Promis
   for (const [id, unit] of Object.entries(markers)) {
     const course = getCourse(id);
     if (!course || !current.has(id)) throw new Error("not a current course");
+    if (unit === null) continue;
     if (typeof unit !== "number" || !Number.isInteger(unit) || unit < 1 || unit > course.maxUnit) throw new Error("invalid unit");
   }
   await updateSettings(store, { markers });
