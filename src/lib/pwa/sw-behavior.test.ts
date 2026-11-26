@@ -9,15 +9,18 @@ import { MAX_ENTRIES } from "./cache-rules";
 const ORIGIN = "https://app.example";
 type Listener = (event: Record<string, unknown>) => void;
 
-function loadWorker(fetchImpl: (req: { url: string }) => Promise<unknown>) {
+type FetchArg = { url: string } | string;
+const urlOf = (req: FetchArg) => (typeof req === "string" ? req : req.url);
+
+function loadWorker(fetchImpl: (req: FetchArg, init?: Record<string, unknown>) => Promise<unknown>) {
   const listeners: Record<string, Listener> = {};
   const stores = new Map<string, Map<string, unknown>>();
   const cacheOf = (name: string) => {
     if (!stores.has(name)) stores.set(name, new Map());
     const m = stores.get(name)!;
     return {
-      put: async (req: { url: string }, res: unknown) => void m.set(req.url, res),
-      delete: async (req: { url: string } | string) => m.delete(typeof req === "string" ? req : req.url),
+      put: async (req: FetchArg, res: unknown) => void m.set(urlOf(req), res),
+      delete: async (req: FetchArg) => m.delete(urlOf(req)),
       keys: async () => [...m.keys()].map((url) => ({ url })),
     };
   };
@@ -47,7 +50,12 @@ function loadWorker(fetchImpl: (req: { url: string }) => Promise<unknown>) {
     await Promise.all(waits);
     return { handled: response !== undefined, result };
   }
-  return { fetchEvent, stores, listeners };
+  async function message(data: unknown) {
+    const waits: Promise<unknown>[] = [];
+    listeners.message({ data, waitUntil: (p: Promise<unknown>) => waits.push(p) });
+    await Promise.all(waits);
+  }
+  return { fetchEvent, message, stores, listeners };
 }
 
 const okResponse = (url: string, over: Record<string, unknown> = {}) => ({ status: 200, type: "basic", redirected: false, url, clone() { return this; }, ...over });
@@ -57,7 +65,7 @@ describe("public/sw.js behaviour", () => {
     let online = true;
     const w = loadWorker(async (req) => {
       if (!online) throw new TypeError("offline");
-      return okResponse(req.url);
+      return okResponse(urlOf(req));
     });
     const home = { url: `${ORIGIN}/`, mode: "navigate" };
     const first = await w.fetchEvent(home);
@@ -77,14 +85,14 @@ describe("public/sw.js behaviour", () => {
   });
 
   it("leaves POSTs, /api and /login alone", async () => {
-    const w = loadWorker(async (req) => okResponse(req.url));
+    const w = loadWorker(async (req) => okResponse(urlOf(req)));
     expect((await w.fetchEvent({ url: `${ORIGIN}/`, mode: "navigate", method: "POST" })).handled).toBe(false);
     expect((await w.fetchEvent({ url: `${ORIGIN}/api/ask`, mode: "navigate" })).handled).toBe(false);
     expect((await w.fetchEvent({ url: `${ORIGIN}/login`, mode: "navigate" })).handled).toBe(false);
   });
 
   it("keeps the cache bounded, dropping the oldest entries", async () => {
-    const w = loadWorker(async (req) => okResponse(req.url));
+    const w = loadWorker(async (req) => okResponse(urlOf(req)));
     for (let i = 0; i < MAX_ENTRIES + 5; i++) await w.fetchEvent({ url: `${ORIGIN}/_next/static/c${i}.js` });
     const [urls] = [...w.stores.values()].map((m) => [...m.keys()]);
     expect(urls).toHaveLength(MAX_ENTRIES);
@@ -92,7 +100,7 @@ describe("public/sw.js behaviour", () => {
   });
 
   it("activate deletes older versions; the clear-caches message deletes them all", async () => {
-    const w = loadWorker(async (req) => okResponse(req.url));
+    const w = loadWorker(async (req) => okResponse(urlOf(req)));
     w.stores.set("engineeration-v0", new Map());
     w.stores.set("unrelated", new Map());
     await w.fetchEvent({ url: `${ORIGIN}/_next/static/a.js` });
@@ -105,5 +113,55 @@ describe("public/sw.js behaviour", () => {
     expect([...w.stores.keys()].sort()).toEqual(["engineeration-v1", "unrelated"]);
     await wait("message", { data: { type: "clear-caches" } });
     expect([...w.stores.keys()]).toEqual(["unrelated"]);
+  });
+
+  it("warm: fetches each listed page with credentials and stores the cacheable ones", async () => {
+    const calls: { url: string; init?: Record<string, unknown> }[] = [];
+    const w = loadWorker(async (req, init) => {
+      calls.push({ url: urlOf(req), init });
+      return okResponse(urlOf(req));
+    });
+    await w.message({ type: "warm", urls: ["/lesson/2026-11-26/spark", "/signal/2026-11-26"] });
+    expect(calls.map((c) => c.url)).toEqual([`${ORIGIN}/lesson/2026-11-26/spark`, `${ORIGIN}/signal/2026-11-26`]);
+    expect(calls.every((c) => c.init?.credentials === "same-origin")).toBe(true);
+    expect([...w.stores.get("engineeration-v1")!.keys()].sort()).toEqual([
+      `${ORIGIN}/lesson/2026-11-26/spark`,
+      `${ORIGIN}/signal/2026-11-26`,
+    ]);
+  });
+
+  it("warm: skips a response redirected to /login, and never fetches /api, /login or other origins", async () => {
+    const fetched: string[] = [];
+    const w = loadWorker(async (req) => {
+      fetched.push(urlOf(req));
+      return urlOf(req).endsWith("/spark") ? okResponse(`${ORIGIN}/login`, { redirected: true }) : okResponse(urlOf(req));
+    });
+    await w.message({
+      type: "warm",
+      urls: ["/lesson/2026-11-26/spark", "/api/ask", "/login", "//evil.example/x", "https://evil.example/x", 42],
+    });
+    expect(fetched).toEqual([`${ORIGIN}/lesson/2026-11-26/spark`]);
+    expect([...w.stores.values()].flatMap((m) => [...m.keys()])).toEqual([]);
+  });
+
+  it("warm: an offline navigation to a warmed page is answered from the cache", async () => {
+    let online = true;
+    const w = loadWorker(async (req) => {
+      if (!online) throw new TypeError("offline");
+      return okResponse(urlOf(req), { body: "lesson html" });
+    });
+    await w.message({ type: "warm", urls: ["/lesson/2026-11-26/wider"] });
+    online = false;
+    const { result } = await w.fetchEvent({ url: `${ORIGIN}/lesson/2026-11-26/wider`, mode: "navigate" });
+    expect(result).toMatchObject({ status: 200, url: `${ORIGIN}/lesson/2026-11-26/wider`, body: "lesson html" });
+  });
+
+  it("warm: a failed fetch is skipped without breaking the others", async () => {
+    const w = loadWorker(async (req) => {
+      if (urlOf(req).endsWith("/spark")) throw new TypeError("network");
+      return okResponse(urlOf(req));
+    });
+    await w.message({ type: "warm", urls: ["/lesson/2026-11-26/spark", "/founder/2026-11-26"] });
+    expect([...w.stores.get("engineeration-v1")!.keys()]).toEqual([`${ORIGIN}/founder/2026-11-26`]);
   });
 });

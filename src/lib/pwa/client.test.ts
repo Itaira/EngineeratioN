@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clearOfflineCaches, isIosSafari, isStandalone, urlBase64ToUint8Array } from "./client";
+import type { Drop } from "@/lib/content/schema";
+import { sampleDrop } from "@/test/fixtures/sample-drop";
+import { clearOfflineCaches, isIosSafari, isStandalone, todaysPageUrls, urlBase64ToUint8Array, warmTodaysPages } from "./client";
 
 const IPHONE_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const IPHONE_CHROME = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0 Mobile/15E148 Safari/604.1";
@@ -49,5 +51,65 @@ describe("clearOfflineCaches", () => {
   it("does nothing, and does not throw, without the Cache API", async () => {
     vi.stubGlobal("caches", undefined);
     await expect(clearOfflineCaches()).resolves.toBeUndefined();
+  });
+});
+
+describe("todaysPageUrls", () => {
+  it("lists the pages of every ok section; a problem founder is its page only", () => {
+    expect(todaysPageUrls(sampleDrop)).toEqual([
+      "/lesson/2026-11-26/spark",
+      "/lesson/2026-11-26/wider",
+      "/signal/2026-11-26",
+      "/founder/2026-11-26",
+    ]);
+  });
+
+  it("adds the teardown lesson and skips failed sections", () => {
+    if (sampleDrop.spark.status !== "ok") throw new Error("fixture");
+    const failed = { status: "failed" as const, error: "x" };
+    const drop: Drop = {
+      ...sampleDrop,
+      spark: failed,
+      signal: failed,
+      founder: { status: "ok", data: { kind: "teardown", company: "ASML", lesson: { ...sampleDrop.spark.data, section: "founder" } } },
+    };
+    expect(todaysPageUrls(drop)).toEqual(["/lesson/2026-11-26/wider", "/founder/2026-11-26", "/lesson/2026-11-26/founder"]);
+  });
+});
+
+describe("warmTodaysPages", () => {
+  function stubWorker(onLine = true) {
+    const postMessage = vi.fn();
+    vi.stubGlobal("navigator", { onLine, serviceWorker: { ready: Promise.resolve({ active: { postMessage } }) } });
+    return postMessage;
+  }
+
+  it("posts one warm message with the urls, once per date per page load", async () => {
+    const postMessage = stubWorker();
+    await warmTodaysPages("2030-01-01", ["/lesson/2030-01-01/spark"]);
+    await warmTodaysPages("2030-01-01", ["/lesson/2030-01-01/spark"]);
+    expect(postMessage).toHaveBeenCalledTimes(1);
+    expect(postMessage).toHaveBeenCalledWith({ type: "warm", urls: ["/lesson/2030-01-01/spark"] });
+    await warmTodaysPages("2030-01-02", ["/signal/2030-01-02"]);
+    expect(postMessage).toHaveBeenCalledTimes(2);
+  });
+
+  it("does nothing offline, with no urls, or without a service worker, and never throws", async () => {
+    const postMessage = stubWorker(false);
+    await warmTodaysPages("2030-02-01", ["/x"]);
+    expect(postMessage).not.toHaveBeenCalled();
+    stubWorker(true);
+    await warmTodaysPages("2030-02-02", []);
+    vi.stubGlobal("navigator", { onLine: true });
+    await expect(warmTodaysPages("2030-02-03", ["/x"])).resolves.toBeUndefined();
+  });
+
+  it("tries again on a later call when going offline stopped the first", async () => {
+    const offline = stubWorker(false);
+    await warmTodaysPages("2030-03-01", ["/x"]);
+    expect(offline).not.toHaveBeenCalled();
+    const online = stubWorker(true);
+    await warmTodaysPages("2030-03-01", ["/x"]);
+    expect(online).toHaveBeenCalledTimes(1);
   });
 });

@@ -13,6 +13,8 @@ export const NEVER_CACHE = ["/api", "/login"] as const;
 export const CACHEABLE_PREFIXES = ["/_next/static/", "/icons/"] as const;
 /** Entries kept in the cache; the oldest are dropped first. */
 export const MAX_ENTRIES = 60;
+/** At most this many pages per `warm` message. */
+export const MAX_WARM = 8;
 
 type RequestLike = { method: string; url: string; mode?: string };
 type ResponseLike = { status: number; type: string; redirected: boolean; url: string };
@@ -33,4 +35,11 @@ export function shouldHandle(request: RequestLike, origin: string): boolean {
 export function isCacheable(response: ResponseLike): boolean {
   if (response.status !== 200 || response.type !== "basic" || response.redirected) return false;
   return !isNeverCached(new URL(response.url).pathname);
+}
+
+/** A path Today may ask the worker to warm: same-origin ("/x", not "//host/x"), never /api or /login. */
+export function isWarmable(path: unknown, origin: string): boolean {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) return false;
+  const url = new URL(path, origin);
+  return url.origin === origin && !isNeverCached(url.pathname);
 }

@@ -1,4 +1,5 @@
 /** Browser-side helpers for the installable app. Call these from effects and handlers only. */
+import type { Drop } from "@/lib/content/schema";
 import { CACHE_PREFIX } from "./cache-rules";
 
 /** Safari on an iPhone or iPad (iPadOS 13+ reports itself as a Mac with a touch screen). Other iOS browsers are not it. */
@@ -30,5 +31,37 @@ export async function clearOfflineCaches(): Promise<void> {
     await Promise.all(names.filter((n) => n.startsWith(CACHE_PREFIX)).map((n) => caches.delete(n)));
   } catch {
     // Best effort: the worker's own message handler is the second line.
+  }
+}
+
+/** The pages of a drop's sections that built, in Today's order. A teardown has its lesson as well as its page. */
+export function todaysPageUrls(drop: Drop): string[] {
+  const { date } = drop;
+  const urls: string[] = [];
+  if (drop.spark.status === "ok") urls.push(`/lesson/${date}/spark`);
+  if (drop.wider.status === "ok") urls.push(`/lesson/${date}/wider`);
+  if (drop.signal.status === "ok") urls.push(`/signal/${date}`);
+  if (drop.founder.status === "ok") {
+    urls.push(`/founder/${date}`);
+    if (drop.founder.data.kind === "teardown") urls.push(`/lesson/${date}/founder`);
+  }
+  return urls;
+}
+
+const warmedDates = new Set<string>();
+
+/**
+ * Asks the service worker to save today's pages so they open offline. Online only, at most once
+ * per date per page load. Never throws: without a worker nothing is saved.
+ */
+export async function warmTodaysPages(date: string, urls: string[]): Promise<void> {
+  try {
+    if (urls.length === 0 || warmedDates.has(date)) return;
+    if (typeof navigator === "undefined" || !navigator.onLine || !navigator.serviceWorker) return;
+    warmedDates.add(date);
+    const registration = await navigator.serviceWorker.ready;
+    registration.active?.postMessage({ type: "warm", urls });
+  } catch {
+    // Best effort.
   }
 }

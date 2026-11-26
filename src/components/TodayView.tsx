@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { GenerateResult } from "@/app/actions/drop";
 import type { Drop, SectionId } from "@/lib/content/schema";
+import { todaysPageUrls } from "@/lib/pwa/client";
 import { currentStreak } from "@/lib/progress/streak";
 import type { Streak } from "@/lib/progress/types";
 import { shortDay } from "@/lib/time";
@@ -8,6 +9,7 @@ import { GenerateNowButton } from "./GenerateNowButton";
 import { InstallHint } from "./InstallHint";
 import { SectionTile } from "./SectionTile";
 import { StreakBadge } from "./StreakBadge";
+import { WarmTodaysPages } from "./WarmTodaysPages";
 import { accentStyle } from "./sections";
 
 type TodayViewProps = {
@@ -193,6 +195,7 @@ export function TodayView({ drop, today, streak, completed, generate, meanwhile 
         <p className="mt-2 text-xs font-semibold tracking-[0.2em] text-ink/50 uppercase">From {shortDay(drop.date)}</p>
       )}
       {drop && <DropTiles drop={drop} done={done} />}
+      {fresh && drop && <WarmTodaysPages date={drop.date} urls={todaysPageUrls(drop)} />}
 
       <Link
         href="/archive"

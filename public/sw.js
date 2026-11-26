@@ -1,6 +1,6 @@
 /* Engineeration service worker. Plain JavaScript, no build step, nothing precached.
  *
- * Caching rules mirror src/lib/pwa/cache-rules.ts (shouldHandle, isCacheable). The constants
+ * Caching rules mirror src/lib/pwa/cache-rules.ts (shouldHandle, isCacheable, isWarmable). The constants
  * below are checked against that module's by src/lib/pwa/cache-rules.test.ts: change both together.
  */
 const CACHE_VERSION = "engineeration-v1";
@@ -8,6 +8,7 @@ const CACHE_PREFIX = "engineeration-";
 const NEVER_CACHE = ["/api","/login"];
 const CACHEABLE_PREFIXES = ["/_next/static/","/icons/"];
 const MAX_ENTRIES = 60;
+const MAX_WARM = 8;
 
 const OFFLINE_HTML =
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
@@ -31,6 +32,13 @@ function shouldHandle(request) {
 function isCacheable(response) {
   if (response.status !== 200 || response.type !== "basic" || response.redirected) return false;
   return !NEVER_CACHE.some((p) => underPath(new URL(response.url).pathname, p));
+}
+
+// A same-origin path ("/x", not "//host/x") outside /api and /login: what Today may ask the worker to save.
+function isWarmable(path) {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) return false;
+  const url = new URL(path, self.location.origin);
+  return url.origin === self.location.origin && !NEVER_CACHE.some((p) => underPath(url.pathname, p));
 }
 
 async function store(request, response) {
@@ -57,6 +65,23 @@ async function networkFirst(event) {
   }
 }
 
+// Today asks for today's lesson pages so they open offline even if he never visited them.
+// Each is fetched like a navigation with the session cookie and stored under the same rules.
+async function warm(paths) {
+  const list = Array.isArray(paths) ? paths.filter(isWarmable).slice(0, MAX_WARM) : [];
+  await Promise.all(
+    list.map(async (path) => {
+      const url = new URL(path, self.location.origin).href;
+      try {
+        const response = await fetch(url, { credentials: "same-origin" });
+        if (isCacheable(response)) await store(url, response);
+      } catch {
+        // Skipped; Today asks again on its next load.
+      }
+    }),
+  );
+}
+
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
@@ -76,10 +101,13 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(networkFirst(event));
 });
 
-// Log out: the page asks the worker to forget every saved page.
+// Log out: the page asks the worker to forget every saved page. Today: save today's pages.
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "clear-caches") {
     event.waitUntil(caches.keys().then((names) => Promise.all(names.filter((n) => n.startsWith(CACHE_PREFIX)).map((n) => caches.delete(n)))));
+  }
+  if (event.data && event.data.type === "warm") {
+    event.waitUntil(warm(event.data.urls));
   }
 });
 

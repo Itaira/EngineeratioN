@@ -96,7 +96,7 @@ On the iPhone, in Safari, on the production URL:
 4. Open a lesson with a widget and drag its sliders in Safari; the page must not scroll or swipe while dragging.
 5. On a lesson's last card, ask one question with the keyboard open; the answer should stream and the box stay visible.
 6. Settings, turn on "Morning notification", allow the prompt. Then use "Generate today's drop" on a date that still needs building, or wait for the next 05:00 run: a notification arrives when Spark is built.
-7. Turn on airplane mode, close the app, reopen it from the Home Screen: Today and today's lesson should still open.
+7. With a connection, open the app on Today (that asks the worker to save today's Spark, Wider World, Signal and Founder pages). Turn on airplane mode, close the app, reopen it from the Home Screen: Today and each of today's sections should still open, including one you never opened, and its cards should swipe. Other pages open offline only if you loaded them online with a full load; the rest show "You're offline". Completing a lesson, Ask and pushback need the connection. See [what works offline](app-ui.md#installable-app-and-offline).
 
 Push needs the app on the Home Screen; Today shows a hint until then.
 

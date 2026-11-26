@@ -63,6 +63,17 @@ describe("isCacheable", () => {
   });
 });
 
+describe("isWarmable", () => {
+  it("accepts same-origin page paths and refuses /api, /login, other origins and non-strings", () => {
+    for (const p of ["/", "/lesson/2026-11-26/spark", "/signal/2026-11-26", "/founder/2026-11-26"]) {
+      expect(rules.isWarmable(p, ORIGIN), p).toBe(true);
+    }
+    for (const p of ["/api/ask", "/login", "//evil.example/x", "https://evil.example/x", "lesson", 42, null]) {
+      expect(rules.isWarmable(p, ORIGIN), String(p)).toBe(false);
+    }
+  });
+});
+
 describe("public/sw.js mirrors the tested rules", () => {
   const text = readFileSync(path.join(process.cwd(), "public/sw.js"), "utf8");
   const constant = (name: string): unknown => {
@@ -77,14 +88,17 @@ describe("public/sw.js mirrors the tested rules", () => {
     expect(constant("NEVER_CACHE")).toEqual([...rules.NEVER_CACHE]);
     expect(constant("CACHEABLE_PREFIXES")).toEqual([...rules.CACHEABLE_PREFIXES]);
     expect(constant("MAX_ENTRIES")).toBe(rules.MAX_ENTRIES);
+    expect(constant("MAX_WARM")).toBe(rules.MAX_WARM);
   });
 
   it("uses the version as a cache name prefix", () => {
     expect(rules.CACHE_VERSION.startsWith(rules.CACHE_PREFIX)).toBe(true);
   });
 
-  it("points at the tested module and handles push, click and the logout message", () => {
+  it("points at the tested module and handles push, click, the logout and warm messages", () => {
     expect(text).toContain("src/lib/pwa/cache-rules.ts");
+    expect(text).toContain('type === "warm"');
+    expect(text).toContain("function isWarmable(path)");
     for (const ev of ["push", "notificationclick", "message", "activate", "fetch"]) expect(text).toContain(`addEventListener("${ev}"`);
   });
 });

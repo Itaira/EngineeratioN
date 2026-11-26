@@ -4,7 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 import type { Drop } from "@/lib/content/schema";
 import type { Streak } from "@/lib/progress/types";
 import { sampleDrop } from "@/test/fixtures/sample-drop";
+import { warmTodaysPages } from "@/lib/pwa/client";
 import { TodayView } from "./TodayView";
+
+vi.mock("@/lib/pwa/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/pwa/client")>()),
+  warmTodaysPages: vi.fn(async () => {}),
+}));
 
 const s: Streak = { current: 12, best: 12, lastActive: "2026-11-25", freezeWeek: null };
 const noop = async () => null;
@@ -169,5 +175,20 @@ describe("TodayView", () => {
     view({ meanwhile: { date: "2026-11-24", title: "Why poles ring" } });
     expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
     expect(screen.queryByText(/meanwhile/i)).toBeNull();
+  });
+
+  it("asks the worker to save today's pages, and not for an older drop", () => {
+    vi.mocked(warmTodaysPages).mockClear();
+    const { unmount } = view();
+    expect(warmTodaysPages).toHaveBeenCalledWith("2026-11-26", [
+      "/lesson/2026-11-26/spark",
+      "/lesson/2026-11-26/wider",
+      "/signal/2026-11-26",
+      "/founder/2026-11-26",
+    ]);
+    unmount();
+    vi.mocked(warmTodaysPages).mockClear();
+    view({ today: "2026-11-27" });
+    expect(warmTodaysPages).not.toHaveBeenCalled();
   });
 });
