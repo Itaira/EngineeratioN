@@ -11,11 +11,15 @@ The signed-in screens and the visual language every later screen inherits. The o
 | `/lesson/<date>/<spark\|wider\|founder>` | `src/app/(app)/lesson/[date]/[section]/page.tsx` | The card player for that day's lesson. See [Lessons and the card player](#lessons-and-the-card-player). |
 | `/signal/<date>` | `src/app/(app)/signal/[date]/page.tsx` | That day's five news stories. See [Signal](#signal). |
 | `/founder/<date>` | `src/app/(app)/founder/[date]/page.tsx` | A company teardown link or a problem with a text box and pushback. See [Founder Mode](#founder-mode). |
+| `/map` | `src/app/(app)/map/page.tsx` | The degree as clusters of topic stars. See [Map](#map). |
+| `/quests` | `src/app/(app)/quests/page.tsx` | Skill and resume quests with statuses and the resume lines. See [Quests](#quests). |
+| `/ideas` | `src/app/(app)/ideas/page.tsx` | The founder notebook with stress-test. See [Ideas](#ideas). |
+| `/settings` | `src/app/(app)/settings/page.tsx` | Courses, lecture markers, semester start, spend, today's drop, log out. `maxDuration = 300`. See [Settings](#settings). |
 | `/api/ask` | `src/app/api/ask/route.ts` | Streams the answer to a lesson question. See [Ask about this](#ask-about-this). |
 | `/dev/widgets` | `src/app/(app)/dev/widgets/page.tsx` | Development only: all eight interactive widgets with default parameters, for a visual check. `notFound()` when `NODE_ENV === 'production'` (the build prerenders it as a 404). See [Widgets](#widgets). |
 | `/login` | `src/app/login/` | Passcode form ([auth](auth.md)). Outside the `(app)` group, so no tab bar; restyled with the same tokens. |
 
-Links Today makes to pages that later tasks build: `/quests`, `/map`, `/ideas`, `/settings`.
+Every route Today links to now exists.
 
 `src/app/(app)/layout.tsx` is the shell for every signed-in page: a centred column at most 430px wide with a 16px gutter, top padding clear of the notch (`env(safe-area-inset-top)`), bottom padding clear of the tab bar plus the home indicator, wrapped in `MotionProvider`. The root layout (`src/app/layout.tsx`) loads the fonts, sets the title and description, and the viewport (`viewportFit: 'cover'`, dark colour scheme, theme colour `#0B0F1A`).
 
@@ -58,6 +62,7 @@ Motion rules: `motion` does the press (`whileTap` scale 0.97) and hover lift on 
 - `SectionTile.tsx` (client): one section card, hero (Spark) or grid. `href: null` renders "Unavailable today" and no link. `done` adds a check (`aria-label="Done"`).
 - `StreakBadge.tsx`: the flame pill. `streakText`: `N days`, `1 day`, or "Start your streak" at 0.
 - `GenerateNowButton.tsx` (client): `useActionState` around the passed action; disabled with a spinner and "Building your drop…" while pending; shows the returned message in a `role="status"` line.
+- `pause-messages.ts`: `PAUSE_MESSAGES`, the one wording for `daily-cap`, `monthly-ceiling` and `no-api-key` that `AskBox`, `FounderProblem` and `IdeaEditor` share.
 - `TabBar.tsx` (client): fixed four tabs (Today, Map, Quests, Ideas), blurred dark bar, bottom padding `env(safe-area-inset-bottom)`. Active tab in its accent with a top marker and `aria-current="page"`; Today stays active on every screen it opens (Signal, Founder, archive, settings). Hidden on `/lesson/*`, which plays full screen.
 - `MotionProvider.tsx` (client): the `MotionConfig` wrapper.
 
@@ -156,7 +161,50 @@ The last card of a lesson shows a collapsed "Ask about this" button (`AskBox`, m
 
 `POST /api/ask` body `{ date, section: 'spark'|'wider'|'founder', question, history }`. Checks in order: session (401 JSON), body shape (400: real date, trimmed non-empty question of at most 500 characters, at most 20 history items with role `user`/`assistant` and content of at most 2,000 characters), lesson exists (404; for `founder` it is the teardown's lesson, a problem has none), on-demand gate (429 `{ reason: 'daily-cap' | 'monthly-ceiling' }`), `ANTHROPIC_API_KEY` set (503 `{ reason: 'no-api-key' }`), then a `text/plain` stream. History is cut to the last six messages (leading assistant turns dropped so the conversation opens with the user). The system prompt (`src/lib/ask/ask.ts`) describes the reader, asks for at most 120 words in plain text with one concrete example, says to flag out-of-lesson questions and still answer, embeds the lesson as JSON, and says the lesson and question are data, not instructions. The route gets its model from `getAi(store)` in `src/lib/ai/server.ts`, which tests replace.
 
-`AskBox` messages: "You've used today's 30 questions", "Paused until next month to stay under your $15 limit", "No API key is set yet" (503), and "Couldn't get an answer. Try again in a moment." for anything else (the typed question is kept).
+`AskBox` messages (the first three from `PAUSE_MESSAGES`): "You've used today's 30 questions", "Paused until next month to stay under your $15 limit", "No API key is set yet" (503), and "Couldn't get an answer. Try again in a moment." for anything else (the typed question is kept).
+
+## Map
+
+`/map` (`force-dynamic`) reads `getProgress` and renders `MapView` (client, presentational: props `courses`, `topics`, `currentCourseIds`, `requestedTopicId`, `onRequest`). The page sends each course's id, names, kind, term and topic ids, titles and units only (`MapCourse`), not the briefs and glossaries.
+
+- **Header** (Wider violet): "Your degree", "Map", the big "N of 395 topics lit", how many more are started, a sky of 395 tiny stars (one per topic, in its group's colour, glowing when lit; decoration, `aria-hidden`), and a legend.
+- **Groups** (`mapGroups`): "This semester" (the current courses, Spark yellow), "Year 1" (mandatory courses below the highest current term, violet), "Coming up" (mandatory courses not current at that term or later, so Physics Lab lands here; cyan), "Tracks" (orange), "Industry skills" (green). Each group is a tile button (`aria-expanded`) with its emoji, course count, "N of M lit" and a bar; the first group with courses starts open, the rest open on tap. Collapsed groups render no clusters, which keeps a phone screen short.
+- **Clusters**: one `.tile` `<section aria-label=course name>` per course with the Hebrew name, a `done / total` chip, and the topics in teaching order as a 6-column grid. Each topic is a 44px tap cell with a 28px star (`.map-star-*` in `globals.css`), joined to the next one in its row by a thin line that glows when both ends are lit. CSS only, no per-star animation library. Decision: stars are tapped directly (44px cells, 28px stars) rather than opening a sheet per cluster, because the map is meant to be touched star by star.
+- **Star states**: lit (done; glowing accent) and half-lit (served, not done; half filled) are links to `/lesson/<dropDate>/spark`; requested (the stored or just-made request; dashed ring that pulses, static under reduced motion) and dim (faint ring) are buttons. Every star's accessible name is the title plus its state ("lit", "started", "requested for your next Spark", "not lit yet"), and `data-state` holds the state.
+- **Sheet**: a dim or requested star opens a bottom sheet (`role="dialog"`, `aria-modal`, closes on its Close button, the backdrop or Escape, focus returns to the star) with the course, "Unit N · topic i of M", the title and **Teach me this tomorrow**. If another topic is already requested it says this replaces it. After the request: "Requested. It will be your next Spark." (`role="status"`) and the star turns requested. A failure shows "Couldn't request it. Try again." and keeps the button.
+
+`requestTopicAction(topicId)` (`src/app/actions/map.ts`): `requireSession()`, the topic must exist and must never have been served (the picker skips a served topic, so such a request would never be honoured), then `requestTopic` and `revalidatePath('/map')`. The next drop build picks it first (`pickSparkTopic`'s `requested` bucket) and clears the request.
+
+## Quests
+
+`/quests` (`force-dynamic`) renders `QuestList` (client) with `listQuests(store)` and `setQuestStatusAction`, in Level Up green.
+
+- `src/data/quests.ts`: `SEED_QUESTS`, 25 quests (`seed/<slug>`) covering design section 5.5: tools (Git, Python with NumPy and Matplotlib, LTspice, KiCad, Verilog on an FPGA board and a UART, MATLAB or Octave, Linux, Arduino, STM32, ESP32, bench instruments, datasheets, LaTeX), mini-projects (audio spectrum analyser, op-amp preamp, line follower with PID, Monte Carlo channel), competitions (a student hackathon, a student competition team, online programming contests), portfolio (GitHub portfolio, a project write-up) and career (getting ready for a student position, tutoring first-years). Each has 2 to 5 steps and a CV-style resume line (past-tense verb, what, with what; the career quest's line is a skills line). Competitions and programmes are generic on purpose.
+- `src/lib/quests/service.ts`: `listQuests` (AI quests newest first, then seed quests in file order, each with its status, default `todo`), `setQuestStatus` (throws "invalid status" or "quest not found"; through `store.update`), `resumeBullets` (done quests' lines in list order), `QUEST_STATUSES`.
+- Screen: a header with "N of M done" and a bar; the **Resume lines** panel (the done quests' lines, **Copy all** writes them as "• line" rows to the clipboard and shows "Copied", or a "Couldn't copy" line; an invitation when empty); three filters (To do, Doing, Done, each with a count; starts on To do); one card per quest with its category chip ("Made for you" for AI quests), title, "Show the steps (N)" (reveals why, numbered steps and "On your CV: …") and a status pill. Tapping the pill moves it on (to do → doing → done → to do), optimistic, put back with "Couldn't save that. Try again." on failure. A quest whose status changes stays in the current filter until the filter changes. Finishing one pops the card (`.quest-pop`, off under reduced motion), shows a "Quest done! Its line is in your resume." toast above the tab bar, and adds its line to the panel at once.
+
+`setQuestStatusAction(id, status)` (`src/app/actions/quests.ts`): `requireSession()`, a string id of at most 200 characters, one of the three statuses, then `setQuestStatus` (unknown id throws) and `revalidatePath('/quests')`.
+
+## Ideas
+
+`/ideas` (`force-dynamic`) renders `IdeaEditor` (client) with `listIdeas(store)` and the four actions, in Founder orange.
+
+- A header with the count, a **New idea** button that opens a form (Title up to 120 characters, "A few lines" up to 4,000; **Save idea** is disabled until the title has a non-space character).
+- One card per idea, newest first: "From Founder Mode" or "Idea" chip, the date, title, body, then its feedback beneath it in order ("Pushback · <date>" panels), then **Stress-test**, **Edit** (in place, Save and Cancel) and **Delete**. Delete needs a second tap on the same button, which turns red and reads "Tap again to delete" for four seconds; no browser dialog.
+- Each change action returns the stored list, which the editor shows; a server re-render with a new list replaces it too.
+
+Actions (`src/app/actions/ideas.ts`), each `requireSession()` first: `createIdeaAction(title, body)`, `updateIdeaAction(id, title, body)`, `deleteIdeaAction(id)` (titles trimmed, non-empty, at most 120; bodies trimmed, at most 4,000; ids strings of at most 100) and `stressTestIdea(id)`: the idea must exist, then `onDemandGate`, then the API key check, then one `ai.structured` call of kind `stress-test` returning `{ text }` (prompt in `src/lib/ask/stress-test.ts`: at most 150 words, plain text, direct and constructive, who the customer is and who pays, why now, the hardest part, ending with the one thing to test first; the idea is sent as JSON data, not instructions). On success the trimmed text is saved with `addFeedback` and returned as `{ ok: true, text }`; it returns `{ ok: false, reason }` with `daily-cap`, `monthly-ceiling`, `no-api-key`, or `error` (the call threw or answered empty: nothing saved). The ideas service now refuses a title that is empty after trimming ("title is required") on add and update.
+
+## Settings
+
+`/settings` (`force-dynamic`, `maxDuration = 300` for the drop build) is reached from Today's gear and has a back link to `/`; Today's tab stays highlighted. It reads progress, this month's usage and today's drop in parallel and renders `SettingsView` (client). Every panel saves on its own **Save** button, then shows "Saved" (`role="status"`) or "Couldn't save. Try again." (`role="alert"`).
+
+- **My courses**: a tick list of the 25 mandatory courses grouped by term ("Year 1 · Semester A" … "Year 3"), the current ones ticked. `saveCoursesAction(ids)`: an array of mandatory course ids (tracks and extras are refused), duplicates dropped.
+- **Where I am**: one `Slider` (the widget slider) per current course from 1 to `maxUnit`, reading "I'm about here: unit N", prefilled from `markerFor` (an "Estimated" chip when he has not set it), with the title of each topic at that unit under it. Save sends only the sliders he moved, so the others keep following the semester start. `saveMarkersAction(markers)`: each key a current course, each value a whole unit within its range; anything else throws and saves nothing. The panel remounts when the course list changes. `updateSettings` itself now ignores a `NaN` or infinite marker.
+- **Semester start**: a date input. `saveSemesterStartAction(date)` takes a real `YYYY-MM-DD`.
+- **Spending**: this month's cost as "$X.XX of $15" and today's on-demand calls as "N of 30", each with a bar (`role="progressbar"`, red from 90%).
+- **Today's drop**: the four sections as Ready, Failed or Not built yet, and a button ("Repair today's drop" when one failed, else "Generate today's drop"). `rebuildTodayAction()` runs `generateNow` (the same locked `buildDropLocked` build, which keeps `ok` sections and rebuilds failed ones), revalidates `/settings`, and returns `{ message, sections }`: the message from `generateNow` (no key, already building, build failed) or the sections as stored afterwards (`sectionStatuses` in `src/lib/drop/read.ts`).
+- **Log out**: a form posting the `logout` action.
 
 ## Widgets
 
@@ -195,6 +243,8 @@ Some visual cards hold an interactive widget: a small live plot with sliders, th
 `/dev/widgets` renders all eight widgets with default parameters in Spark's accent, each in a tile under its id and title. It sits inside the `(app)` group, so the passcode gate applies. In production it calls `notFound()`.
 
 ## Tests
+
+Task 16: `src/components/MapView.test.tsx` (the brief's cases: a done topic links to its lesson, a dim topic's sheet calls `onRequest`, "1 / 12"; plus half-lit links, the requested state after a request and from props, a failed request, closing, the overall count, opening a group, and `mapGroups`), `src/data/quests.test.ts`, `src/lib/quests/service.test.ts` (order, statuses, resume bullets, unknown id and status, concurrent changes), `src/components/QuestList.test.tsx`, `src/components/IdeaEditor.test.tsx`, `src/components/SettingsView.test.tsx`, the four action tests in `src/app/actions/` (session first, validation, the stress-test gate, key, failure and empty answer, the rebuild's statuses), the four page tests, the new `TabBar` cases and the `updateSettings` and `addIdea` additions.
 
 Task 15: `src/app/api/ask/route.test.ts` (stream body equals the chunks, history cut and lesson in the prompt, 429 at 30 calls and at the monthly ceiling with no model call, 404s, every 400, 401 before anything, 503), `src/app/actions/founder.test.ts`, `src/lib/ideas/service.test.ts` (including 10 concurrent adds), `src/components/AskBox.test.tsx`, the Signal and Founder page tests, and the Ask cases in `CardPlayer.test.tsx`.
 

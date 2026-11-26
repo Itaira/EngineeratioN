@@ -84,4 +84,13 @@ describe("progress service", () => {
     expect(p.settings.currentCourseIds).toEqual(["harmonic-analysis"]);
     expect(p.settings.markers).toEqual({ "harmonic-analysis": 3, "complex-functions": 1 });
   });
+
+  it("updateSettings ignores a NaN or infinite marker and keeps the one already set", async () => {
+    const store = new MemoryStore();
+    await updateSettings(store, { markers: { "harmonic-analysis": 2 } });
+    const p = await updateSettings(store, {
+      markers: { "harmonic-analysis": Number.NaN, "complex-functions": Number.POSITIVE_INFINITY, "probability-statistics": -Infinity },
+    });
+    expect(p.settings.markers).toEqual({ "harmonic-analysis": 2 });
+  });
 });

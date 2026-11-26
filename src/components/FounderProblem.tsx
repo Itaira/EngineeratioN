@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import type { FounderResult } from "@/app/actions/founder";
 import { Bidi } from "./cards/Bidi";
+import { PAUSE_MESSAGES } from "./pause-messages";
 import { SECTIONS, accentStyle } from "./sections";
 
 const MAX_ANSWER = 1000;
@@ -19,9 +20,7 @@ type Props = {
 };
 
 const FAILURE: Record<Extract<FounderResult, { ok: false }>["reason"], string> = {
-  "daily-cap": "You've used today's 30 questions",
-  "monthly-ceiling": "Paused until next month to stay under your $15 limit",
-  "no-api-key": "No API key is set yet",
+  ...PAUSE_MESSAGES,
   error: "Couldn't get pushback just now. Your answer is still here, try again.",
 };
 

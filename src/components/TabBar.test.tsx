@@ -19,4 +19,16 @@ describe("TabBar", () => {
     render(<TabBar />);
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
+
+  it.each([
+    ["/map", "Map"],
+    ["/quests", "Quests"],
+    ["/ideas", "Ideas"],
+    ["/settings", "Today"],
+  ])("highlights the right tab on %s", (route, name) => {
+    path = route;
+    render(<TabBar />);
+    expect(screen.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+    expect(screen.getAllByRole("link").filter((l) => l.getAttribute("aria-current") === "page")).toHaveLength(1);
+  });
 });

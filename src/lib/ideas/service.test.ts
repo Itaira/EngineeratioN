@@ -67,4 +67,12 @@ describe("ideas service", () => {
     );
     expect(await listIdeas(store)).toHaveLength(10);
   });
+
+  it("rejects a title that is empty after trimming, on add and on update", async () => {
+    await expect(addIdea(store, { title: "   ", body: "x", source: "manual", now: t("08:00:00") })).rejects.toThrow("title is required");
+    expect(await listIdeas(store)).toEqual([]);
+    const a = await addIdea(store, { title: "a", body: "x", source: "manual", now: t("08:00:00") });
+    await expect(updateIdea(store, a.id, { title: " \n " })).rejects.toThrow("title is required");
+    expect((await listIdeas(store))[0].title).toBe("a");
+  });
 });

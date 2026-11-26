@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Bidi } from "./cards/Bidi";
+import { PAUSE_MESSAGES } from "./pause-messages";
 
 export type AskGate = { remaining: number } | { paused: "daily-cap" | "monthly-ceiling" };
 
@@ -21,9 +22,7 @@ const HISTORY_SENT = 6;
 const MAX_HISTORY_CONTENT = 2000;
 
 const PROBLEM_TEXT: Record<Problem, string> = {
-  "daily-cap": "You've used today's 30 questions",
-  "monthly-ceiling": "Paused until next month to stay under your $15 limit",
-  "no-api-key": "No API key is set yet",
+  ...PAUSE_MESSAGES,
   error: "Couldn't get an answer. Try again in a moment.",
 };
 

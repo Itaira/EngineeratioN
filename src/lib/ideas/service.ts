@@ -12,7 +12,12 @@ export type Idea = {
 const MAX_TITLE = 120;
 const MAX_BODY = 4000;
 
-const cleanTitle = (s: string) => s.trim().slice(0, MAX_TITLE);
+/** Trimmed and capped; a title that is empty after trimming is refused. */
+function cleanTitle(s: string): string {
+  const title = s.trim().slice(0, MAX_TITLE);
+  if (!title) throw new Error("title is required");
+  return title;
+}
 const cleanBody = (s: string) => s.slice(0, MAX_BODY);
 
 /** Applies `fn` to the idea with this id, through store.update so concurrent writes never lose each other. */

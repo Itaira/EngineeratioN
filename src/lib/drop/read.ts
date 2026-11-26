@@ -1,4 +1,4 @@
-import { DropSchema, type Drop } from "@/lib/content/schema";
+import { DropSchema, type Drop, type SectionId } from "@/lib/content/schema";
 import { KEYS, type Store } from "@/lib/store";
 import { addDays } from "@/lib/time";
 
@@ -76,4 +76,12 @@ export async function pastTitles(
     }
   }
   return titles;
+}
+
+export type SectionStatuses = Record<SectionId, "ok" | "failed">;
+
+/** Each section's status in a drop (null for no drop), for the Settings "Today's drop" list. */
+export function sectionStatuses(drop: Drop | null): SectionStatuses | null {
+  if (!drop) return null;
+  return { spark: drop.spark.status, wider: drop.wider.status, signal: drop.signal.status, founder: drop.founder.status };
 }

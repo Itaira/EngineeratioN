@@ -89,7 +89,7 @@ export function updateSettings(store: Store, patch: Partial<Settings>): Promise<
       const markers = { ...s.markers };
       for (const [id, m] of Object.entries(patch.markers)) {
         const course = getCourse(id);
-        if (!course) continue;
+        if (!course || !Number.isFinite(m)) continue;
         markers[id] = Math.min(Math.max(Math.round(m), 1), course.maxUnit);
       }
       s.markers = markers;
