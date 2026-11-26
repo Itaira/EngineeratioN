@@ -1,6 +1,6 @@
 # Known issues and unverified behaviour
 
-Recorded on 2026-11-27 at the end of the build, from the per-task reviews and the final whole-branch review. Nothing here blocks trying the app. Back to [main](main.md).
+Recorded on 2026-11-26 at the end of the build, from the per-task reviews and the final whole-branch review. Nothing here blocks trying the app. Back to [main](main.md).
 
 ## Never verified
 
