@@ -103,6 +103,81 @@ body {
   }
 }
 
+/*
+ * A widget slider (src/components/widgets/Slider.tsx): a native range input with a thin track filled
+ * in the accent up to the thumb (`--fill`, set inline) and a large glowing thumb. The input itself is
+ * 44px tall, so the whole row is the touch target.
+ */
+@layer components {
+  .range {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) var(--fill, 0%), color-mix(in oklab, var(--color-ink) 14%, transparent) var(--fill, 0%));
+  }
+  .range::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) var(--fill, 0%), color-mix(in oklab, var(--color-ink) 14%, transparent) var(--fill, 0%));
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    margin-top: -10px;
+    border-radius: 999px;
+    background: var(--accent);
+    border: 3px solid var(--color-bg);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--accent) 60%, transparent),
+      0 0 16px -2px color-mix(in oklab, var(--accent) 80%, transparent);
+    transition: transform 120ms ease-out;
+  }
+  .range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--accent);
+    border: 3px solid var(--color-bg);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--accent) 60%, transparent),
+      0 0 16px -2px color-mix(in oklab, var(--accent) 80%, transparent);
+    transition: transform 120ms ease-out;
+  }
+  .range:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+  .range:active::-moz-range-thumb {
+    transform: scale(1.15);
+  }
+  .range:focus-visible {
+    outline: none;
+  }
+  .range:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .range:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* Separate rules: a browser drops a whole selector list holding another engine's pseudo-element. */
+    .range::-webkit-slider-thumb {
+      transition: none;
+    }
+    .range::-moz-range-thumb {
+      transition: none;
+    }
+  }
+}
+
 /* Press feedback for buttons and links: a small shrink while held, none with reduced motion. */
 @utility press {
   /* Also lists the colour and opacity properties, so it does not cancel a transition-colors on the same element. */

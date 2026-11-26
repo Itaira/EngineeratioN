@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Card, Lesson } from "@/lib/content/schema";
@@ -190,7 +190,7 @@ describe("CardPlayer", () => {
     expect(inline).toHaveAttribute("lang", "he");
   });
 
-  it("draws the plot and shows a placeholder for the widget", async () => {
+  it("draws the plot and the live widget", async () => {
     const { user } = setup();
     const plotAt = lesson.cards.findIndex((c) => c.type === "visual" && c.visual.kind === "plot");
     await goTo(user, plotAt);
@@ -200,8 +200,73 @@ describe("CardPlayer", () => {
     expect(within(svg).getByText("t (radians)")).toBeInTheDocument();
 
     await user.keyboard("{ArrowRight}");
-    expect(within(current()).getByText("Interactive widget")).toBeInTheDocument();
-    expect(within(current()).getByRole("heading", { name: "Fourier series" })).toBeInTheDocument();
+    const widget = within(current()).getByRole("group", { name: "Fourier series" });
+    expect(within(widget).getByRole("status")).toHaveTextContent("7 harmonics · Square wave");
+    expect(within(widget).getByRole("slider", { name: "Harmonics" })).toHaveValue("7");
+  });
+
+  describe("on a widget card", () => {
+    // jsdom has no PointerEvent; motion's drag needs one with pointerId and isPrimary.
+    class FakePointerEvent extends MouseEvent {
+      pointerId: number;
+      isPrimary: boolean;
+      pointerType: string;
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init);
+        this.pointerId = init.pointerId ?? 1;
+        this.isPrimary = init.isPrimary ?? true;
+        this.pointerType = init.pointerType ?? "touch";
+      }
+    }
+    const widgetAt = lesson.cards.findIndex((c) => c.type === "visual" && c.visual.kind === "widget");
+
+    /** A 200px leftward drag starting on `from`, the kind that turns a card. */
+    async function dragLeft(from: Element) {
+      const at = (clientX: number) => ({ clientX, clientY: 300, pointerId: 1, isPrimary: true, button: 0, buttons: 1, bubbles: true });
+      fireEvent.pointerDown(from, at(250));
+      for (let x = 230; x >= 50; x -= 20) {
+        fireEvent.pointerMove(from, at(x));
+        await act(() => new Promise((r) => setTimeout(r, 16)));
+      }
+      fireEvent.pointerUp(from, at(50));
+      await act(() => new Promise((r) => setTimeout(r, 30)));
+    }
+
+    it("swipes from the card body but never from a slider, the wave switch or the gaps between them", async () => {
+      vi.stubGlobal("PointerEvent", FakePointerEvent);
+      const { user } = setup();
+      await goTo(user, widgetAt);
+      const widget = within(current()).getByRole("group", { name: "Fourier series" });
+      const slider = within(widget).getByRole("slider", { name: "Harmonics" });
+      const square = within(widget).getByRole("radio", { name: "Square" }).closest("label")!;
+      const controls = slider.closest("[data-no-swipe]")!.parentElement!;
+
+      for (const target of [slider, square, controls]) {
+        await dragLeft(target);
+        expect(current()).toHaveAccessibleName(`Card ${widgetAt + 1} of ${total}`);
+      }
+
+      // The arrow keys move the focused slider, not the card.
+      slider.focus();
+      await user.keyboard("{ArrowRight}");
+      expect(current()).toHaveAccessibleName(`Card ${widgetAt + 1} of ${total}`);
+
+      // The same drag from the card itself does turn it.
+      await dragLeft(current());
+      expect(current()).toHaveAccessibleName(`Card ${widgetAt + 2} of ${total}`);
+      vi.unstubAllGlobals();
+    });
+
+    it("does not turn the card on a tap of a slider in the right third", async () => {
+      const { user } = setup();
+      await goTo(user, widgetAt);
+      const rect = { left: 0, top: 0, width: 300, height: 600, right: 300, bottom: 600, x: 0, y: 0, toJSON: () => ({}) };
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(rect as DOMRect);
+      const slider = within(current()).getByRole("slider", { name: "Harmonics" });
+      await user.pointer({ keys: "[MouseLeft]", target: slider, coords: { clientX: 280, clientY: 300 } });
+      expect(current()).toHaveAccessibleName(`Card ${widgetAt + 1} of ${total}`);
+      vi.restoreAllMocks();
+    });
   });
 
   it("opens deeper links in a new tab", async () => {
