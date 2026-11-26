@@ -7,7 +7,8 @@ The signed-in screens and the visual language every later screen inherits. The o
 | Route | File | What it is |
 |---|---|---|
 | `/` | `src/app/(app)/page.tsx` | Today. `dynamic = 'force-dynamic'`, `maxDuration = 300` (the "Generate now" action runs under it). |
-| `/archive` | `src/app/(app)/archive/page.tsx` | Past drops, newest first: date, Spark title, Wider World title; each row opens `/lesson/<date>/spark`. Empty state when there are none. |
+| `/archive` | `src/app/(app)/archive/page.tsx` | Past drops, newest first: date, Spark title, Wider World title; each row opens that day's view, `/archive/<date>`. Empty state when there are none. |
+| `/archive/<date>` | `src/app/(app)/archive/[date]/page.tsx` | One past day: "Past drop", the date, and that drop's tiles (`DropTiles` from `TodayView`, with checks for finished sections; a failed section reads "Unavailable today" and is not a link). No streak, no generate or repair controls. A back link to `/archive`. `notFound()` for a date that is not a real `YYYY-MM-DD` or has no stored drop. |
 | `/lesson/<date>/<spark\|wider\|founder>` | `src/app/(app)/lesson/[date]/[section]/page.tsx` | The card player for that day's lesson. See [Lessons and the card player](#lessons-and-the-card-player). |
 | `/signal/<date>` | `src/app/(app)/signal/[date]/page.tsx` | That day's five news stories. See [Signal](#signal). |
 | `/founder/<date>` | `src/app/(app)/founder/[date]/page.tsx` | A company teardown link or a problem with a text box and pushback. See [Founder Mode](#founder-mode). |
@@ -80,7 +81,7 @@ A completed section shows a check. A `failed` section shows "Unavailable today" 
 
 ## How pages read the store
 
-Server pages call `getStore()` and the readers, then pass plain props: Today reads `latestDrop(store, israelDate())` and `getProgress(store)` in parallel; Archive reads `listDrops(store)`. Pages are `force-dynamic`, so every request reads the store (no prerendered copy). The proxy gates the pages; Server Actions still call `requireSession()` themselves ([auth](auth.md)).
+Server pages call `getStore()` and the readers, then pass plain props: Today reads `latestDrop(store, israelDate())` and `getProgress(store)` in parallel; Archive reads `listDrops(store)`; an archive day reads `getDrop(store, date)` and `getProgress(store)`. Pages are `force-dynamic`, so every request reads the store (no prerendered copy). The proxy gates the pages; Server Actions still call `requireSession()` themselves ([auth](auth.md)).
 
 ## Generate now
 
@@ -279,4 +280,4 @@ Task 15: `src/app/api/ask/route.test.ts` (stream body equals the chunks, history
 
 `src/components/cards/CardPlayer.test.tsx` (the brief's end-to-end run, celebration and streak, retry after a failed save, arrow keys at both ends and inside a field, a wrong answer marked, locked and still answered on return, tap zones and taps on controls, flagging, AI-written on every card, formula, Hebrew chip and inline `<bdi>`, plot and the live widget, a widget card that a drag from its slider, wave switch or the gaps between them never swipes while a drag from the card body does (with a `PointerEvent` stand-in, since jsdom has none), arrow keys on a focused slider, a slider tap in the right third, deeper link attributes, close link and progress bar, `swipeStep`), `src/components/cards/Formula.test.tsx`, `src/app/actions/lessons.test.ts` (session first, validation, idempotent completion and the returned streak, flag append, duplicate and concurrent flags), `src/app/(app)/lesson/[date]/[section]/page.test.tsx` (Spark, Wider World, founder teardown, and each 404 case), `src/components/TabBar.test.tsx` (hidden on lessons).
 
-`src/components/TodayView.test.tsx` (tiles, links, checks, failed sections, streak text, stale and missing drops, pending button), `src/app/actions/drop.test.ts` (session first, no key, lock busy, failure), `src/lib/drop/build-lock.test.ts` (lock and `buildDropLocked`), the cron route test (skips while a fresh lock is held, builds over a stale one, clears the lock when the build throws), `src/app/(app)/archive/page.test.tsx`. `src/test/setup.ts` registers Testing Library's `cleanup` after each test (Vitest globals are off).
+`src/components/TodayView.test.tsx` (tiles, links, checks, failed sections, streak text, stale and missing drops, pending button), `src/app/actions/drop.test.ts` (session first, no key, lock busy, failure), `src/lib/drop/build-lock.test.ts` (lock and `buildDropLocked`), the cron route test (skips while a fresh lock is held, builds over a stale one, clears the lock when the build throws), `src/app/(app)/archive/page.test.tsx` (rows link to `/archive/<date>`), `src/app/(app)/archive/[date]/page.test.tsx` (tiles and checks, no controls with a failed section, 404s). `src/test/setup.ts` registers Testing Library's `cleanup` after each test (Vitest globals are off).

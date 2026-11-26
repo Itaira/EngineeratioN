@@ -25,7 +25,7 @@ function ArchiveRow({ drop, today }: { drop: Row; today: string }) {
   const [weekday, day, month] = shortDay(drop.date).split(" ");
   return (
     <Link
-      href={`/lesson/${drop.date}/spark`}
+      href={`/archive/${drop.date}`}
       className="tile flex items-center gap-4 p-4 transition-transform active:scale-[0.98] motion-reduce:transition-none"
       style={accentStyle("var(--color-spark)")}
     >
@@ -44,7 +44,7 @@ function ArchiveRow({ drop, today }: { drop: Row; today: string }) {
   );
 }
 
-/** Every stored drop, newest first; each row opens that day's Spark lesson. */
+/** Every stored drop, newest first; each row opens that day (`/archive/<date>`). */
 export default async function ArchivePage() {
   const drops = await listDrops(getStore());
   const today = israelDate();

@@ -22,12 +22,12 @@ describe("Archive", () => {
     expect(screen.getByText("No drops yet")).toBeInTheDocument();
   });
 
-  it("lists drops newest first with both titles, each linking to its Spark lesson", async () => {
+  it("lists drops newest first with both titles, each linking to that day's view", async () => {
     await store.set(KEYS.drop("2026-11-24"), { ...sampleDrop, date: "2026-11-24", wider: { status: "failed", error: "x" } });
     await store.set(KEYS.drop("2026-11-26"), sampleDrop);
     render(await ArchivePage());
-    const links = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/lesson/"));
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/lesson/2026-11-26/spark", "/lesson/2026-11-24/spark"]);
+    const links = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/archive/"));
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/archive/2026-11-26", "/archive/2026-11-24"]);
     expect(within(links[0]).getByText("Every wave is a stack of sines")).toBeInTheDocument();
     expect(within(links[0]).getByText("The air that feeds half of us")).toBeInTheDocument();
     expect(within(links[1]).getByText("Tue")).toBeInTheDocument();
