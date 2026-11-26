@@ -93,8 +93,9 @@ The topics a lesson can be about live in `src/data/curriculum/`, typed by `src/l
 - Otherwise a bucket is drawn with weights current 0.5, review 0.2, preview 0.15, extra 0.15, renormalized over non-empty buckets.
   - `current`: unserved topics of the current courses with `unit <= marker`, preferring `unit >= marker - 2` (all reached topics if none are that recent).
   - `review`: mandatory courses with `term` below the highest current term.
-  - `preview`: mandatory courses with a higher term, plus tracks.
+  - `preview`: mandatory courses he is not taking at the highest current term or later (so Physics Lab, a term-3 course outside his current list, is a preview), plus tracks.
   - `extra`: `kind: 'extra'` courses.
+- One helper, `courseBucket(course, progress)`, decides every course's bucket, for the candidate lists and for the fallback below, so the two cannot disagree.
 - Unserved means absent from `progress.topics`. When every topic is served, the topic with the smallest `dropDate` is returned (bucket taken from its course).
 
 ## News

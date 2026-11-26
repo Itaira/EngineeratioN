@@ -59,32 +59,34 @@ function currentCandidates(progress: Progress, today: string): Candidate[] {
   return out;
 }
 
-function bucketCandidates(progress: Progress, today: string): Record<WeightedBucket, Candidate[]> {
-  const currentIds = new Set(progress.settings.currentCourseIds);
-  const currentTerms = COURSES.filter((c) => currentIds.has(c.id) && c.term !== null).map((c) => c.term as number);
-  const highest = currentTerms.length > 0 ? Math.max(...currentTerms) : 0;
-  const rest = COURSES.filter((c) => !currentIds.has(c.id));
-  const collect = (courses: Course[]): Candidate[] =>
-    courses.flatMap((course) => unserved(course, progress).map((topic) => ({ topic, course })));
-  return {
-    current: currentCandidates(progress, today),
-    review: collect(rest.filter((c) => c.kind === "mandatory" && c.term !== null && c.term < highest)),
-    preview: collect(
-      rest.filter((c) => c.kind === "track" || (c.kind === "mandatory" && c.term !== null && c.term > highest)),
-    ),
-    extra: collect(rest.filter((c) => c.kind === "extra")),
-  };
+function highestCurrentTerm(progress: Progress): number {
+  const ids = new Set(progress.settings.currentCourseIds);
+  const terms = COURSES.filter((c) => ids.has(c.id) && c.term !== null).map((c) => c.term as number);
+  return terms.length > 0 ? Math.max(...terms) : 0;
 }
 
-function bucketOf(course: Course, progress: Progress): Bucket {
+/**
+ * The one rule for which bucket a course's topics belong to. Current: a course he is taking.
+ * Review: a mandatory course below the highest current term. Preview: tracks, and mandatory courses
+ * at that term or later that he is not taking (so Physics Lab, a same-term course, is a preview).
+ * Extra: industry skills.
+ */
+export function courseBucket(course: Course, progress: Progress, highest = highestCurrentTerm(progress)): Exclude<Bucket, "requested"> {
   if (progress.settings.currentCourseIds.includes(course.id)) return "current";
   if (course.kind === "extra") return "extra";
   if (course.kind === "track") return "preview";
-  const currentTerms = COURSES.filter((c) => progress.settings.currentCourseIds.includes(c.id) && c.term !== null).map(
-    (c) => c.term as number,
-  );
-  const highest = currentTerms.length > 0 ? Math.max(...currentTerms) : 0;
   return (course.term ?? 0) < highest ? "review" : "preview";
+}
+
+function bucketCandidates(progress: Progress, today: string): Record<WeightedBucket, Candidate[]> {
+  const highest = highestCurrentTerm(progress);
+  const out: Record<WeightedBucket, Candidate[]> = { current: currentCandidates(progress, today), review: [], preview: [], extra: [] };
+  for (const course of COURSES) {
+    const bucket = courseBucket(course, progress, highest);
+    if (bucket === "current") continue; // built with the lecture marker above
+    for (const topic of unserved(course, progress)) out[bucket].push({ topic, course });
+  }
+  return out;
 }
 
 /** Pure: the same arguments always give the same pick. */
@@ -120,5 +122,5 @@ export function pickSparkTopic(a: { progress: Progress; today: string; rng: () =
     .sort(([ia, ta], [ib, tb]) => ta.dropDate.localeCompare(tb.dropDate) || ia.localeCompare(ib))[0];
   if (!oldest) throw new Error("No topics available to pick from");
   const found = getTopic(oldest[0])!;
-  return { ...found, bucket: bucketOf(found.course, progress) };
+  return { ...found, bucket: courseBucket(found.course, progress) };
 }

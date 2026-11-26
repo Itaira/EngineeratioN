@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getCourse, getTopic, COURSES } from "./index";
-import { markerFor, pickSparkTopic, seededRng } from "./picker";
+import { courseBucket, markerFor, pickSparkTopic, seededRng } from "./picker";
 import { DEFAULT_COURSE_IDS, DEFAULT_SEMESTER_START, type Progress } from "@/lib/progress/types";
 
 const today = "2026-11-26";
@@ -50,6 +50,31 @@ describe("markerFor with a marker he set", () => {
   it("stays within 1..maxUnit, and never goes back for a date before it was set", () => {
     expect(at(circuits, 12, "2026-11-26", "2027-03-01")).toBe(13);
     expect(at(circuits, 5, "2026-11-26", "2026-11-01")).toBe(5);
+  });
+});
+
+describe("courseBucket", () => {
+  it("puts a mandatory course at the current term that he is not taking (Physics Lab) in preview", () => {
+    const p = fresh();
+    expect(getCourse("physics-lab")!.term).toBe(3);
+    expect(courseBucket(getCourse("physics-lab")!, p)).toBe("preview");
+    expect(courseBucket(getCourse("calculus-1")!, p)).toBe("review");
+    expect(courseBucket(getCourse("harmonic-analysis")!, p)).toBe("current");
+    expect(courseBucket(getCourse("signals-systems")!, p)).toBe("preview");
+    expect(courseBucket(COURSES.find((c) => c.kind === "track")!, p)).toBe("preview");
+    expect(courseBucket(COURSES.find((c) => c.kind === "extra")!, p)).toBe("extra");
+  });
+
+  it("lets the picker reach Physics Lab through the preview bucket", () => {
+    const p = fresh();
+    const lab = getCourse("physics-lab")!;
+    for (const c of COURSES) {
+      if (c.id === lab.id) continue;
+      for (const t of c.topics) p.topics[t.id] = { dropDate: "2026-11-01", done: false };
+    }
+    const r = pickSparkTopic({ progress: p, today, rng: seededRng("lab") });
+    expect(r.course.id).toBe(lab.id);
+    expect(r.bucket).toBe("preview");
   });
 });
 
