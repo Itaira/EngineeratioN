@@ -16,6 +16,10 @@
   --color-founder: #fb923c;
   --color-levelup: #34d399;
 
+  /* Quiz answers: right and wrong. */
+  --color-right: #34d399;
+  --color-wrong: #fb7185;
+
   --radius-card: 24px;
 }
 
@@ -87,6 +91,32 @@ body {
   .chip {
     background: color-mix(in oklab, var(--accent) 14%, transparent);
     color: color-mix(in oklab, var(--accent) 80%, var(--color-ink));
+  }
+
+  /* A real-world lesson card: the glow from the bottom-left and a faint blueprint grid, so it never reads as an idea card. */
+  .tile-field {
+    background:
+      linear-gradient(color-mix(in oklab, var(--accent) 7%, transparent) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(90deg, color-mix(in oklab, var(--accent) 7%, transparent) 1px, transparent 1px) 0 0 / 22px 22px,
+      radial-gradient(110% 80% at 0% 100%, color-mix(in oklab, var(--accent) 26%, transparent), transparent 65%),
+      var(--color-surface);
+  }
+}
+
+/* Press feedback for buttons and links: a small shrink while held, none with reduced motion. */
+@utility press {
+  /* Also lists the colour and opacity properties, so it does not cancel a transition-colors on the same element. */
+  transition-property: transform, color, background-color, opacity, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:active:not(:disabled) {
+      transform: none;
+    }
   }
 }
 

@@ -22,6 +22,11 @@ function fromUtcMs(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+/** True for a real calendar date written YYYY-MM-DD (so "2026-02-30" is false). */
+export function isDateString(s: string): boolean {
+  return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && fromUtcMs(toUtcMs(s)) === s;
+}
+
 export function addDays(date: string, n: number): string {
   return fromUtcMs(toUtcMs(date) + n * DAY_MS);
 }

@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, daysLeftInMonth, israelDate, monthKey, shortDay, weekStart } from "./time";
+import { addDays, daysBetween, daysLeftInMonth, isDateString, israelDate, monthKey, shortDay, weekStart } from "./time";
 
 describe("time helpers", () => {
+  it("isDateString accepts only real YYYY-MM-DD dates", () => {
+    expect(isDateString("2026-11-26")).toBe(true);
+    expect(isDateString("2028-02-29")).toBe(true);
+    for (const bad of ["2026-02-30", "2026-13-01", "2026-1-01", "26-11-2026", "", "2026-11-26x", "../x"]) {
+      expect(isDateString(bad)).toBe(false);
+    }
+    expect(isDateString(20261126 as unknown as string)).toBe(false);
+  });
   it("israelDate uses Asia/Jerusalem", () => {
     expect(israelDate(new Date("2026-11-26T22:30:00Z"))).toBe("2026-11-27");
     expect(israelDate(new Date("2026-07-01T20:59:00Z"))).toBe("2026-07-01");

@@ -47,9 +47,13 @@ const TABS: Tab[] = [
   },
 ];
 
+/** A lesson plays full screen with its own close button, so it hides the bar. */
+const hidesTabBar = (path: string) => path.startsWith("/lesson/");
+
 /** The fixed four-tab bar. It sits above the home indicator through the bottom safe-area inset. */
 export function TabBar() {
   const path = usePathname();
+  if (hidesTabBar(path)) return null;
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-white/[0.06] bg-bg/80 backdrop-blur-xl">
       <ul className="mx-auto flex max-w-[430px] px-2 pb-[env(safe-area-inset-bottom)]">
