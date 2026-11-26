@@ -2,7 +2,7 @@ import Anthropic, { APIError, RateLimitError } from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { Store } from "@/lib/store";
 import { israelDate } from "@/lib/time";
-import { recordUsage } from "./budget";
+import { billedUsage, recordUsage } from "./budget";
 import { AiRefusalError, MODEL } from "./types";
 import type { Ai } from "./types";
 
@@ -55,7 +55,7 @@ export function createClaudeAi(store: Store, now: () => Date, client?: Anthropic
       }
 
       // The response arrived, so the tokens are billed whatever happens next.
-      await recordUsage(store, israelDate(now()), kind, response.usage);
+      await recordUsage(store, israelDate(now()), kind, billedUsage(response.usage));
 
       if (response.stop_reason === "refusal") throw new AiRefusalError();
       if (response.stop_reason === "max_tokens") {
@@ -95,7 +95,7 @@ export function createClaudeAi(store: Store, now: () => Date, client?: Anthropic
                 if (!cancelled) controller.enqueue(delta);
               });
               const final = await upstream.finalMessage();
-              await recordUsage(store, israelDate(now()), kind, final.usage);
+              await recordUsage(store, israelDate(now()), kind, billedUsage(final.usage));
               if (cancelled) return;
               if (final.stop_reason === "refusal") controller.error(new AiRefusalError());
               else controller.close();

@@ -28,6 +28,10 @@ Every model call goes through `src/lib/ai/`. No other file imports `@anthropic-a
 
 $2 per MTok input, $10 per MTok output, $0.10 per MTok cache read (`costUsd`). Prompt caching is not used, so cache-creation tokens are not priced. Money is stored as unrounded US-dollar numbers.
 
+What is recorded per response is `billedUsage(response.usage)`: when `usage.iterations` is a non-empty list (a server-side fallback ran, so a declined hop was billed as well as the serving one), the sum of `input_tokens`, `output_tokens` and `cache_read_input_tokens` over its entries; otherwise, or when the list is malformed, the top-level figures. Every entry is priced at this model's rates.
+
+**The app's figure is a lower bound.** It misses a stream the reader cancelled (no final message arrives), a stream cut off at the route's time limit, and a call still running when its drop section timed out (the call is not cancelled, and its usage is never recorded). The Anthropic console is the authority on what was spent.
+
 The ledger lives at `KEYS.usage(month)` as `{ costUsd, byKind, onDemandByDay }`. `recordUsage` writes through `store.update`, so concurrent calls never lose a record. Only `ask`, `stress-test` and `founder-pushback` increment `onDemandByDay[date]`; `drop` and `factcheck` never do. The date is the Israel date at the time of the call.
 
 ## The gate

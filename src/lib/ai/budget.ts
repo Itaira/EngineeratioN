@@ -35,6 +35,36 @@ export function costUsd(u: TokenUsage): number {
   );
 }
 
+const isCount = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n >= 0;
+
+/**
+ * The tokens to bill for one response. When `usage.iterations` lists the sampling iterations (a
+ * server-side fallback ran: the declined hop is billed too, but the top level reports only the
+ * serving one), the sum over them; otherwise the top-level figures. Read defensively: a missing,
+ * empty or malformed list means the top level.
+ */
+export function billedUsage(usage: TokenUsage & { iterations?: unknown }): TokenUsage {
+  const its = usage.iterations;
+  if (!Array.isArray(its) || its.length === 0) return usage;
+  const valid = its.every(
+    (it) =>
+      typeof it === "object" &&
+      it !== null &&
+      isCount(it.input_tokens) &&
+      isCount(it.output_tokens) &&
+      (it.cache_read_input_tokens == null || isCount(it.cache_read_input_tokens)),
+  );
+  if (!valid) return usage;
+  return its.reduce<TokenUsage>(
+    (sum, it) => ({
+      input_tokens: sum.input_tokens + it.input_tokens,
+      output_tokens: sum.output_tokens + it.output_tokens,
+      cache_read_input_tokens: (sum.cache_read_input_tokens ?? 0) + (it.cache_read_input_tokens ?? 0),
+    }),
+    { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0 },
+  );
+}
+
 /** Adds one completed call to the month's ledger. Goes through store.update so concurrent calls never lose a record. */
 export async function recordUsage(store: Store, date: string, kind: UsageKind, u: TokenUsage): Promise<void> {
   const cost = costUsd(u);

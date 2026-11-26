@@ -95,6 +95,27 @@ describe("structured", () => {
     expect((await getUsage(store, "2026-11")).costUsd).toBe(0);
   });
 
+  it("records the sum over usage.iterations when a server-side fallback ran", async () => {
+    const store = new MemoryStore();
+    const iterations = [
+      { type: "message", input_tokens: 1000, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
+      { type: "fallback_message", model: "claude-x", input_tokens: 1200, output_tokens: 2000, cache_read_input_tokens: 400, cache_creation_input_tokens: 0 },
+    ];
+    // Top level reports only the serving hop; the declined hop was billed too.
+    const create = vi.fn().mockResolvedValue(msg({ usage: { input_tokens: 1200, output_tokens: 2000, cache_read_input_tokens: 400, iterations } }));
+    await createClaudeAi(store, NOW, fakeClient({ create })).structured({ kind: "drop", system: "s", user: "u", schema });
+    expect((await getUsage(store, "2026-11")).costUsd).toBeCloseTo(costUsd({ input_tokens: 2200, output_tokens: 2300, cache_read_input_tokens: 400 }), 12);
+  });
+
+  it("uses the top-level usage when iterations is null, empty or malformed", async () => {
+    for (const iterations of [null, [], "nope", [{ type: "message", input_tokens: "x" }]]) {
+      const store = new MemoryStore();
+      const create = vi.fn().mockResolvedValue(msg({ usage: { ...usage, iterations } }));
+      await createClaudeAi(store, NOW, fakeClient({ create })).structured({ kind: "drop", system: "s", user: "u", schema });
+      expect((await getUsage(store, "2026-11")).costUsd).toBe(costUsd(usage));
+    }
+  });
+
   it("throws AiRefusalError on refusal and still records usage", async () => {
     const store = new MemoryStore();
     const create = vi.fn().mockResolvedValue(msg({ stop_reason: "refusal", content: [] }));
@@ -161,6 +182,18 @@ describe("stream", () => {
     expect(l.byKind.ask?.calls).toBe(1);
     expect(l.costUsd).toBe(costUsd(usage));
     expect(l.onDemandByDay["2026-11-26"]).toBe(1);
+  });
+
+  it("records the stream's iterations sum when a fallback ran", async () => {
+    const store = new MemoryStore();
+    const iterations = [
+      { type: "message", input_tokens: 10, output_tokens: 20, cache_read_input_tokens: 0 },
+      { type: "fallback_message", input_tokens: 30, output_tokens: 40, cache_read_input_tokens: 0 },
+    ];
+    const s = fakeStream(["x"], msg({ content: [], usage: { input_tokens: 30, output_tokens: 40, iterations } }));
+    const ai = createClaudeAi(store, NOW, fakeClient({ stream: vi.fn().mockReturnValue(s) }));
+    await read(ai.stream({ kind: "ask", system: "s", messages: [{ role: "user", content: "hi" }] }));
+    expect((await getUsage(store, "2026-11")).costUsd).toBeCloseTo(costUsd({ input_tokens: 40, output_tokens: 60 }), 12);
   });
 
   it("errors the stream with AiRefusalError on refusal", async () => {
