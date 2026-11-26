@@ -2,7 +2,7 @@
 
 An ordered guide for the owner. Nothing here has been run yet: the app has never been deployed. Do the steps in order from the project folder. No real secret value appears in this repository; each one is created or copied at the step that names it.
 
-What gets deployed: the Next.js app on Vercel, a Redis store from the Vercel Marketplace (Upstash) holding all data ([storage](storage.md#the-cloud-store)), and two daily schedules in `vercel.json` that call `GET /api/cron/daily`.
+What gets deployed: the Next.js app on Vercel, a Redis store from the Vercel Marketplace (Upstash) holding all data ([storage](storage.md#the-cloud-store)), and two daily schedules in `vercel.json` that call `GET /api/cron/daily`. `vercel.json` also sets `"regions": ["fra1"]`, so functions run in Frankfurt, near an EU store and near Israel (pick an EU region for the store in step 3 to match).
 
 ## 1. Upgrade the Vercel CLI
 
@@ -84,7 +84,7 @@ Vercel registers the two schedules from `vercel.json` when this deployment becom
 | Name | Time (Asia/Jerusalem) | Does |
 |---|---|---|
 | `daily-drop` | 05:00 | Builds today's drop. |
-| `daily-drop-repair` | 05:20 | Same route again; it only rebuilds failed or missing sections, so it is a cheap safety net. |
+| `daily-drop-repair` | 05:30 | Same route again; it only rebuilds failed or missing sections, so it is a cheap safety net. 30 minutes leave room for the first run to start up to 15 minutes late and run its full 300 seconds, and for its lock to go stale (6 minutes) if it died. |
 
 Vercel adds up to a few minutes of jitter (up to 15 on the Hobby plan), so runs may start a little after the stated time. Both are path schedules with `GET`; Vercel sends `Authorization: Bearer <CRON_SECRET>`, which the route already checks. Check them with `vercel schedules list` and `vercel schedules inspect daily-drop`.
 
