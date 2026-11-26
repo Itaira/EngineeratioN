@@ -112,4 +112,23 @@ describe("MorningNotification", () => {
     expect(sub.unsubscribe).toHaveBeenCalled();
     expect(screen.getByText("Off")).toBeInTheDocument();
   });
+
+  it("removes an existing browser subscription before subscribing, so a changed key cannot leave it stuck", async () => {
+    const { pushManager } = browser({ permission: "default", existing: true });
+    const old = { endpoint: "https://push.example/old", unsubscribe: vi.fn(async () => true) };
+    const fresh = { endpoint: "https://push.example/new", unsubscribe: vi.fn(), toJSON: () => ({ endpoint: "https://push.example/new", keys: { p256dh: "p2", auth: "a2" } }) };
+    pushManager.getSubscription.mockResolvedValue(old);
+    // A browser refuses a second subscription with another key while the old one is active.
+    pushManager.subscribe.mockImplementation(async () => {
+      if (old.unsubscribe.mock.calls.length === 0) throw new DOMException("subscribed with another key", "InvalidStateError");
+      return fresh;
+    });
+    const { onSubscribe, onUnsubscribe, user } = view();
+    expect(await screen.findByText("Off")).toBeInTheDocument();
+    await user.click(screen.getByRole("switch"));
+    await waitFor(() => expect(onSubscribe).toHaveBeenCalledWith({ endpoint: "https://push.example/new", keys: { p256dh: "p2", auth: "a2" } }));
+    expect(old.unsubscribe).toHaveBeenCalled();
+    expect(onUnsubscribe).toHaveBeenCalledWith("https://push.example/old");
+    expect(await screen.findByText("On")).toBeInTheDocument();
+  });
 });

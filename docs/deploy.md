@@ -165,4 +165,4 @@ Data lives in Redis, not in the deployment, so a rollback never loses drops or p
 
 ## Morning notification keys
 
-No VAPID keys are committed. Generate a pair once, at deployment (step 4). The public key reaches the browser only through the Settings page (a server-rendered prop), so there is no `NEXT_PUBLIC_` variable. Changing the keys later invalidates every saved subscription: turn the notification off and on again in Settings. Push needs HTTPS (the Vercel URL is). To check offline behaviour, see step 7. Log out clears the saved pages ([auth](auth.md)).
+No VAPID keys are committed. Generate a pair once, at deployment (step 4). The public key reaches the browser only through the Settings page (a server-rendered prop), so there is no `NEXT_PUBLIC_` variable. Changing the keys later invalidates every saved subscription: turn the notification off and on again in Settings (turning it on removes the old browser subscription first, so it does not get stuck). Push needs HTTPS (the Vercel URL is). To check offline behaviour, see step 7. Log out clears the saved pages ([auth](auth.md)).

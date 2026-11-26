@@ -54,6 +54,13 @@ export function MorningNotification({ vapidPublicKey, onSubscribe, onUnsubscribe
     const permission = await Notification.requestPermission();
     if (permission !== "granted") return setState(permission === "denied" ? "blocked" : "off");
     const reg = await navigator.serviceWorker.ready;
+    // A subscription left from before (for example under an older VAPID key) would make subscribe()
+    // fail every time, so remove it first, in the browser and (best effort) on the server.
+    const stale = await reg.pushManager.getSubscription();
+    if (stale) {
+      await stale.unsubscribe().catch(() => false);
+      await onUnsubscribe(stale.endpoint).catch(() => {});
+    }
     const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapidPublicKey!) });
     try {
       const { endpoint, keys } = sub.toJSON() as { endpoint: string; keys: PushSub["keys"] };
