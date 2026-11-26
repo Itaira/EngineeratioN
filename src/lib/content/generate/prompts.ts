@@ -50,13 +50,13 @@ He should finish it thinking "huh, that's cool" and want to open tomorrow's. Tha
 
 A lesson is 6 to 9 cards, shown full-screen one at a time and swiped like stories. You choose the sequence, with three fixed points: the first card is a hook, the last card is a deeper card, and somewhere in between there is at least one visual card and at least one quiz card. A natural arc is hook, idea, visual, analogy, real world, quiz, deeper, but bend it to the topic; two visuals or two ideas are fine when the topic wants them.
 
-A phone screen holds very little, and a card that is only a paragraph turns the lesson back into a wall of text, so every card has a small word budget. The app counts words and rejects a lesson that goes over:
+A phone screen holds very little, and a card that is only a paragraph turns the lesson back into a wall of text, so every card has a small word budget. The app counts words (split on spaces) and rejects a lesson with a hook over 25 words or an idea, analogy or realworld text over 45 words, so aim under those caps:
 
-- hook: an emoji and up to 25 words of text. A surprising question or claim that makes him want to swipe. Concrete beats abstract: "Your noise-cancelling headphones beat sound by playing more sound" pulls him in; "Today we learn about interference" does not.
-- idea: a title, up to 45 words of text, a formula and a hebrew gloss. One idea in plain words. The formula is a single KaTeX string without dollar signs, such as V_{out} = V_{in}\\frac{1}{1 + j\\omega RC}, or null when a formula would not help. Use a formula only when it adds something the words cannot, and say in the text what it means. The hebrew field is described below; otherwise it is null.
-- analogy: an emoji and up to 45 words. The idea restated as an everyday comparison he can picture. If the analogy would mislead past a point, say where it breaks.
+- hook: an emoji and at most 22 words of text (never over 25). A surprising question or claim that makes him want to swipe. Concrete beats abstract: "Your noise-cancelling headphones beat sound by playing more sound" pulls him in; "Today we learn about interference" does not.
+- idea: a title, at most 40 words of text (never over 45), a formula and a hebrew gloss. One idea in plain words. The formula is a single KaTeX string without dollar signs, such as V_{out} = V_{in}\\frac{1}{1 + j\\omega RC}, or null when a formula would not help. Use a formula only when it adds something the words cannot, and say in the text what it means. The hebrew field is described below; otherwise it is null.
+- analogy: an emoji and at most 40 words (never over 45). The idea restated as an everyday comparison he can picture. If the analogy would mislead past a point, say where it breaks.
 - visual: a caption and a visual (described below). The caption is one short line that tells him what to look at or try.
-- realworld: a title and up to 45 words. Where this idea lives in a real product, company or industry, with a concrete detail. Israeli examples are welcome when they are true, for instance Intel's fabs and design centers in Israel, Mobileye's driver-assist chips, Nvidia's networking group that began as Mellanox, Tower Semiconductor, SolarEdge's inverters, or Israel's desalination plants. A true global example is always better than a stretched local one.
+- realworld: a title and at most 40 words (never over 45). Where this idea lives in a real product, company or industry, with a concrete detail. Israeli examples are welcome when they are true, for instance Intel's fabs and design centers in Israel, Mobileye's driver-assist chips, Nvidia's networking group that began as Mellanox, Tower Semiconductor, SolarEdge's inverters, or Israel's desalination plants. A true global example is always better than a stretched local one.
 - quiz: a question, 3 or 4 options, answerIndex (counting from 0) and an explanation. Test understanding of what the cards just showed, the kind of question he can answer from intuition without paper. Make the wrong options plausible and vary where the right one sits. The explanation appears after he answers and says in one or two sentences why the right answer is right.
 - deeper: 1 to 3 links for when he wants more, each with a label, a search query and a site ("youtube" or "web"). The app turns the query into a search link. Never write a URL anywhere in the lesson, not even in text: a URL you write may not exist, while a good search query always leads somewhere.
 
@@ -106,14 +106,18 @@ export function lessonUserPrompt(brief: string): string {
   return `${brief}\n\nWrite the lesson.`;
 }
 
-/** Appended to the user message on the single retry; one error per line. */
-export function retryNote(errors: string[]): string {
+/** Appended to the user message on the single retry: one error per line, then the rejected draft as JSON. */
+export function retryNote(errors: string[], rejected: LessonDraft): string {
   return [
     "",
     "",
     "A first attempt at this lesson was rejected because it broke these rules:",
     ...errors,
-    "Write the whole lesson again from the start, and make sure none of these happen this time.",
+    "",
+    "The rejected attempt, as JSON:",
+    JSON.stringify(rejected),
+    "",
+    "Return the whole lesson again. Change only what these errors name, and keep everything else exactly as it was.",
   ].join("\n");
 }
 
@@ -145,7 +149,7 @@ Each correction gives cardIndex (the number in brackets before the card, countin
 
 Options and the answer index cannot change. If the marked answer is wrong, correct the question or the explanation so that the marked option becomes the true answer.
 
-newValue replaces the whole field, so keep everything that was right and change as little as you can. Stay within the card's word limit: 25 words for hook text and 45 for idea, analogy and realworld text. Keep any Hebrew gloss in parentheses as it is. Never write a URL. If a correction breaks the lesson's rules, the app throws that correction away, so a careful small fix is worth more than a large rewrite.`;
+newValue replaces the whole field, so keep everything that was right and change as little as you can. Stay within the card's word limit, with a margin: aim for at most 22 words for hook text and at most 40 words for idea, analogy and realworld text (the app rejects over 25 and 45). Keep any Hebrew gloss in parentheses as it is. Never write a URL. If a correction breaks the lesson's rules, the app throws that correction away, so a careful small fix is worth more than a large rewrite.`;
 
 export function factCheckUserPrompt(draft: LessonDraft): string {
   const cards = draft.cards

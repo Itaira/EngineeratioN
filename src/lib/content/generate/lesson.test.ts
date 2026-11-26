@@ -59,6 +59,14 @@ describe("generateLesson", () => {
     expect(plotOf(lesson.cards).points).toHaveLength(60);
   });
 
+  it("shows the rejected draft as JSON in the retry and asks to change only what the errors name", async () => {
+    const ai = createFakeAi([tooFewCards, validDraft, noCorrections]);
+    await generateLesson(ai, spec);
+    expect(ai.calls[1].user).toContain(JSON.stringify(tooFewCards));
+    expect(ai.calls[1].user).toMatch(/change only what these errors name/i);
+    expect(ai.calls[0].user).not.toContain(JSON.stringify(tooFewCards));
+  });
+
   it("puts every validation error on its own line in the retry message", async () => {
     const ai = createFakeAi([tooFewCards, validDraft, noCorrections]);
     await generateLesson(ai, spec);

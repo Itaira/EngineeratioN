@@ -58,7 +58,7 @@ export async function generateLesson(ai: Ai, spec: LessonSpec): Promise<Lesson> 
   let draft = await ask(user);
   let errors = check(draft, spec);
   if (errors.length > 0) {
-    draft = await ask(user + retryNote(errors));
+    draft = await ask(user + retryNote(errors, draft));
     errors = check(draft, spec);
     if (errors.length > 0) {
       throw new Error(`${spec.section} lesson still invalid after one retry: ${errors.join("; ")}`);

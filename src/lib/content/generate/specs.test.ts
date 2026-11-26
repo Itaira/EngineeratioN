@@ -219,6 +219,14 @@ describe("prompts", () => {
       expect(p).toContain(widgetCatalog());
       expect(p).toMatch(/never write a URL/i);
     }
+    // Caps are stated with a margin under what validation enforces (25 and 45).
+    for (const section of ["spark", "wider", "founder"] as const) {
+      const p = lessonSystemPrompt(section, COURSE_NAMES);
+      expect(p).toContain("at most 22 words");
+      expect(p).toContain("at most 40 words");
+    }
+    expect(FACTCHECK_SYSTEM).toContain("at most 22 words");
+    expect(FACTCHECK_SYSTEM).toContain("at most 40 words");
     const plotGuide = lessonSystemPrompt("wider", COURSE_NAMES);
     expect(plotGuide).toContain("log(x), not ln(x)");
     expect(plotGuide).toContain("^ for powers, not **");

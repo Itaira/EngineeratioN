@@ -130,7 +130,7 @@ Geektime (`/feed/`) and CTech/Calcalist (`/ctechnews/rss`) returned 404, so they
 
 ## Generating lessons
 
-`src/lib/content/generate/` turns a chosen topic into a validated, fact-checked `Lesson`, and writes Founder Mode items and Level Up quests. Every prompt lives in `prompts.ts`; the lesson prompts are the product, so they explain the reader (a second-year TAU EE student), the goal (curiosity and excitement, intuition over rigor, never homework), each card type and its word cap, when to use which visual, and the widget catalog, which `widgetCatalog()` generates from `WIDGETS` so it never drifts from the code. The model never writes a URL. No real model call has been made yet: prompt quality is judged by reading until an API key exists.
+`src/lib/content/generate/` turns a chosen topic into a validated, fact-checked `Lesson`, and writes Founder Mode items and Level Up quests. Every prompt lives in `prompts.ts`; the lesson prompts are the product, so they explain the reader (a second-year TAU EE student), the goal (curiosity and excitement, intuition over rigor, never homework), each card type and its word cap (stated with a margin: "at most 22 words" for a hook and "at most 40 words" for idea, analogy and realworld text, while `validateLesson` still enforces 25 and 45; the fact-check prompt asks for the same margin), when to use which visual, and the widget catalog, which `widgetCatalog()` generates from `WIDGETS` so it never drifts from the code. The model never writes a URL. No real model call has been made yet: prompt quality is judged by reading until an API key exists.
 
 Files: `prompts.ts`, `plot.ts` (`samplePlot`), `factcheck.ts` (`factCheck`), `lesson.ts` (`generateLesson`, `LessonSpec`), `spark.ts` (`sparkSpec`), `wider.ts` (`WIDER_DOMAINS`, `widerSpec`), `founder.ts` (`generateFounder`), `quest.ts` (`generateQuest`).
 
@@ -140,7 +140,7 @@ Files: `prompts.ts`, `plot.ts` (`samplePlot`), `factcheck.ts` (`factCheck`), `le
 
 1. **Generate.** `ai.structured` (kind `drop`) with `LessonDraftSchema`.
 2. **Validate.** `validateLesson(draft, { requireHebrew })`, plus a trial `samplePlot` of every plot card; a plot that cannot be drawn is an error `plot cannot be drawn (card N): ...`.
-3. **Retry once.** On errors, the same request is sent again with every error string on its own line appended to the user message. Still invalid: throws, and the drop builder marks the section failed.
+3. **Retry once.** On errors, the same request is sent again with every error string on its own line appended to the user message, followed by the rejected draft as JSON and an instruction to return the whole lesson changing only what the errors name. Still invalid: throws, and the drop builder marks the section failed.
 4. **Fact-check.** `factCheck` (kind `factcheck`). If the call throws, the unchecked lesson is kept with `corrections: 0` and a `console.warn`; a failed check never loses a lesson.
 5. **Re-validate, one correction at a time.** `factCheck(ai, draft, keep)` applies the corrections in order, each on top of those kept so far, and keeps one only if the draft still passes every rule after it (`keep` runs the same check as step 2, plot sampling included). A correction that breaks a rule is dropped alone; the others stay. `corrections` on the `Lesson` counts the corrections kept.
 6. **Finish.** Plot `points` are filled with `samplePlot` (60 points, unrounded), widget `params` are rebuilt from `clampParams` so every parameter is present and in range (unknown names dropped), and the result is parsed with `LessonSchema`.
